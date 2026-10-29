@@ -14,6 +14,16 @@ export PATH="$BUN_INSTALL/bin:$PATH"
 # Go initialization
 export PATH="$PATH:/usr/local/go/bin:$HOME/.go/bin"
 
+# FNM (Fast Node Manager - Node.js version manager)
+if command -v fnm >/dev/null 2>&1; then
+    eval "$(fnm env --use-on-cd)"
+fi
+
+# Direnv (Auto load .envrc / .env per directory)
+if command -v direnv >/dev/null 2>&1; then
+    eval "$(direnv hook zsh)"
+fi
+
 # Zoxide (Smart CD)
 # eval "$(zoxide init zsh)"
 
@@ -127,4 +137,34 @@ alias code.='code .'
 alias games="/home/farrukh/.local/bin/games"
 alias steam="prime-run steam"
 alias lutris="prime-run lutris"
+
+# =============================================================================
+# Full Stack Developer Arsenal
+# =============================================================================
+# Modern HTTP & Webhook Tunneling
+alias http="xh"
+alias https="xh --https"
+alias tunnel="cloudflared tunnel --url"
+
+# Package Managers (pnpm & bun)
+alias pn="pnpm"
+alias pnd="pnpm dev"
+alias pni="pnpm install"
+alias pnb="pnpm build"
+alias pnx="pnpm dlx"
+alias bnd="bun dev"
+alias bni="bun install"
+alias bnx="bunx"
+
+# Python (uv workflows)
+alias uvr="uv run"
+alias uvi="uv pip install"
+alias uvv="uv venv"
+alias uvs="uv sync"
+
+# Dev Database Stack (Local Docker Services)
+alias dev-db-up="docker compose -f ~/dev-databases/docker-compose.yml up -d"
+alias dev-db-down="docker compose -f ~/dev-databases/docker-compose.yml down"
+alias dev-db-logs="docker compose -f ~/dev-databases/docker-compose.yml logs -f"
+
 

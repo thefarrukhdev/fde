@@ -64,6 +64,7 @@ eval "$(starship init zsh)"
 # =============================================================================
 alias lg="lazygit"
 alias ld="lazydocker"
+alias lsql="lazysql"
 
 # Standart quruq "cat" o'rniga rangli va tartibli "bat" ni ulaymiz
 alias cat="bat --style=plain --paging=never"
