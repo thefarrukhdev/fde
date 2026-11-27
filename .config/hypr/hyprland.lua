@@ -36,6 +36,7 @@ end
 -- Explicitly define only necessary global variables used by settings.lua
 _G.primary = (theme_colors and theme_colors.primary) or wal_colors.color10 or "rgba(adc6ffff)"
 _G.on_primary = (theme_colors and theme_colors.on_primary) or wal_colors.color0 or "rgba(102f60ff)"
+_G.outline_variant = (theme_colors and theme_colors.outline_variant) or "rgba(44474fff)"
 _G.background = (theme_colors and theme_colors.background) or wal_colors.color0 or "rgba(111318ff)"
 
 require("conf.monitors")

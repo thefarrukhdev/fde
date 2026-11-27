@@ -1,9 +1,9 @@
 {
   "layer": "top",
   "position": "top",
-  "margin-top": 4,
-  "margin-left": 4,
-  "margin-right": 4,
+  "margin-top": 0,
+  "margin-left": 6,
+  "margin-right": 6,
   "margin-bottom": 0,
   "spacing": 0,
 
@@ -83,7 +83,7 @@
       "playing": "▶",
       "paused": "⏸"
     },
-    "dynamic-len": 30,
+    "dynamic-len": 22,
     "dynamic-order": ["artist", "title"],
     "on-click": "playerctl play-pause",
     "on-click-right": "playerctl next"
@@ -98,10 +98,10 @@
       "mode-mon-col": 3,
       "on-scroll": 1,
       "format": {
-        "months": "<span color='#b1c5ff'><b>{}</b></span>",
+        "months": "<span color='#adc6ff'><b>{}</b></span>",
         "days": "<span color='#e2e2e9'><b>{}</b></span>",
-        "weeks": "<span color='#c0c6dd'><b>W{}</b></span>",
-        "weekdays": "<span color='#304578'><b>{}</b></span>",
+        "weeks": "<span color='#bfc6dc'><b>W{}</b></span>",
+        "weekdays": "<span color='#debcdf'><b>{}</b></span>",
         "today": "<span color='#ffb4ab'><b><u>{}</u></b></span>"
       }
     }
@@ -138,7 +138,7 @@
     "tooltip-format-wifi": "󰤨  {essid}\n───────────────────────\n• Signal:       {signalStrength}%\n• IP manzil:    {ipaddr}\n• Yuklash (⬇):  {bandwidthDownBytes}\n• Jo'natish (⬆): {bandwidthUpBytes}",
     "tooltip-format-ethernet": "󰈀  {ifname}\n───────────────────────\n• IP manzil:    {ipaddr}\n• Yuklash (⬇):  {bandwidthDownBytes}\n• Jo'natish (⬆): {bandwidthUpBytes}",
     "tooltip-format-disconnected": "󰤭  Tarmoqqa ulanmagan",
-    "on-click": "/usr/bin/networkmanager_dmenu"
+    "on-click": "networkmanager_dmenu"
   },
 
   "pulseaudio": {

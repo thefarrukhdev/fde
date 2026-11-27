@@ -30,16 +30,12 @@ configuration {
     kb-cancel: "Escape";    
 }
 
-/* ---- Load font ---- */
-@import "~/.config/ml4w/settings/rofi-font.rasi"
-
 /* ---- Load colors ---- */
 @theme "~/.config/rofi/colors.rasi"
 
-/* ---- Load border width ---- */
+/* ---- Load overrides after @theme ---- */
+@import "~/.config/ml4w/settings/rofi-font.rasi"
 @import "~/.config/ml4w/settings/rofi-border.rasi"
-
-/* ---- Load border radius ---- */
 @import "~/.config/ml4w/settings/rofi-border-radius.rasi"
 
 /* ---- Map colors ---- */
@@ -57,7 +53,6 @@ window {
     spacing:                      0px;
     padding:                      0px;
     margin:                       0px; 
-    color:                        #FFFFFF;
     border:                       @border-width;
     border-color:                 @primary;
     cursor:                       "default";
@@ -67,7 +62,7 @@ window {
     fullscreen:                   false;
     enabled:                      true;
     border-radius:                @border-radius;
-    background-color:             transparent;
+    background-color:             @background;
 }
 
 mainbox {
@@ -85,7 +80,7 @@ listbox {
     spacing:                     0em;
     orientation:                 vertical;
     children:                    [ "listview" , "message" ];
-    background-color:            @background;
+    background-color:            transparent;
 }
 
 listview {
@@ -119,9 +114,9 @@ element {
 }
 
 element selected.normal {
-    background-color:            @surface;
-    text-color:                  @on-surface;
-    border-radius:               1.5em;
+    background-color:            @primary-container;
+    text-color:                  @on-primary-container;
+    border-radius:               1em;
 }
 
 element normal.normal {
@@ -131,24 +126,24 @@ element normal.normal {
 
 element normal.urgent {
     background-color:            inherit;
-    text-color:                  @on-surface;
+    text-color:                  @error;
 }
 
 element normal.active {
     background-color:            inherit;
-    text-color:                  @on-surface;
+    text-color:                  @primary;
 }
 
 element selected.urgent {
-    background-color:            @surface;
-    text-color:                  @on-surface;
-    border-radius:               1.5em;
+    background-color:            @error-container;
+    text-color:                  @on-error-container;
+    border-radius:               1em;
 }
 
 element selected.active {
-    background-color:            @surface;
-    text-color:                  @on-surface;
-    border-radius:               1.5em;
+    background-color:            @secondary-container;
+    text-color:                  @on-secondary-container;
+    border-radius:               1em;
 }
 
 element alternate.normal {

@@ -7,7 +7,7 @@ if pgrep -xu "$USER" rofi >/dev/null; then
     exit 0
 fi
 
-CHOICE=$(cliphist list | rofi -dmenu -p "📋 Clipboard" || true)
+CHOICE=$(cliphist list | rofi -config ~/.config/rofi/config-cliphist.rasi -dmenu -p "📋 Clipboard" || true)
 
 if [[ -n "$CHOICE" ]]; then
     printf '%s\n' "$CHOICE" | cliphist decode | wl-copy

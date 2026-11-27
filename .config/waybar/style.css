@@ -6,7 +6,7 @@
 
 * {
     font-family: "JetBrainsMono Nerd Font", "Fira Sans", sans-serif;
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 600;
     border: none;
     border-radius: 0;
@@ -23,21 +23,21 @@ window#waybar {
  * THE MAIN CAPSULES (Glassmorphism & Pill Shape)
  */
 #leftcapsule, .modules-center, .modules-right {
-    background: rgba(17, 19, 24, 0.6);
+    background: alpha(@surface, 0.68);
     border: 1px solid alpha(@primary, 0.35);
     border-radius: 50px;
-    margin-top: 8px;
-    padding: 4px 12px;
+    margin-top: 4px;
+    padding: 2px 10px;
 }
 
-#leftcapsule { margin-left: 6px; }
-.modules-center { margin-left: 12px; margin-right: 12px; }
-.modules-right { margin-right: 6px; }
+#leftcapsule { margin-left: 4px; }
+.modules-center { margin-left: 10px; margin-right: 10px; }
+.modules-right { margin-right: 0px; }
 
 /* Modullarni tekislash va silliq o'tishlar */
 #workspaces, #mpris, #clock, #tray, 
 #cpu, #memory, #language, #bluetooth, #network, #pulseaudio, #backlight, #battery, #custom-power {
-    padding: 4px 10px;
+    padding: 2px 8px;
     margin: 0px 2px;
     color: @on_surface;
     border-radius: 24px;
@@ -53,9 +53,9 @@ window#waybar {
 #custom-os {
     background: transparent;
     color: @primary;
-    font-size: 26px;
-    padding: 0px 10px 0px 12px;
-    margin-top: 8px;
+    font-size: 22px;
+    padding: 0px 8px 0px 4px;
+    margin-top: 4px;
     transition: all 0.3s ease;
     text-shadow: 0px 4px 8px rgba(0, 0, 0, 0.7);
 }
@@ -67,15 +67,15 @@ window#waybar {
 /* --- LEFT CAPSULE (Workspaces & MPRIS) --- */
 #workspaces button {
     color: alpha(@on_surface, 0.5);
-    padding: 2px 10px;
-    margin: 2px 4px;
+    padding: 1px 8px;
+    margin: 2px 3px;
     border-radius: 20px;
     transition: all 0.3s ease;
 }
 #workspaces button.active {
     background: alpha(@primary, 0.2);
     color: @primary;
-    padding: 2px 14px;
+    padding: 1px 12px;
 }
 #workspaces button:hover:not(.active) {
     background: alpha(@on_surface, 0.15);
@@ -93,7 +93,7 @@ window#waybar {
 #clock {
     color: @primary;
     font-weight: 700;
-    font-size: 15px;
+    font-size: 13.5px;
     text-shadow: 0px 0px 6px alpha(@primary, 0.3);
 }
 #clock:hover {
@@ -111,16 +111,16 @@ window#waybar {
 #battery.warning { color: @tertiary; }
 #battery.critical:not(.charging) {
     color: @error;
-    animation: blink 2s linear infinite;
+    animation: blink 1.2s ease-in-out infinite alternate;
     text-shadow: 0px 0px 8px alpha(@error, 0.7);
 }
 
 /* --- POWER BUTTON --- */
 #custom-power {
     color: @error;
-    font-size: 18px;
-    margin-left: 8px;
-    padding: 2px 12px;
+    font-size: 16px;
+    margin-left: 6px;
+    padding: 2px 10px;
     border-radius: 20px;
     transition: all 0.3s ease;
 }
@@ -132,8 +132,8 @@ window#waybar {
 /* --- ANIMATSIYALAR --- */
 @keyframes blink {
     to {
-        background-color: #ffffff;
-        color: #000000;
+        background-color: alpha(@error, 0.25);
+        color: @error;
     }
 }
 

@@ -1,13 +1,6 @@
 /*
-#  ____        __ _  
-# |  _ \ ___  / _(_) 
-# | |_) / _ \| |_| | 
-# |  _ < (_) |  _| | 
-# |_| \_\___/|_| |_| 
-#                    
-# by Stephan Raabe (2023) 
-# ----------------------------------------------------- 
-*/
+ * Rofi Launcher - Midnight Glassmorphism (Single-Column)
+ */
 
 /* ---- Configuration ---- */
 configuration {
@@ -15,236 +8,218 @@ configuration {
     font:                       "Fira Sans 11";
     show-icons:                 true;
     icon-theme:                 "kora";
-    display-drun:                " ";
-    display-run:                 " ";
-    display-filebrowser:         "";
-    display-window:              "";
-	drun-display-format:        "{name}";
+    display-drun:               "";
+    display-run:                "";
+    display-filebrowser:        "";
+    display-window:             "";
+    drun-display-format:        "{name}";
     hover-select:               false;
     scroll-method:              1;
     me-select-entry:            "";
     me-accept-entry:            "MousePrimary";
     window-format:              "{w} · {c} · {t}";
-    click-to-exit: true;
-    close-on-delete: true;
-    kb-cancel: "Escape";    
+    click-to-exit:              true;
+    close-on-delete:            true;
+    kb-cancel:                  "Escape";
 }
 
-/* ---- Load font ---- */
-@import "~/.config/ml4w/settings/rofi-font.rasi"
-
-/* ---- Load colors ---- */
+/* ---- Load colors (must precede post-theme overrides) ---- */
 @theme "~/.config/rofi/colors.rasi"
 
-/* ---- Load border width ---- */
+/* ---- Load ML4W overrides after @theme so @theme cannot clobber font ---- */
+@import "~/.config/ml4w/settings/rofi-font.rasi"
 @import "~/.config/ml4w/settings/rofi-border.rasi"
-
-/* ---- Load border radius ---- */
 @import "~/.config/ml4w/settings/rofi-border-radius.rasi"
 
-// Main //
+/* ---- Window ---- */
 window {
-    height:                      35em;
-    width:                       56em;
-    transparency:                "real";
-    fullscreen:                  false;
-    enabled:                     true;
-    cursor:                      "default";
-    spacing:                     0em;
-    padding:                     0em;
-    border:                      @border-width;
-    border-color:                @primary;
-    border-radius:               @border-radius;
-    background-color:            @background;
+    height:                     34em;
+    width:                      38em;
+    transparency:               "real";
+    fullscreen:                 false;
+    enabled:                    true;
+    cursor:                     "default";
+    spacing:                    0em;
+    padding:                    0em;
+    border:                     @border-width;
+    border-color:               @primary;
+    border-radius:              @border-radius;
+    background-color:           @background;
 }
 
 mainbox {
-    enabled:                     true;
-    spacing:                     0em;
-    padding:                     0em;
-    orientation:                 horizontal;
-    children:                    [ "imagebox" , "listbox" ];
-    background-color:            transparent;
+    enabled:                    true;
+    spacing:                    0em;
+    padding:                    0em;
+    orientation:                vertical;
+    children:                   [ "listbox" ];
+    background-color:           transparent;
 }
 
-imagebox {
-    padding:                     20px;
-    background-color:            transparent;
-    orientation:                 vertical;
-    children:                    [ "inputbar", "dummy", "mode-switcher" ];
+/* ---- Lists ---- */
+listbox {
+    padding:                    0em;
+    spacing:                    0em;
+    orientation:                vertical;
+    children:                   [ "inputbar", "listview", "mode-switcher" ];
+    background-color:           transparent;
 }
 
-dummy {
-    background-color:            transparent;
-}
-
-// Modes //
-mode-switcher {
-    orientation:                 horizontal;
-    enabled:                     true;
-    padding:                     0.8em;
-    spacing:                     0.8em;
-    background-color:            transparent;
-}
-
-button {
-    padding:                     15px;
-    border-radius:               2em;
-    border:                      0;    
-    cursor:                      pointer;
-    background-color:            @background;
-    text-color:                  @on-surface;
-}
-
-button selected {
-    padding:                     15px;
-    border-radius:               2em;    
-    background-color:            @surface;
-    text-color:                  @on-surface;
-}
-
-// Inputs //
+/* ---- Inputs ---- */
 inputbar {
-    enabled:                     true;
-    margin: 1em;
-    children:                    [ "textbox-prompt-colon", "entry" ];
-    border-radius:               2em;
-    background-color:            @surface;
+    enabled:                    true;
+    margin:                     1em 1em 0.4em 1em;
+    padding:                    0em;
+    children:                   [ "textbox-prompt-colon", "entry" ];
+    border-radius:              1.5em;
+    background-color:           @surface;
 }
 
 textbox-prompt-colon {
-    enabled:                     true;
-    expand:                      false;
-    str:                         "  ";
-    padding:                     1em 0.3em 0 0;
-    text-color:                  @on-surface;
-    background-color:            transparent;
+    enabled:                    true;
+    expand:                     false;
+    str:                        "";
+    padding:                    0.85em 0.4em 0.85em 1.1em;
+    text-color:                 @primary;
+    background-color:           transparent;
 }
 
 entry {
-    enabled:                     true;
-    spacing:                     1em;
-    padding:                     1em;
-    text-color:                  @on-surface;
-    cursor:                      text;
-    placeholder:                 "Search";
-    background-color:            transparent;
-    placeholder-color:           inherit;
-}
-
-// Lists //
-listbox {
-    padding:                     0em;
-    spacing:                     0em;
-    orientation:                 horizontal;
-    children:                    [ "listview" ];
-    background-color:            @background;
+    enabled:                    true;
+    spacing:                    0.5em;
+    padding:                    0.85em 1em 0.85em 0.4em;
+    text-color:                 @on-surface;
+    cursor:                     text;
+    placeholder:                "Search";
+    background-color:           transparent;
+    placeholder-color:          @on-surface-variant;
 }
 
 listview {
-    padding:                     1.5em;
-    spacing:                     0.5em;
-    enabled:                     true;
-    columns:                     1;
-    lines:                       8;
-    cycle:                       true;
-    dynamic:                     true;
-    scrollbar:                   false;
-    layout:                      vertical;
-    reverse:                     false;
-    fixed-height:                true;
-    fixed-columns:               true;
-    cursor:                      "default";
-    background-color:            transparent;
-    text-color:                  @on-surface;
+    padding:                    0.5em 1em;
+    spacing:                    0.25em;
+    enabled:                    true;
+    columns:                    1;
+    lines:                      8;
+    cycle:                      true;
+    dynamic:                    true;
+    scrollbar:                  false;
+    layout:                     vertical;
+    reverse:                    false;
+    fixed-height:               false;
+    fixed-columns:              true;
+    cursor:                     "default";
+    background-color:           transparent;
+    text-color:                 @on-surface;
 }
 
-
-// Elements //
+/* ---- Elements ---- */
 element {
-    enabled:                     true;
-    spacing:                     10px;
-    padding:                     0.5em;
-    cursor:                      pointer;
-    background-color:            transparent;
-    text-color:                  @on-surface;
-}
-
-element selected.normal {
-    background-color:            @surface;
-    text-color:                  @on-surface;
-    border-radius:               1.5em;
+    enabled:                    true;
+    spacing:                    10px;
+    padding:                    0.5em 0.8em;
+    cursor:                     pointer;
+    border-radius:              1em;
+    background-color:           transparent;
+    text-color:                 @on-surface;
 }
 
 element normal.normal {
-    background-color:            inherit;
-    text-color:                  @on-surface;
+    background-color:           transparent;
+    text-color:                 @on-surface;
 }
 
 element normal.urgent {
-    background-color:            inherit;
-    text-color:                  @on-surface;
+    background-color:           transparent;
+    text-color:                 @error;
 }
 
 element normal.active {
-    background-color:            inherit;
-    text-color:                  @on-surface;
-}
-
-element selected.urgent {
-    background-color:            @surface;
-    text-color:                  @on-surface;
-    border-radius:               1.5em;
-}
-
-element selected.active {
-    background-color:            @surface;
-    text-color:                  @on-surface;
-    border-radius:               1.5em;
+    background-color:           transparent;
+    text-color:                 @primary;
 }
 
 element alternate.normal {
-    background-color:            inherit;
-    text-color:                  @on-surface;
+    background-color:           transparent;
+    text-color:                 @on-surface;
 }
 
 element alternate.urgent {
-    background-color:            inherit;
-    text-color:                  @on-surface;
+    background-color:           transparent;
+    text-color:                 @error;
 }
 
 element alternate.active {
-    background-color:            inherit;
-    text-color:                  @on-surface;
+    background-color:           transparent;
+    text-color:                 @primary;
+}
+
+element selected.normal {
+    background-color:           @primary-container;
+    text-color:                 @on-primary-container;
+}
+
+element selected.urgent {
+    background-color:           @error-container;
+    text-color:                 @on-error-container;
+}
+
+element selected.active {
+    background-color:           @secondary-container;
+    text-color:                 @on-secondary-container;
 }
 
 element-icon {
-    size:                        3em;
-    cursor:                      inherit;
-    background-color:            transparent;
-    text-color:                  inherit;
-    border-radius:               0em;
+    size:                       1.8em;
+    cursor:                     inherit;
+    background-color:           transparent;
+    text-color:                 inherit;
+    border-radius:              0em;
 }
 
 element-text {
-    vertical-align:              0.5;
-    horizontal-align:            0.0;
-    cursor:                      inherit;
-    background-color:            transparent;
-    text-color:                  inherit;
+    vertical-align:             0.5;
+    horizontal-align:           0.0;
+    cursor:                     inherit;
+    background-color:           transparent;
+    text-color:                 inherit;
 }
 
-// Error message //
+/* ---- Modes ---- */
+mode-switcher {
+    orientation:                horizontal;
+    enabled:                    true;
+    padding:                    0.5em 1em 1em 1em;
+    spacing:                    0.8em;
+    background-color:           transparent;
+}
+
+button {
+    padding:                    0.6em 1em;
+    border-radius:              1em;
+    border:                     0;
+    cursor:                     pointer;
+    background-color:           transparent;
+    text-color:                 @on-surface-variant;
+}
+
+button selected {
+    padding:                    0.6em 1em;
+    border-radius:              1em;
+    background-color:           @primary-container;
+    text-color:                 @on-primary-container;
+}
+
+/* ---- Error message ---- */
 error-message {
-    text-color:                  @on-surface;
-    background-color:            @background;
-    text-transform:              capitalize;
-    children:                    [ "textbox" ];
+    padding:                    1em;
+    text-color:                 @on-surface;
+    background-color:           @background;
 }
 
 textbox {
-    text-color:                  inherit;
-    background-color:            inherit;
-    vertical-align:              0.5;
-    horizontal-align:            0.5;
+    text-color:                 inherit;
+    background-color:           inherit;
+    vertical-align:             0.5;
+    horizontal-align:           0.5;
 }
