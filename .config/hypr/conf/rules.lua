@@ -28,7 +28,7 @@ hl.layer_rule({
     animation = "fade",
 })
 
--- 3. Notification Center & Popups (SwayNC / Mako / Dunst)
+-- 3. Notification Center & Popups (SwayNC)
 hl.layer_rule({
     name = "swaync_control_center",
     match = { namespace = "swaync-control-center" },
@@ -48,24 +48,11 @@ hl.layer_rule({
     blur = true,
     ignore_alpha = 0.2,
 })
-hl.layer_rule({
-    name = "mako",
-    match = { namespace = "mako" },
-    blur = true,
-    ignore_alpha = 0.2,
-})
 
--- 4. App Launchers & Pickers (Rofi / Wofi)
+-- 4. App Launchers & Pickers (Rofi)
 hl.layer_rule({
     name = "rofi",
     match = { namespace = "rofi" },
-    blur = true,
-    ignore_alpha = 0.2,
-    animation = "popin 80%",
-})
-hl.layer_rule({
-    name = "wofi",
-    match = { namespace = "wofi" },
     blur = true,
     ignore_alpha = 0.2,
     animation = "popin 80%",
@@ -77,23 +64,20 @@ hl.layer_rule({
 
 -- 1. Modals & Popups
 hl.window_rule({
-    match = { title = "Open File" },
-    float = true,
-    center = true,
-})
-hl.window_rule({
-    match = { title = "Open Folder" },
-    float = true,
-    center = true,
-})
-hl.window_rule({
-    match = { title = "Save As" },
+    match = { title = "^(Open File|Open Files|Open Folder|Save As|Save File)$" },
     float = true,
     center = true,
 })
 
 -- 2. System Utilities
-local utils = { "pavucontrol", "blueman-manager", "nm-connection-editor", "nwg-look", "qalculate-gtk" }
+local utils = {
+    "^(pavucontrol|org\\.pulseaudio\\.pavucontrol)$",
+    "blueman-manager",
+    "nm-connection-editor",
+    "nwg-look",
+    "gnome-system-monitor",
+    "gnome-calendar",
+}
 for _, cls in ipairs(utils) do
     hl.window_rule({
         match = { class = cls },
@@ -108,14 +92,12 @@ hl.window_rule({
     match = { title = "^([Pp]icture[-\\s]?[Ii]n[-\\s]?[Pp]icture)(.*)$" },
     float = true,
     pin = true,
+    keep_aspect_ratio = true,
 })
 
--- 4. Waypaper & Settings
-local settings_apps = { "waypaper", "blueman-manager", "nm-connection-editor" }
-for _, cls in ipairs(settings_apps) do
-    hl.window_rule({
-        match = { class = cls },
-        float = true,
-        center = true,
-    })
-end
+-- 4. Waypaper
+hl.window_rule({
+    match = { class = "waypaper" },
+    float = true,
+    center = true,
+})

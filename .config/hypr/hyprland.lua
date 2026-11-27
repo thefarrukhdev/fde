@@ -1,31 +1,42 @@
-local config_dir = os.getenv("HOME") .. "/.config/hypr/"
+local home = os.getenv("HOME") or ""
+local config_dir = home .. "/.config/hypr/"
 package.path = package.path .. ";" .. config_dir .. "?.lua;" .. config_dir .. "conf/?.lua"
 
--- Parse pywal colors safely into a local table (avoiding global namespace pollution)
+-- Load colors.lua inside an isolated sandbox table so `error = ...` never overwrites _G.error
+local function load_colors_lua(filepath)
+    local env = {}
+    local chunk = loadfile(filepath, "t", env)
+    if not chunk then return nil end
+    if not pcall(chunk) then return nil end
+    return env
+end
+
+-- Fallback: parse pywal colors safely into a local table (avoiding global namespace pollution)
 local function load_pywal_colors(filepath)
     local colors = {}
     local f = io.open(filepath, "r")
-    if not f then return colors, false end
+    if not f then return colors end
     local content = f:read("*a")
     f:close()
-    
-    local loaded = false
-    -- Parse simple hex strings out of json natively
+
     for key, hex in content:gmatch('"([^"]+)":%s*"#(%x+)"') do
         if #hex == 6 then
             colors[key] = "rgba(" .. hex .. "ff)"
-            loaded = true
         end
     end
-    return colors, loaded
+    return colors
 end
 
-local wal_colors, has_wal = load_pywal_colors(os.getenv("HOME") .. "/.cache/wal/colors.json")
+local theme_colors = load_colors_lua(config_dir .. "colors.lua")
+local wal_colors = {}
+if not theme_colors then
+    wal_colors = load_pywal_colors(home .. "/.cache/wal/colors.json")
+end
 
 -- Explicitly define only necessary global variables used by settings.lua
-_G.primary = wal_colors.color10 or "rgba(b1c5ffff)"
-_G.on_primary = wal_colors.color0 or "rgba(172e60ff)"
-_G.background = wal_colors.color0 or "rgba(121318ff)"
+_G.primary = (theme_colors and theme_colors.primary) or wal_colors.color10 or "rgba(adc6ffff)"
+_G.on_primary = (theme_colors and theme_colors.on_primary) or wal_colors.color0 or "rgba(102f60ff)"
+_G.background = (theme_colors and theme_colors.background) or wal_colors.color0 or "rgba(111318ff)"
 
 require("conf.monitors")
 require("conf.env")

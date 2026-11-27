@@ -57,7 +57,7 @@ hl.config({
     },
 })
 
--- Strictly used bezier curves only
+-- Custom bezier curves (`border` uses Hyprland's built-in `default` curve)
 hl.curve("linear", { type = "bezier", points = { { 0, 0 }, { 1, 1 } } })
 hl.curve("md3_decel", { type = "bezier", points = { { 0.05, 0.7 }, { 0.1, 1 } } })
 hl.curve("md3_accel", { type = "bezier", points = { { 0.3, 0 }, { 0.8, 0.15 } } })
@@ -99,6 +99,11 @@ hl.config({
         allow_session_lock_restore = true,
     },
     cursor = {
-        no_hardware_cursors = true,
+        -- Hardware cursors work cleanly on Intel i915 iGPU; only disable on NVIDIA dGPU glitches
+        no_hardware_cursors = false,
+    },
+    ecosystem = {
+        no_donation_nag = true,
+        no_update_news = true,
     },
 })

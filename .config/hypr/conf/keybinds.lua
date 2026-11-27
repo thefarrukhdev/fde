@@ -12,12 +12,12 @@ hl.bind(mainMod .. " + W", hl.dsp.exec_cmd("pkill -x waypaper || waypaper"))
 hl.bind(mainMod .. "+SHIFT+W", hl.dsp.exec_cmd("waypaper --random"))
 hl.bind(mainMod .. " + RETURN", hl.dsp.exec_cmd("kitty"))
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("google-chrome-stable"))
-hl.bind(mainMod .. " + E", hl.dsp.exec_cmd("cosmic-files"))
+hl.bind(mainMod .. " + E", hl.dsp.exec_cmd("thunar"))
 
 -- Launcher Toggle (Press once to open, press again to close)
-hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd("pkill rofi || rofi -show drun"))
+hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd("pkill -x rofi || rofi -show drun"))
 
--- Clipboard Manager Toggle (Uses wofi to display history)
+-- Clipboard Manager Toggle (Uses rofi to display history)
 hl.bind(mainMod .. " + V", hl.dsp.exec_cmd("~/.config/hypr/scripts/clipboard_manager.sh"))
 
 -- Color Picker (Copies hex code to clipboard instantly)
@@ -36,17 +36,17 @@ hl.bind(mainMod .. " + T", hl.dsp.window.float())
 hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))
 hl.bind(mainMod .. " + K", hl.dsp.layout("swapsplit"))
 
--- VIM-style and Arrow Keys for Focus
+-- Arrow Keys for Focus
 hl.bind(mainMod .. " + left", hl.dsp.focus({ direction = "left" }))
 hl.bind(mainMod .. " + right", hl.dsp.focus({ direction = "right" }))
 hl.bind(mainMod .. " + up", hl.dsp.focus({ direction = "up" }))
 hl.bind(mainMod .. " + down", hl.dsp.focus({ direction = "down" }))
 
 -- Window Moving (SHIFT + Arrows)
-hl.bind(mainMod .. "+SHIFT+left", hl.dsp.exec_cmd("hyprctl dispatch movewindow l"))
-hl.bind(mainMod .. "+SHIFT+right", hl.dsp.exec_cmd("hyprctl dispatch movewindow r"))
-hl.bind(mainMod .. "+SHIFT+up", hl.dsp.exec_cmd("hyprctl dispatch movewindow u"))
-hl.bind(mainMod .. "+SHIFT+down", hl.dsp.exec_cmd("hyprctl dispatch movewindow d"))
+hl.bind(mainMod .. "+SHIFT+left", hl.dsp.window.move({ direction = "left" }))
+hl.bind(mainMod .. "+SHIFT+right", hl.dsp.window.move({ direction = "right" }))
+hl.bind(mainMod .. "+SHIFT+up", hl.dsp.window.move({ direction = "up" }))
+hl.bind(mainMod .. "+SHIFT+down", hl.dsp.window.move({ direction = "down" }))
 
 -- Window Resizing (CTRL + Arrows)
 hl.bind(mainMod .. "+CTRL+right", hl.dsp.window.resize({ x = 20, y = 0, relative = true }))
@@ -63,8 +63,8 @@ hl.bind(mainMod .. "+ALT+B", hl.dsp.exec_cmd("killall -SIGUSR1 waybar"))
 hl.bind(mainMod .. " + ESCAPE", hl.dsp.exec_cmd("pkill -x wlogout || wlogout"))
 
 -- Screenshots (Direct pipeline to clipboard, no temp files)
-hl.bind(mainMod .. " + PRINT", hl.dsp.exec_cmd("bash -c 'grim - | wl-copy && notify-send \"📸 Screenshot\" \"Butun ekran xotiraga olindi!\" -t 3000'"))
-hl.bind(mainMod .. "+ALT+S", hl.dsp.exec_cmd("bash -c 'grim -g \"$(slurp)\" - | wl-copy && notify-send \"✂️ Screenshot\" \"Qirqib olingan joy xotiraga olindi!\" -t 3000'"))
+hl.bind(mainMod .. " + PRINT", hl.dsp.exec_cmd("bash -c 'set -o pipefail; grim - | wl-copy && notify-send \"📸 Screenshot\" \"Butun ekran xotiraga olindi!\" -t 3000'"))
+hl.bind(mainMod .. "+ALT+S", hl.dsp.exec_cmd("bash -c 'set -o pipefail; geom=$(slurp) || exit 0; grim -g \"$geom\" - | wl-copy && notify-send \"✂️ Screenshot\" \"Qirqib olingan joy xotiraga olindi!\" -t 3000'"))
 hl.bind(mainMod .. "+SHIFT+S", hl.dsp.exec_cmd('~/.config/hypr/scripts/screenshot.sh'))
 
 -- 4. Workspaces
@@ -77,7 +77,7 @@ hl.bind(mainMod .. " + SHIFT + 0", hl.dsp.window.move({ workspace = 10 }))
 
 -- Special Workspace (Scratchpad for quick notes/terminals)
 hl.bind(mainMod .. " + S", hl.dsp.workspace.toggle_special("scratchpad"))
--- hl.bind(mainMod .. "+SHIFT+S", hl.dsp.window.move({ workspace = "special:scratchpad" }))
+hl.bind(mainMod .. "+SHIFT+M", hl.dsp.window.move({ workspace = "special:scratchpad" }))
 
 -- 5. Mouse Interaction
 hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
@@ -108,4 +108,4 @@ hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true 
 
 -- Alt-Tab (Cycle Windows)
 hl.bind("ALT + Tab", hl.dsp.window.cycle_next())
-hl.bind("ALT + Tab", hl.dsp.window.bring_to_top())
+hl.bind("ALT + SHIFT + Tab", hl.dsp.window.cycle_next({ next = false }))

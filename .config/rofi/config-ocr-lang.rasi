@@ -14,7 +14,7 @@ configuration {
     modi:                       "drun,filebrowser,window,run";
     font:                       "Fira Sans 11";
     show-icons:                 true;
-    icon-theme:                 "Tela-circle-dracula";
+    icon-theme:                 "kora";
     display-drun:                " ";
     display-run:                 " ";
     display-filebrowser:         " ";
@@ -27,7 +27,7 @@ configuration {
     window-format:              "{w} · {c} · {t}";
     click-to-exit: true;
     close-on-delete: true;
-    kb-cancel: "Escape,MousePrimary";    
+    kb-cancel: "Escape";    
 }
 
 /* ---- Load font ---- */
@@ -35,9 +35,6 @@ configuration {
 
 /* ---- Load colors ---- */
 @theme "~/.config/rofi/colors.rasi"
-
-/* ---- Load wallpaper ---- */
-@import "~/.cache/ml4w/hyprland-dotfiles/current_wallpaper.rasi"
 
 /* ---- Load border width ---- */
 @import "~/.config/ml4w/settings/rofi-border.rasi"
@@ -56,7 +53,6 @@ window {
     color:                        #FFFFFF;
     border:                       @border-width;
     border-color:                 @primary;
-    background-color:             @background;
     cursor:                       "default";
     transparency:                 "real";
     location:                     north;
@@ -64,7 +60,7 @@ window {
     fullscreen:                   false;
     enabled:                      true;
     border-radius:                @border-radius;
-    background-color:             @background;
+    background-color:             transparent;
 }
 
 mainbox {
@@ -73,7 +69,6 @@ mainbox {
     orientation:                 horizontal;
     children:                    [ "listbox" ];
     background-color:            transparent;
-    background-image:            @current-image;
 }
 
 /* ---- Imagebox ---- */
@@ -175,13 +170,15 @@ element normal.active {
 }
 
 element selected.urgent {
-    background-color:            inherit;
+    background-color:            @surface;
     text-color:                  @on-surface;
+    border-radius:               1.5em;
 }
 
 element selected.active {
-    background-color:            inherit;
+    background-color:            @surface;
     text-color:                  @on-surface;
+    border-radius:               1.5em;
 }
 
 element alternate.normal {

@@ -5,15 +5,6 @@
 
 @import "colors.css";
 
-/* Fallback definitions in case dynamic colors are not yet initialized */
-@define-color surface #111318;
-@define-color surface_container #1e1f25;
-@define-color surface_container_high #282a2f;
-@define-color on_surface #e2e2e9;
-@define-color primary #adc6ff;
-@define-color on_primary #102f60;
-@define-color primary_container #2b4678;
-
 * {
     background-image: none;
     box-shadow: none;
@@ -26,7 +17,7 @@ window {
 
 /* Centered container with balanced screen margins */
 grid {
-    margin: 140px 300px;
+    margin: 100px 180px;
 }
 
 /* Base button styling: Rounded glass cards */

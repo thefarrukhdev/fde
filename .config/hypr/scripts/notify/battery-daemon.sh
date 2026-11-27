@@ -2,27 +2,29 @@
 # ─────────────────────────────────────────────────────────────────────────────
 # notify/battery-daemon.sh — Battery Level Monitor
 # ─────────────────────────────────────────────────────────────────────────────
-# Purpose : Runs as a systemd user service. Watches the battery level and
-#           fires urgent notifications at configurable discharge thresholds.
-#           Resets automatically when the charger is connected.
-#
-# Managed : systemctl --user {start|stop|status} battery-notify.service
-# ─────────────────────────────────────────────────────────────────────────────
 set -uo pipefail
 source "$(dirname "$0")/lib.sh"
 
 # ── Configuration ─────────────────────────────────────────────────────────────
-readonly BATTERY_DEVICE="/org/freedesktop/UPower/devices/battery_BAT1"
+detect_battery_device() {
+    local preferred="/org/freedesktop/UPower/devices/battery_BAT1"
+    if upower -i "$preferred" >/dev/null 2>&1; then
+        echo "$preferred"
+        return
+    fi
+    upower -e 2>/dev/null | grep -m1 '/devices/battery_' || echo "$preferred"
+}
+
+readonly BATTERY_DEVICE="$(detect_battery_device)"
 readonly POLL_INTERVAL_SEC=60
 
-# Alert thresholds (in %). Must be sorted descending.
-declare -ra THRESHOLDS=(20 10 5)
+# Alert thresholds (in %). Sorted ascending so lowest threshold wins on startup/resume.
+declare -ra THRESHOLDS=(5 10 20)
 
 # ── State ─────────────────────────────────────────────────────────────────────
-last_notified_threshold=100   # Tracks which threshold we last notified about
+last_notified_threshold=100
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
-
 get_battery_percent() {
     upower -i "$BATTERY_DEVICE" 2>/dev/null \
         | awk '/percentage/ { gsub(/%/, "", $2); print int($2) }'
@@ -63,14 +65,13 @@ while true; do
         continue
     fi
 
-    # Reset state when charger is plugged in
-    if [[ "$state" == "charging" || "$state" == "fully-charged" ]]; then
+    # Reset state when charger is connected (including ASUS charge-limit pending-charge)
+    if [[ "$state" == "charging" || "$state" == "fully-charged" || "$state" == "pending-charge" ]]; then
         last_notified_threshold=100
         sleep "$POLL_INTERVAL_SEC"
         continue
     fi
 
-    # Fire the first applicable threshold not yet notified
     if [[ "$state" == "discharging" ]]; then
         for threshold in "${THRESHOLDS[@]}"; do
             if (( pct <= threshold && last_notified_threshold > threshold )); then

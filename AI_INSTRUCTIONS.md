@@ -1,29 +1,22 @@
 # AI Setup Guide for Farrukh's System
 
-Hello AI Assistant (e.g., Agy CLI)! If the user asks you to "set up my system" or "install my dotfiles", please read and carefully execute the following system provisioning steps autonomously.
+Hello AI Assistant! If the user asks you to "set up my system" or "install my dotfiles", execute these steps autonomously.
 
-## 1. Package Installation
-You must install the following essential packages using the `pacman` package manager:
-`hyprland waybar kitty rofi swaync cliphist grim slurp wl-clipboard hyprlock hypridle brightnessctl playerctl starship polkit-gnome xdg-desktop-portal-hyprland zsh zsh-autosuggestions zsh-syntax-highlighting ttf-firacode-nerd ttf-jetbrains-mono-nerd git`
+## 1. Package Installation (Official Repos)
+Install essential packages via `pacman`:
+`hyprland waybar kitty rofi swaync cliphist grim slurp wl-clipboard hyprlock hypridle hyprsunset hyprpicker brightnessctl playerctl upower jq psmisc eza zoxide bat fzf neovim starship polkit-gnome rtkit xdg-desktop-portal-hyprland xdg-desktop-portal-gtk blueman network-manager-applet pavucontrol qt5ct qt6ct zsh zsh-autosuggestions zsh-syntax-highlighting ttf-firacode-nerd ttf-jetbrains-mono-nerd otf-font-awesome git`
 
-## 2. AUR Helper & Developer Tools
-If the `yay` command is not available, clone it from `https://aur.archlinux.org/yay-bin.git` and install it.
-Once `yay` is available, use it to install the following developer tools:
-`google-chrome visual-studio-code-bin waypaper sddm`
+## 2. AUR Packages (`yay`)
+If `yay` is missing, clone `https://aur.archlinux.org/yay-bin.git` and build it, then install:
+`google-chrome waypaper awww wlogout networkmanager-dmenu-git sddm`
 
-## 3. Configuration Deployment (Dotfiles)
-The current directory contains the user's custom configuration.
-- Recursively copy all contents of the `.config` folder in this repository to the user's `~/.config/` directory.
-- Copy the `.zshrc` file to the user's `~/` directory.
+Note: Custom local assets (`Fira Sans` under `/usr/share/fonts/Fira_Sans/`, `Bibata-Modern-Ice` and `kora` under `~/.local/share/icons/`) are installed separately if not packaged via AUR.
 
-## 4. System Services
-Enable the following `systemd` services so they start automatically:
-- `bluetooth`
-- `NetworkManager`
-- `sddm`
+## 3. Configuration Deployment (Symlinks)
+Link dotfiles from this repository into `~/` and `~/.config/`:
+- Link `.zshrc`, `.zshrc_custom`, `.bashrc`, `.gtkrc-2.0`, `.Xresources` into `~/`
+- Link `.config/{hypr,waybar,swaync,rofi,wlogout,kitty,ml4w,qt5ct,qt6ct,btop,fastfetch,gtk-3.0,gtk-4.0,waypaper,environment.d}` into `~/.config/`
+- Link `.config/systemd/user/{awww.service,battery-notify.service,media-notify.service}` and `.config/systemd/user/waybar.service.d/{logging.conf,oom.conf}` into `~/.config/systemd/user/`
 
-## 5. Shell Configuration
-Ensure that the user's default shell is changed to `zsh`.
-
-**Execution Rules:** 
-Do not ask the user for manual intervention. Use your tool execution capabilities to perform these steps automatically. You may ask the user for their `sudo` password if required.
+## 4. Services & Shell
+Enable system services (`bluetooth`, `NetworkManager`, `rtkit-daemon`, `sddm`) and user services (`awww.service`, `hypridle.service`, `waybar.service`, `swaync.service`, `battery-notify.service`, `media-notify.service`), and set the default shell to `zsh`.

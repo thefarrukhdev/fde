@@ -1,22 +1,22 @@
-# 🚀 Awesome Hyprland Modular Dotfiles
+# Hyprland Modular Lua Configuration
 
-Welcome to my personal, highly optimized, and **Component-Driven** [Hyprland](https://hyprland.org/) configuration.
+Modular, component-driven [Hyprland](https://hyprland.org/) 0.57+ Lua configuration (`hyprland.lua`) integrated with the desktop stack.
 
-## 🏗️ Architecture
-This configuration is built with a Senior Engineering "Infrastructure as Code" approach. The monolithic `hyprland.conf` has been broken down into a strict, modular dependency graph:
+## Architecture
 
-*   `envs.conf` — Environment Variables & Toolkit settings
-*   `monitors.conf` — Multi-monitor definitions and workspace mapping
-*   `autostart.conf` — System daemons and polkit agents
-*   `look_feel.conf` — UI/UX, Borders, Window Gaps, and Layouts
-*   `animations.conf` — Custom Bezier curves and smooth transitions
-*   `keybinds.conf` — Keybindings, submaps, and media controls
-*   `windowrules.conf` — V2 Window/Layer rules for blurs and opacity
+- `hyprland.lua` — Entrypoint; loads dynamic palette colors safely from `colors.lua` (sandboxed `loadfile`, with `~/.cache/wal/colors.json` and hex fallbacks) and loads all `conf/*.lua` modules.
+- `conf/monitors.lua` — Primary `eDP-1` (`1920x1080@144Hz`) definition and dynamic external display fallback.
+- `conf/env.lua` — Wayland/Qt (`qt6ct`)/Electron env vars, Bibata cursor settings, `PATH` propagation, and Intel iGPU (`AQ_DRM_DEVICES`) selection.
+- `conf/input.lua` — Keyboard layouts (`us,ru,uz`), touchpad config, and 3/4-finger gestures.
+- `conf/settings.lua` — Borders, gaps, blur/shadows, bezier animation curves, hardware cursor (`no_hardware_cursors = false`), and compositor behavior.
+- `conf/rules.lua` — Layer rules (Waybar, wlogout, SwayNC, Rofi) and floating/PiP window rules.
+- `conf/keybinds.lua` — App launchers, window/workspace management, screenshots, media/brightness OSD, and mouse binds.
+- `conf/autostart.lua` — Session-local startup hooks (`polkit-gnome`, tray applets, `hyprsunset`, `cliphist`, `kitty`) complementing systemd user units.
 
-## ✨ Features
-- **Zero Overhead**: Fully audited for deprecations and legacy bloat.
-- **Dynamic Theming**: Integrated with ML4W Dotfiles framework.
-- **Ghostty / Kitty Ready**: Pre-configured for GPU-accelerated terminal workflows.
+## Companion Configs & Stack
 
----
-*Maintained by FarrukhDev-io*
+- `hypridle.conf` — Screen dimming, lock warning, session lock, and DPMS idle timers.
+- `hyprlock.conf` — Lock screen layout and blur styling.
+- `hyprsunset.conf` — Scheduled blue-light / color temperature profiles.
+- `scripts/` — Helper scripts (`show_desktop.sh`, `clipboard_manager.sh`, `screenshot.sh`, `nightlight.sh`, `lock.sh`, `power.sh`, `rgb_restore.sh`, and `notify/` OSD scripts).
+- Integrated desktop components: `kitty`, `awww`, `waybar`, `swaync`, `rofi`, and `wlogout`.

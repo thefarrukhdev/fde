@@ -1,15 +1,14 @@
 #!/usr/bin/env bash
+set -euo pipefail
 
 # Toggle Rofi: agar ochiq bo'lsa, yopamiz.
-if pgrep -x rofi >/dev/null; then
-    pkill -x rofi
+if pgrep -xu "$USER" rofi >/dev/null; then
+    pkill -xu "$USER" rofi
     exit 0
 fi
 
-# Tanlovni olish
-CHOICE=$(cliphist list | rofi -dmenu -p "📋 Clipboard")
+CHOICE=$(cliphist list | rofi -dmenu -p "📋 Clipboard" || true)
 
-# Agar foydalanuvchi ESC bossa (bo'sh tanlov), klipbordni o'chirib yubormaslik uchun tekshiruv
 if [[ -n "$CHOICE" ]]; then
-    echo "$CHOICE" | cliphist decode | wl-copy
+    printf '%s\n' "$CHOICE" | cliphist decode | wl-copy
 fi

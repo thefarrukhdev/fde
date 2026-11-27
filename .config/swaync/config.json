@@ -20,7 +20,7 @@
   "timeout-low": 2,
   "timeout-critical": 6,
 
-  "fit-to-screen": false,
+  "fit-to-screen": true,
   "keyboard-shortcuts": true,
   "image-visibility": "when-available",
   "transition-time": 200,
@@ -28,13 +28,6 @@
   "hide-on-action": true,
   "script-fail-notify": true,
   "scripts": {},
-  "notification-visibility": {
-    "example-name": {
-      "state": "muted",
-      "urgency": "Normal",
-      "app-name": "Spotify"
-    }
-  },
   "widgets": [
     "dnd",
     "buttons-grid",
@@ -53,10 +46,6 @@
       "clear-all-button": true,
       "button-text": "Clear"
     },
-    "mpris": {
-      "image-size": 0,
-      "image-radius": 0
-    },
     "backlight": {
       "label": "󰃟"
     },
@@ -70,33 +59,33 @@
           "label": "",
           "type": "toggle",
           "active": true,
-          "command": "sh -c '[[ $SWAYNC_TOGGLE_STATE == true ]] && nmcli radio wifi on || nmcli radio wifi off'",
-          "update-command": "sh -c '[[ $(nmcli r wifi) == \"enabled\" ]] && echo true || echo false'"
+          "command": "sh -c 'if [ \"$SWAYNC_TOGGLE_STATE\" = true ]; then nmcli radio wifi on; else nmcli radio wifi off; fi'",
+          "update-command": "sh -c '[ \"$(nmcli r wifi)\" = enabled ] && echo true || echo false'"
         },
         {
           "label": "",
           "type": "toggle",
-          "active": true,
-          "command": "rfkill toggle bluetooth",
-          "update-command": ""
+          "active": false,
+          "command": "sh -c 'if [ \"$SWAYNC_TOGGLE_STATE\" = true ]; then rfkill unblock bluetooth && bluetoothctl power on; else bluetoothctl power off; fi'",
+          "update-command": "sh -c 'bluetoothctl show 2>/dev/null | grep -q \"Powered: yes\" && echo true || echo false'"
         },
         {
           "label": "󰕾",
           "type": "toggle",
-          "active": true,
-          "command": "pactl set-sink-mute @DEFAULT_SINK@ toggle",
-          "update-command": ""
+          "active": false,
+          "command": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
+          "update-command": "sh -c 'wpctl get-volume @DEFAULT_AUDIO_SINK@ 2>/dev/null | grep -q MUTED && echo true || echo false'"
         },
         {
           "label": "󰖔",
           "type": "toggle",
           "active": false,
           "command": "/home/farrukh/.config/hypr/scripts/nightlight.sh",
-          "update-command": "sh -c 'pgrep -x hyprsunset >/dev/null && echo true || echo false'"
+          "update-command": "/home/farrukh/.config/hypr/scripts/nightlight.sh --status"
         },
         {
           "label": "",
-          "command": "hyprlock"
+          "command": "/home/farrukh/.config/hypr/scripts/lock.sh"
         }
       ]
     }

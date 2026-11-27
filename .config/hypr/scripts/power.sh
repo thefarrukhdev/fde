@@ -1,19 +1,22 @@
 #!/usr/bin/env bash
+set -euo pipefail
 
-case "$1" in
+LOCK_SCRIPT="$HOME/.config/hypr/scripts/lock.sh"
+
+case "${1:-}" in
     lock)
-        # We already have a secure lock script, use it
-        ~/.config/hypr/scripts/lock.sh
+        "$LOCK_SCRIPT"
         ;;
     exit)
-        # Safely exit Hyprland
-        hyprctl dispatch exit
+        hyprctl dispatch 'hl.dsp.exit()'
         ;;
     suspend)
-        # Optional: lock the screen before sleeping
-        ~/.config/hypr/scripts/lock.sh &
-        sleep 1
+        "$LOCK_SCRIPT" --wait
         systemctl suspend
+        ;;
+    hibernate)
+        "$LOCK_SCRIPT" --wait
+        systemctl hibernate
         ;;
     reboot)
         systemctl reboot
@@ -22,7 +25,7 @@ case "$1" in
         systemctl poweroff
         ;;
     *)
-        echo "Usage: $0 {lock|exit|suspend|reboot|shutdown}"
+        echo "Usage: $0 {lock|exit|suspend|hibernate|reboot|shutdown}"
         exit 1
         ;;
 esac

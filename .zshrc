@@ -47,8 +47,7 @@ alias gp="git push"
 # =============================================================================
 # Plugins & Initialization
 # =============================================================================
-source /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh 2>/dev/null
-source /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh 2>/dev/null
+[ -f /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh ] && source /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
 
 # Initialize Zoxide (Smarter cd)
 eval "$(zoxide init zsh)"
@@ -109,3 +108,6 @@ if [[ $OUTPUT == *"ECHO_KEY:"* ]]; then
 fi
 
 alias chats="agy-sessions"
+
+# zsh-syntax-highlighting must be sourced at the end of .zshrc
+[ -f /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ] && source /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh

@@ -1,0 +1,15 @@
+[Unit]
+Description=Media track-change notifications via MPRIS/playerctl
+Documentation=file:///home/farrukh/.config/hypr/scripts/notify/media-daemon.sh
+PartOf=graphical-session.target
+After=graphical-session.target swaync.service
+ConditionEnvironment=WAYLAND_DISPLAY
+
+[Service]
+Type=simple
+ExecStart=%h/.config/hypr/scripts/notify/media-daemon.sh
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=graphical-session.target

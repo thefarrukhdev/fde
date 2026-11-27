@@ -1,0 +1,15 @@
+[Unit]
+Description=Battery level monitor with notifications
+Documentation=file:///home/farrukh/.config/hypr/scripts/notify/battery-daemon.sh
+PartOf=graphical-session.target
+After=graphical-session.target swaync.service
+ConditionEnvironment=WAYLAND_DISPLAY
+
+[Service]
+Type=simple
+ExecStart=%h/.config/hypr/scripts/notify/battery-daemon.sh
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=graphical-session.target

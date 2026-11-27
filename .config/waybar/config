@@ -40,13 +40,13 @@
   "custom/os": {
     "format": "",
     "tooltip": false,
-    "on-click": "pkill rofi || rofi -show drun"
+    "on-click": "pkill -x rofi || rofi -show drun"
   },
 
   "hyprland/workspaces": {
-    "on-click": "hyprctl dispatch workspace {id}",
-    "on-scroll-up": "hyprctl dispatch workspace e+1",
-    "on-scroll-down": "hyprctl dispatch workspace e-1",
+    "on-click": "activate",
+    "on-scroll-up": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e+1\" })'",
+    "on-scroll-down": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e-1\" })'",
     "disable-scroll": false,
     "all-outputs": true,
     "format": "{icon}",
@@ -133,12 +133,12 @@
   "network": {
     "format-wifi": "󰤨 {signalStrength}% ⬇ {bandwidthDownBytes}",
     "format-ethernet": "󰈀 {ipaddr} ⬇ {bandwidthDownBytes}",
-    "format-disconnected": "󰤭 ",
+    "format-disconnected": "󰤭",
     "interval": 2,
     "tooltip-format-wifi": "󰤨  {essid}\n───────────────────────\n• Signal:       {signalStrength}%\n• IP manzil:    {ipaddr}\n• Yuklash (⬇):  {bandwidthDownBytes}\n• Jo'natish (⬆): {bandwidthUpBytes}",
     "tooltip-format-ethernet": "󰈀  {ifname}\n───────────────────────\n• IP manzil:    {ipaddr}\n• Yuklash (⬇):  {bandwidthDownBytes}\n• Jo'natish (⬆): {bandwidthUpBytes}",
     "tooltip-format-disconnected": "󰤭  Tarmoqqa ulanmagan",
-    "on-click": "networkmanager_dmenu"
+    "on-click": "/usr/bin/networkmanager_dmenu"
   },
 
   "pulseaudio": {
@@ -150,8 +150,8 @@
       "default": ["󰕿", "󰖀", "󰕾"]
     },
     "on-click": "pavucontrol",
-    "on-scroll-up": "pactl set-sink-volume @DEFAULT_SINK@ +5%",
-    "on-scroll-down": "pactl set-sink-volume @DEFAULT_SINK@ -5%"
+    "on-scroll-up": "wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+",
+    "on-scroll-down": "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"
   },
 
   "backlight": {
@@ -166,7 +166,7 @@
   "battery": {
     "bat": "BAT1",
     "adapter": "ACAD",
-    "interval": 2,
+    "interval": 10,
     "states": {
       "warning": 30,
       "critical": 15
