@@ -1,0 +1,148 @@
+/* ============================================================================
+ * Midnight Slate Glass — GTK4 / Libadwaita Theme
+ * Palette matched to Hyprland & Waybar Matugen configuration (#111318 / #adc6ff)
+ * ============================================================================ */
+
+:root {
+  --accent-bg-color: #adc6ff;
+  --accent-fg-color: #102f60;
+  --accent-color: #adc6ff;
+
+  --window-bg-color: #111318;
+  --window-fg-color: #e2e2e9;
+  --view-bg-color: #111318;
+  --view-fg-color: #e2e2e9;
+
+  --headerbar-bg-color: #181a20;
+  --headerbar-fg-color: #e2e2e9;
+  --headerbar-border-color: rgba(173, 198, 255, 0.10);
+
+  --sidebar-bg-color: #16181e;
+  --sidebar-fg-color: #e2e2e9;
+  --sidebar-backdrop-color: #111318;
+  --sidebar-border-color: rgba(173, 198, 255, 0.08);
+
+  --secondary-sidebar-bg-color: #16181e;
+  --secondary-sidebar-fg-color: #e2e2e9;
+
+  --card-bg-color: rgba(30, 31, 37, 0.85);
+  --card-fg-color: #e2e2e9;
+  --popover-bg-color: #1e1f25;
+  --popover-fg-color: #e2e2e9;
+  --dialog-bg-color: #1a1b20;
+  --dialog-fg-color: #e2e2e9;
+  --thumbnail-bg-color: #1e1f25;
+  --thumbnail-fg-color: #e2e2e9;
+}
+
+/* Frosted glass translucency scoped cleanly to Nautilus (Hyprland handles blur) */
+window.nautilus-window {
+  --window-bg-color: rgba(17, 19, 24, 0.80);
+  --view-bg-color: transparent;
+  --sidebar-bg-color: rgba(20, 22, 29, 0.72);
+  --sidebar-backdrop-color: rgba(17, 19, 24, 0.65);
+  --headerbar-bg-color: rgba(22, 24, 31, 0.78);
+  background-color: rgba(17, 19, 24, 0.80);
+}
+
+/* Headerbar & pathbar polish */
+window.nautilus-window headerbar {
+  border-bottom: 1px solid rgba(173, 198, 255, 0.08);
+}
+
+window.nautilus-window .nautilus-path-bar,
+window.nautilus-window entry {
+  background-color: rgba(30, 31, 37, 0.78);
+  border: 1px solid rgba(173, 198, 255, 0.14);
+  border-radius: 12px;
+}
+
+window.nautilus-window .nautilus-path-bar:focus-within,
+window.nautilus-window entry:focus-within {
+  border-color: rgba(173, 198, 255, 0.50);
+}
+
+window.nautilus-window .nautilus-path-bar button {
+  border-radius: 9px;
+}
+
+window.nautilus-window .nautilus-path-bar button:hover {
+  background-color: rgba(173, 198, 255, 0.12);
+}
+
+/* Sidebar items (pill shape + soft Matugen accent selection) */
+window.nautilus-window .navigation-sidebar row {
+  border-radius: 10px;
+  margin: 2px 8px;
+  padding: 3px 6px;
+  border: 1px solid transparent;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+window.nautilus-window .navigation-sidebar row:hover:not(:selected) {
+  background-color: rgba(173, 198, 255, 0.08);
+}
+
+window.nautilus-window .navigation-sidebar row:selected {
+  background-color: rgba(43, 70, 120, 0.62);
+  color: #d8e2ff;
+  border: 1px solid rgba(173, 198, 255, 0.25);
+}
+
+/* Grid & list items hover/selection refinement (GTK4 GridView + ListView) */
+window.nautilus-window .nautilus-grid-view child,
+window.nautilus-window gridview child,
+window.nautilus-window listview row {
+  border-radius: 12px;
+  border: 1px solid transparent;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+window.nautilus-window .nautilus-grid-view child:hover:not(:selected),
+window.nautilus-window gridview child:hover:not(:selected),
+window.nautilus-window listview row:hover:not(:selected) {
+  background-color: rgba(173, 198, 255, 0.08);
+  border-color: rgba(173, 198, 255, 0.10);
+}
+
+window.nautilus-window .nautilus-grid-view child:selected,
+window.nautilus-window gridview child:selected,
+window.nautilus-window listview row:selected {
+  background-color: rgba(43, 70, 120, 0.56);
+  color: #d8e2ff;
+  border-color: rgba(173, 198, 255, 0.30);
+}
+
+/* Bottom floating status capsule (Waybar-inspired) */
+window.nautilus-window .nautilus-floating-bar,
+window.nautilus-window .floating-bar {
+  background-color: rgba(22, 24, 31, 0.90);
+  color: #e2e2e9;
+  border: 1px solid rgba(173, 198, 255, 0.24);
+  border-radius: 999px;
+  padding: 4px 14px;
+  margin: 10px;
+}
+
+/* Clean close button */
+window.nautilus-window windowcontrols button.close {
+  background-color: rgba(255, 255, 255, 0.06);
+  border-radius: 999px;
+}
+
+window.nautilus-window windowcontrols button.close:hover {
+  background-color: rgba(255, 180, 171, 0.25);
+  color: #ffb4ab;
+}
+
+/* Subtle slim scrollbars */
+window.nautilus-window scrollbar slider {
+  min-width: 5px;
+  min-height: 5px;
+  border-radius: 999px;
+  background-color: rgba(173, 198, 255, 0.24);
+}
+
+window.nautilus-window scrollbar slider:hover {
+  background-color: rgba(173, 198, 255, 0.50);
+}

@@ -62,7 +62,6 @@ alias mk='make -j$(nproc)'
 alias path='echo -e ${PATH//:/\\n}'
 alias reboot-safe='sudo reboot -f'
 alias poweroff-safe='sudo poweroff -f'
-alias kiro='kiro-cli chat --trust-all-tools'
 alias anydesk='nohup env XDG_SESSION_TYPE=x11 /home/farrukh/anydesk/anydesk >/dev/null 2>&1 & disown'
 alias chats="agy-sessions"
 alias fans="python3 ~/.opencode/bin/asus_panel.py"

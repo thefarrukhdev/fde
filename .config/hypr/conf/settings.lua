@@ -13,6 +13,9 @@ hl.config({
         resize_on_border = true,
         allow_tearing = false,
         layout = "dwindle",
+        snap = {
+            enabled = true,
+        },
         col = {
             active_border = { colors = { primary, on_primary }, angle = 90 },
             inactive_border = outline_variant,
@@ -88,6 +91,7 @@ hl.config({
     binds = {
         workspace_back_and_forth = false,
         allow_workspace_cycles = true,
+        hide_special_on_workspace_change = true,
         pass_mouse_when_bound = false,
     },
     misc = {
@@ -97,10 +101,17 @@ hl.config({
         initial_workspace_tracking = 1,
         on_focus_under_fullscreen = 1,
         allow_session_lock_restore = true,
+        mouse_move_enables_dpms = true,
+        key_press_enables_dpms = true,
+        vrr = 2,
+    },
+    render = {
+        direct_scanout = 2,
     },
     cursor = {
         -- Hardware cursors work cleanly on Intel i915 iGPU; only disable on NVIDIA dGPU glitches
         no_hardware_cursors = false,
+        hide_on_key_press = true,
     },
     ecosystem = {
         no_donation_nag = true,

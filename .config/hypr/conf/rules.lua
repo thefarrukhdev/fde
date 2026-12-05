@@ -62,11 +62,39 @@ hl.layer_rule({
 -- WINDOW RULES (UI/UX Workflows)
 -- ==============================================
 
--- 1. Modals & Popups
+-- 0. Hyprland 0.57.0 Stability Baselines
 hl.window_rule({
-    match = { title = "^(Open File|Open Files|Open Folder|Save As|Save File)$" },
+    name = "suppress-maximize-events",
+    match = { class = ".*" },
+    suppress_event = "maximize",
+})
+hl.window_rule({
+    name = "fix-xwayland-drags",
+    match = {
+        class = "^$",
+        title = "^$",
+        xwayland = true,
+        float = true,
+        fullscreen = false,
+        pin = false,
+    },
+    no_focus = true,
+})
+
+-- 1. Modals & File Pickers (GTK / Portal / Nautilus)
+hl.window_rule({
+    name = "file-dialogs-title",
+    match = { title = "^(Open|Open File|Open Files|Open Folder|Save|Save As|Save File|Select File|Select Folder|File Upload|Choose Files|Enter name of file).*$" },
     float = true,
     center = true,
+    size = "960 640",
+})
+hl.window_rule({
+    name = "portal-filechooser",
+    match = { class = "^(xdg-desktop-portal-gtk)$" },
+    float = true,
+    center = true,
+    size = "960 640",
 })
 
 -- 2. System Utilities
@@ -75,24 +103,39 @@ local utils = {
     "blueman-manager",
     "nm-connection-editor",
     "nwg-look",
-    "gnome-system-monitor",
-    "gnome-calendar",
+    "nwg-displays",
+    "polkit-gnome-authentication-agent-1",
+    "hyprsysteminfo",
+    "^(gnome-system-monitor|org\\.gnome\\.SystemMonitor)$",
+    "^(gnome-calendar|org\\.gnome\\.Calendar)$",
 }
 for _, cls in ipairs(utils) do
     hl.window_rule({
         match = { class = cls },
         float = true,
         center = true,
-        size = "800 600",
+        size = "820 620",
     })
 end
 
+hl.window_rule({
+    name = "floating-btop",
+    match = { class = "^(floating-btop)$" },
+    float = true,
+    center = true,
+    size = "1120 720",
+})
+
 -- 3. Picture-in-Picture (PiP)
 hl.window_rule({
+    name = "picture-in-picture",
     match = { title = "^([Pp]icture[-\\s]?[Ii]n[-\\s]?[Pp]icture)(.*)$" },
     float = true,
     pin = true,
     keep_aspect_ratio = true,
+    no_initial_focus = true,
+    size = "480 270",
+    move = "monitor_w-496 monitor_h-286",
 })
 
 -- 4. Waypaper

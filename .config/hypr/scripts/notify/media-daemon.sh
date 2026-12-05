@@ -5,10 +5,17 @@
 set -uo pipefail
 source "$(dirname "$0")/lib.sh"
 
-# ── Helpers ───────────────────────────────────────────────────────────────────
+# Safe percent-decoding without printf '%b' interpreting backslashes (\n, \t, etc.)
 urldecode() {
-    local encoded="$1"
-    printf '%b' "${encoded//%/\\x}"
+    local s="${1//+/ }" out="" hex
+    while [[ "$s" =~ ^([^%]*)%([0-9a-fA-F]{2})(.*)$ ]]; do
+        out+="${BASH_REMATCH[1]}"
+        hex="${BASH_REMATCH[2]}"
+        printf -v hex '\x'"$hex"
+        out+="$hex"
+        s="${BASH_REMATCH[3]}"
+    done
+    printf '%s%s' "$out" "$s"
 }
 
 escape_pango() {
@@ -19,10 +26,8 @@ escape_pango() {
     printf '%s' "$s"
 }
 
-get_art_path() {
-    local player="$1"
-    local raw path
-    raw=$(playerctl --player="$player" metadata mpris:artUrl 2>/dev/null || true)
+resolve_art_path() {
+    local raw="$1" path
     if [[ "$raw" == file://* ]]; then
         path=$(urldecode "${raw#file://}")
         [[ -f "$path" ]] && printf '%s' "$path"
@@ -30,12 +35,10 @@ get_art_path() {
 }
 
 fire_track_notification() {
-    local title="$1"
-    local artist="$2"
-    local player="$3"
+    local title="$1" artist="$2" player="$3" art_url="$4"
     local art_path icon body safe_title
 
-    art_path=$(get_art_path "$player")
+    art_path=$(resolve_art_path "$art_url")
     icon="audio-x-generic"
     [[ -n "$art_path" ]] && icon="$art_path"
 
@@ -51,14 +54,25 @@ fire_track_notification() {
     notify_alert "$icon" "🎵  $safe_title" "$body" "low" "3000" "$NOTIFY_TAG_MEDIA"
 }
 
-# ── Main: Event Loop ──────────────────────────────────────────────────────────
-last_title=""
+# Track last notified track + art per player to handle late-arriving mpris:artUrl cleanly
+declare -A last_track_by_player=()
+declare -A last_art_by_player=()
 
-playerctl --follow --format $'{{status}}\x1f{{title}}\x1f{{artist}}\x1f{{playerName}}' metadata 2>/dev/null \
-    | while IFS=$'\x1f' read -r status title artist player; do
-        [[ "$status" == "Playing" ]] || continue
-        if [[ -n "$title" && "$title" != "$last_title" ]]; then
-            fire_track_notification "$title" "$artist" "$player"
-            last_title="$title"
+playerctl --follow --format $'{{status}}\x1f{{title}}\x1f{{artist}}\x1f{{playerName}}\x1f{{mpris:artUrl}}' metadata 2>/dev/null \
+    | while IFS=$'\x1f' read -r status title artist player art_url; do
+        [[ "$status" == "Playing" && -n "$title" && -n "$player" ]] || continue
+        pgrep -xu "$USER" hyprlock >/dev/null && continue
+
+        prev_track="${last_track_by_player[$player]:-}"
+        prev_art="${last_art_by_player[$player]:-}"
+
+        if [[ "$title" != "$prev_track" ]]; then
+            fire_track_notification "$title" "$artist" "$player" "$art_url"
+            last_track_by_player["$player"]="$title"
+            last_art_by_player["$player"]="$art_url"
+        elif [[ -n "$art_url" && -z "$prev_art" ]]; then
+            # Update the in-place notification if artwork arrived slightly after title
+            fire_track_notification "$title" "$artist" "$player" "$art_url"
+            last_art_by_player["$player"]="$art_url"
         fi
     done

@@ -7,13 +7,18 @@
 hl.config({
     input = {
         kb_layout = "us,ru,uz",
-        kb_options = "grp:alt_shift_toggle",
+        kb_variant = ",,latin",
+        kb_options = "grp:caps_toggle",
         numlock_by_default = true,
+        repeat_delay = 280,
+        repeat_rate = 40,
         follow_mouse = 1,
         sensitivity = 0,
         touchpad = {
             natural_scroll = true,
             tap_to_click = true,
+            tap_and_drag = true,
+            disable_while_typing = true,
             drag_lock = true,
             clickfinger_behavior = true,
             scroll_factor = 0.8,
@@ -25,9 +30,28 @@ hl.config({
 -- WINDOWS-STYLE PRECISION TOUCHPAD GESTURES
 -- ==============================================================================
 
--- 1. Horizontal Swipe (3 & 4 fingers) -> Switch Workspaces (Virtual Desktops)
+-- 1. Horizontal Swipe (3 fingers) -> Switch Workspaces (Virtual Desktops)
 hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })
-hl.gesture({ fingers = 4, direction = "horizontal", action = "workspace" })
+
+-- 2. Horizontal Swipe (4 fingers) -> Cycle active windows left/right
+hl.gesture({
+    fingers = 4,
+    direction = "right",
+    action = {
+        finish = function()
+            hl.dispatch(hl.dsp.window.cycle_next())
+        end,
+    },
+})
+hl.gesture({
+    fingers = 4,
+    direction = "left",
+    action = {
+        finish = function()
+            hl.dispatch(hl.dsp.window.cycle_next({ next = false }))
+        end,
+    },
+})
 
 -- 2. Swipe UP (3 fingers) -> Task View / Special Workspace (Overview)
 hl.gesture({ fingers = 3, direction = "up", action = "special" })

@@ -5,7 +5,7 @@
 @import '../../colors.css';
 
 * {
-  font-family: "JetBrainsMono Nerd Font", "Fira Sans", sans-serif;
+  font-family: "JetBrainsMono Nerd Font", "Fira Sans", "Font Awesome 7 Free", sans-serif;
   font-size: 13px;
   font-weight: 600;
   color: @on_surface;

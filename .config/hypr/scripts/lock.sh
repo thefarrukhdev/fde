@@ -1,10 +1,24 @@
 #!/usr/bin/env bash
-# Secure lock: wipe clipboard history + active Wayland selections before locking
+# Lock session cleanly; pass --wipe to clear cliphist + Wayland selections, --wait before sleep
 set -uo pipefail
 
-cliphist wipe 2>/dev/null || true
-wl-copy --clear 2>/dev/null || true
-wl-copy --primary --clear 2>/dev/null || true
+wipe=false
+wait_lock=false
+for arg in "$@"; do
+    case "$arg" in
+        --wipe) wipe=true ;;
+        --wait) wait_lock=true ;;
+    esac
+done
+
+if $wipe; then
+    cliphist wipe 2>/dev/null || true
+    wl-copy --clear 2>/dev/null || true
+    wl-copy --primary --clear 2>/dev/null || true
+fi
+
+# Reset keyboard layout to English (index 0) so pam_faillock isn't triggered by RU/UZ layout
+hyprctl switchxkblayout all 0 >/dev/null 2>&1 || true
 
 if systemctl --user is-active --quiet hypridle.service || pgrep -xu "$USER" hypridle >/dev/null; then
     loginctl lock-session
@@ -12,8 +26,8 @@ elif ! pgrep -xu "$USER" hyprlock >/dev/null; then
     nohup hyprlock >/dev/null 2>&1 &
 fi
 
-if [[ "${1:-}" == "--wait" ]]; then
-    for _ in $(seq 1 20); do
+if $wait_lock; then
+    for _ in $(seq 1 25); do
         if pgrep -xu "$USER" hyprlock >/dev/null; then
             sleep 0.2
             break

@@ -5,7 +5,7 @@
 @import "colors.css";
 
 * {
-    font-family: "JetBrainsMono Nerd Font", "Fira Sans", sans-serif;
+    font-family: "JetBrainsMono Nerd Font", "Fira Sans", "Font Awesome 7 Free", sans-serif;
     font-size: 13px;
     font-weight: 600;
     border: none;
@@ -35,7 +35,7 @@ window#waybar {
 .modules-right { margin-right: 0px; }
 
 /* Modullarni tekislash va silliq o'tishlar */
-#workspaces, #mpris, #clock, #tray, 
+#workspaces, #mpris, #clock, #tray, #idle_inhibitor, #custom-powerprofile, #custom-recorder,
 #cpu, #memory, #language, #bluetooth, #network, #pulseaudio, #backlight, #battery, #custom-power {
     padding: 2px 8px;
     margin: 0px 2px;
@@ -45,7 +45,7 @@ window#waybar {
 }
 
 /* O'ng paneldagi elementlarga hover effekti */
-#cpu:hover, #memory:hover, #language:hover, #bluetooth:hover, #network:hover, #pulseaudio:hover, #backlight:hover, #battery:hover {
+#idle_inhibitor:hover, #custom-powerprofile:hover, #cpu:hover, #memory:hover, #language:hover, #bluetooth:hover, #network:hover, #pulseaudio:hover, #backlight:hover, #battery:hover {
     background: alpha(@on_surface, 0.15);
 }
 
@@ -103,6 +103,17 @@ window#waybar {
 /* --- RIGHT CAPSULE --- */
 #cpu { color: @secondary; }
 #memory { color: @secondary; }
+#idle_inhibitor { color: alpha(@on_surface, 0.65); }
+#idle_inhibitor.activated { color: @primary; }
+#custom-powerprofile.quiet { color: @secondary; }
+#custom-powerprofile.balanced { color: @primary; }
+#custom-powerprofile.performance { color: @error; }
+#custom-recorder.idle { padding: 0; margin: 0; }
+#custom-recorder.recording {
+    color: @error;
+    font-weight: 700;
+    animation: blink 1s ease-in-out infinite alternate;
+}
 #network { color: @primary; }
 #pulseaudio { color: @tertiary; }
 #backlight { color: @primary; }

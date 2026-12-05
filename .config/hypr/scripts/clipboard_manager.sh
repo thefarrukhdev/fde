@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-set -euo pipefail
+set -uo pipefail
 
 # Toggle Rofi: agar ochiq bo'lsa, yopamiz.
 if pgrep -xu "$USER" rofi >/dev/null; then
@@ -7,8 +7,17 @@ if pgrep -xu "$USER" rofi >/dev/null; then
     exit 0
 fi
 
-CHOICE=$(cliphist list | rofi -config ~/.config/rofi/config-cliphist.rasi -dmenu -p "📋 Clipboard" || true)
+while true; do
+    set +e
+    CHOICE=$(cliphist list | rofi -config ~/.config/rofi/config-cliphist.rasi -dmenu -p "📋 Clipboard" -kb-custom-1 "Alt+Delete" -mesg "Enter: nusxalash  ·  Alt+Del: o'chirish")
+    RC=$?
+    set -e
 
-if [[ -n "$CHOICE" ]]; then
-    printf '%s\n' "$CHOICE" | cliphist decode | wl-copy
-fi
+    if [[ $RC -eq 10 && -n "$CHOICE" ]]; then
+        printf '%s\n' "$CHOICE" | cliphist delete
+        continue
+    elif [[ $RC -eq 0 && -n "$CHOICE" ]]; then
+        printf '%s\n' "$CHOICE" | cliphist decode | wl-copy
+    fi
+    break
+done

@@ -37,9 +37,28 @@ end
 _G.primary = (theme_colors and theme_colors.primary) or wal_colors.color10 or "rgba(adc6ffff)"
 _G.on_primary = (theme_colors and theme_colors.on_primary) or wal_colors.color0 or "rgba(102f60ff)"
 _G.outline_variant = (theme_colors and theme_colors.outline_variant) or "rgba(44474fff)"
-_G.background = (theme_colors and theme_colors.background) or wal_colors.color0 or "rgba(111318ff)"
 
-require("conf.monitors")
+local function file_exists(path)
+    local f = io.open(path, "r")
+    if f then
+        f:close()
+        return true
+    end
+    return false
+end
+
+-- Use nwg-displays generated monitors.lua when present; otherwise fall back to conf/monitors.lua
+if file_exists(config_dir .. "monitors.lua") then
+    local ok, err = pcall(require, "monitors")
+    if not ok then
+        print("monitors.lua load error: " .. tostring(err))
+        require("conf.monitors")
+    end
+else
+    require("conf.monitors")
+end
+pcall(require, "workspaces")
+
 require("conf.env")
 require("conf.input")
 require("conf.settings")

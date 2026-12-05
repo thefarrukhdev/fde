@@ -1,34 +1,38 @@
 #!/usr/bin/env bash
 # ─────────────────────────────────────────────────────────────────────────────
-# notify/volume.sh — Volume OSD Notification
+# notify/volume.sh — Volume & Mic Mute OSD Notification
 # ─────────────────────────────────────────────────────────────────────────────
-# Purpose : Change system volume AND show an OSD notification in one atomic
-#           script, keeping keybinds.lua clean (single exec per bind).
-# Usage   : volume.sh <up|down|mute>
-# ─────────────────────────────────────────────────────────────────────────────
+# Usage : volume.sh <up|down|mute|mic-mute>
 set -euo pipefail
 source "$(dirname "$0")/lib.sh"
 
-# ── Input Validation ──────────────────────────────────────────────────────────
 ACTION="${1:-}"
-if [[ ! "$ACTION" =~ ^(up|down|mute)$ ]]; then
-    echo "Usage: $(basename "$0") <up|down|mute>" >&2
+if [[ ! "$ACTION" =~ ^(up|down|mute|mic-mute)$ ]]; then
+    echo "Usage: $(basename "$0") <up|down|mute|mic-mute>" >&2
     exit 1
 fi
 
-# ── Apply Volume Change ───────────────────────────────────────────────────────
+if [[ "$ACTION" == "mic-mute" ]]; then
+    wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle
+    mic_state=$(wpctl get-volume @DEFAULT_AUDIO_SOURCE@)
+    if grep -q "MUTED" <<<"$mic_state"; then
+        notify_alert "microphone-sensitivity-muted" "🎙️  Mikrofon o'chirildi" "Audio kirish (Mic) mute holatda" "low" "2000" "hypr-osd"
+    else
+        notify_alert "microphone-sensitivity-high" "🎙️  Mikrofon yoqildi" "Audio kirish (Mic) faol" "low" "2000" "hypr-osd"
+    fi
+    exit 0
+fi
+
 case "$ACTION" in
     up)   wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+ ;;
     down) wpctl set-volume       @DEFAULT_AUDIO_SINK@ 5%-  ;;
     mute) wpctl set-mute         @DEFAULT_AUDIO_SINK@ toggle ;;
 esac
 
-# ── Read Current State ────────────────────────────────────────────────────────
 raw_output=$(wpctl get-volume @DEFAULT_AUDIO_SINK@)
-is_muted=$(echo "$raw_output" | grep -c "MUTED" || true)
-vol=$(echo "$raw_output" | awk '{printf "%.0f", $2 * 100}')
+is_muted=$(grep -c "MUTED" <<<"$raw_output" || true)
+vol=$(awk '{printf "%.0f", $2 * 100}' <<<"$raw_output")
 
-# ── Select Icon Based on Level ────────────────────────────────────────────────
 if (( is_muted )); then
     notify_osd "audio-volume-muted" "🔇  Mute" 0
 else

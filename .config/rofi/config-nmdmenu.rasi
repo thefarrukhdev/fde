@@ -1,0 +1,71 @@
+/*
+ * Midnight Slate Rofi Theme for networkmanager-dmenu
+ */
+@theme "~/.config/rofi/colors.rasi"
+
+* {
+    font:               "JetBrainsMono Nerd Font 11";
+    background-color:   transparent;
+    text-color:         @on-surface;
+}
+
+window {
+    width:              34em;
+    border:             2px;
+    border-color:       @primary;
+    border-radius:      14px;
+    background-color:   @background;
+    transparency:       "real";
+    padding:            0.6em;
+}
+
+mainbox {
+    spacing:            0.5em;
+    children:           [ "inputbar", "listview" ];
+}
+
+inputbar {
+    padding:            0.65em 0.9em;
+    border-radius:      12px;
+    background-color:   @surface;
+    children:           [ "prompt", "entry" ];
+}
+
+prompt {
+    text-color:         @primary;
+    padding:            0 0.7em 0 0;
+}
+
+entry {
+    text-color:         @on-surface;
+    placeholder:        "Tarmoqni qidirish...";
+    placeholder-color:  @on-surface-variant;
+}
+
+listview {
+    lines:              10;
+    spacing:            0.25em;
+    scrollbar:          false;
+    dynamic:            true;
+}
+
+element {
+    padding:            0.55em 0.8em;
+    border-radius:      10px;
+}
+
+element normal.normal,
+element alternate.normal {
+    background-color:   transparent;
+    text-color:         @on-surface;
+}
+
+element selected.normal {
+    background-color:   @primary-container;
+    text-color:         @on-primary-container;
+}
+
+element-text {
+    background-color:   inherit;
+    text-color:         inherit;
+}

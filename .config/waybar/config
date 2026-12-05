@@ -11,13 +11,16 @@
     "custom/os",
     "group/leftcapsule"
   ],
-  
+
   "modules-center": [
     "clock"
   ],
-  
+
   "modules-right": [
+    "custom/recorder",
     "tray",
+    "idle_inhibitor",
+    "custom/powerprofile",
     "cpu",
     "memory",
     "hyprland/language",
@@ -43,6 +46,31 @@
     "on-click": "pkill -x rofi || rofi -show drun"
   },
 
+  "custom/recorder": {
+    "exec": "~/.config/hypr/scripts/record.sh --status",
+    "return-type": "json",
+    "signal": 8,
+    "on-click": "~/.config/hypr/scripts/record.sh"
+  },
+
+  "idle_inhibitor": {
+    "format": "{icon}",
+    "format-icons": {
+      "activated": "󰅶",
+      "deactivated": "󰾪"
+    },
+    "tooltip-format-activated": "Uyqu bloklangan (Idle Inhibitor: ON)",
+    "tooltip-format-deactivated": "Oddiy rejim (Idle Inhibitor: OFF)"
+  },
+
+  "custom/powerprofile": {
+    "exec": "~/.config/hypr/scripts/power_profile.sh --status",
+    "return-type": "json",
+    "interval": 15,
+    "signal": 9,
+    "on-click": "~/.config/hypr/scripts/power_profile.sh next"
+  },
+
   "hyprland/workspaces": {
     "on-click": "activate",
     "on-scroll-up": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e+1\" })'",
@@ -65,14 +93,16 @@
     "format": " {usage}%",
     "tooltip": true,
     "tooltip-format": "  Protsessor (CPU)\n───────────────────────\n• Yuklama:       {usage}%\n• Chastota:      {avg_frequency} GHz",
-    "on-click": "gnome-system-monitor || kitty -e btop"
+    "on-click": "kitty --class floating-btop -e btop",
+    "on-click-right": "gnome-system-monitor"
   },
 
   "memory": {
     "interval": 2,
-    "format": " {percentage}%",
-    "tooltip-format": "  Tezkor Xotira (RAM)\n───────────────────────\n• Band xotira:   {used:0.1f} GB\n• Jami hajm:     {total:0.1f} GB\n• Bandlik:       {percentage}%",
-    "on-click": "gnome-system-monitor || kitty -e btop"
+    "format": "󰍛 {percentage}%",
+    "tooltip-format": "󰍛  Tezkor Xotira (RAM)\n───────────────────────\n• Band xotira:   {used:0.1f} GB\n• Jami hajm:     {total:0.1f} GB\n• Bandlik:       {percentage}%",
+    "on-click": "kitty --class floating-btop -e btop",
+    "on-click-right": "gnome-system-monitor"
   },
 
   "mpris": {
@@ -117,7 +147,8 @@
     "format-en": "EN",
     "format-ru": "RU",
     "format-uz": "UZ",
-    "tooltip-format": "  Klaviatura Tili\n───────────────────────\n• Joriy tartib:  {}"
+    "tooltip-format": "  Klaviatura Tili\n───────────────────────\n• Joriy tartib:  {}",
+    "on-click": "hyprctl switchxkblayout current next"
   },
 
   "bluetooth": {

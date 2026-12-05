@@ -26,10 +26,11 @@ configuration {
 /* ---- Load colors (must precede post-theme overrides) ---- */
 @theme "~/.config/rofi/colors.rasi"
 
-/* ---- Load ML4W overrides after @theme so @theme cannot clobber font ---- */
-@import "~/.config/ml4w/settings/rofi-font.rasi"
-@import "~/.config/ml4w/settings/rofi-border.rasi"
-@import "~/.config/ml4w/settings/rofi-border-radius.rasi"
+* {
+    font:                       "Fira Sans 11";
+    border-width:               2px;
+    border-radius:              12px;
+}
 
 /* ---- Window ---- */
 window {

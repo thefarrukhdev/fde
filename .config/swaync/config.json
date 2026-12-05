@@ -47,7 +47,8 @@
       "button-text": "Clear"
     },
     "backlight": {
-      "label": "󰃟"
+      "label": "󰃟",
+      "device": "intel_backlight"
     },
     "volume": {
       "label": ""
@@ -70,7 +71,7 @@
           "update-command": "sh -c 'bluetoothctl show 2>/dev/null | grep -q \"Powered: yes\" && echo true || echo false'"
         },
         {
-          "label": "󰕾",
+          "label": "󰝟",
           "type": "toggle",
           "active": false,
           "command": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",

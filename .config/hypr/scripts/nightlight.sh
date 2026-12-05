@@ -27,7 +27,11 @@ fi
 
 if ! pgrep -xu "$USER" hyprsunset >/dev/null; then
     nohup hyprsunset >/dev/null 2>&1 &
-    sleep 0.3
+    # Wait up to 2s for hyprsunset IPC socket instead of fixed sleep
+    for _ in $(seq 1 20); do
+        hyprctl hyprsunset temperature >/dev/null 2>&1 && break
+        sleep 0.1
+    done
 fi
 
 if is_warm; then

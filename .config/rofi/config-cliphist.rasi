@@ -33,10 +33,11 @@ configuration {
 /* ---- Load colors ---- */
 @theme "~/.config/rofi/colors.rasi"
 
-/* ---- Load overrides after @theme ---- */
-@import "~/.config/ml4w/settings/rofi-font.rasi"
-@import "~/.config/ml4w/settings/rofi-border.rasi"
-@import "~/.config/ml4w/settings/rofi-border-radius.rasi"
+* {
+    font:                        "Fira Sans 11";
+    border-width:                2px;
+    border-radius:               12px;
+}
 
 /* ---- Map colors ---- */
 * {
@@ -113,8 +114,19 @@ listbox {
     padding:                     0em;
     spacing:                     0em;
     orientation:                 vertical;
-    children:                    [ "inputbar", "listview" ];
+    children:                    [ "inputbar", "message", "listview" ];
     background-color:            transparent;
+}
+
+message {
+    padding:                     0.4em 1em 0em 1em;
+    background-color:            transparent;
+}
+
+textbox {
+    text-color:                  @on-surface-variant;
+    background-color:            transparent;
+    font:                        "Fira Sans 9.5";
 }
 
 listview {

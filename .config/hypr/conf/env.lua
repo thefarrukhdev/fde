@@ -33,8 +33,9 @@ hl.env("XCURSOR_THEME", "Bibata-Modern-Ice", true)
 hl.env("XCURSOR_SIZE", "24", true)
 hl.env("HYPRCURSOR_SIZE", "24", true)
 
--- Electron / Chromium Native Wayland Support
+-- Electron / Chromium / Mozilla Native Wayland Support
 hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto", true)
+hl.env("MOZ_ENABLE_WAYLAND", "1", true)
 
 -- Single-GPU Setup (Intel iGPU ONLY for 0W dGPU sleep)
 -- dGPU is used strictly on-demand via prime-run for gaming.
