@@ -13,11 +13,14 @@
         }
     },
     "display": {
-        "separator": "  ",
+        "separator": " │ ",
         "color": {
-            "keys": "bright_blue",
-            "title": "bright_blue",
+            "keys": "white",
+            "separator": "blue",
             "output": "white"
+        },
+        "size": {
+            "ndigits": 1
         },
         "disableLinewrap": true
     },
@@ -25,84 +28,79 @@
         "break",
         {
             "type": "title",
-            "format": "{#1;94}{user-name}{#36}@{#97}{host-name}{#}"
+            "format": "{#1;94}{user-name} {#36}@ {#97}{host-name}{#}"
         },
         {
             "type": "custom",
-            "format": "{#34}──────────────────────────────{#}"
+            "format": "{#34}──────────────────────────────────────────{#}"
         },
         {
             "type": "os",
-            "key": "os      ",
+            "key": "{#94}  {#37}OS      ",
             "format": "{pretty-name}"
         },
         {
             "type": "kernel",
-            "key": "kernel  ",
+            "key": "{#94}  {#37}Kernel  ",
             "format": "{release}"
         },
         {
             "type": "wm",
-            "key": "wm      ",
+            "key": "{#94}  {#37}WM      ",
             "format": "{pretty-name}{?version} {version}{?}"
         },
         {
             "type": "display",
-            "key": "display ",
+            "key": "{#94}󰍹  {#37}Display ",
             "format": "{width}x{height} @ {refresh-rate}Hz"
         },
         {
             "type": "shell",
-            "key": "shell   ",
+            "key": "{#94}  {#37}Shell   ",
             "format": "{process-name}{?version} {version}{?}"
         },
         {
             "type": "terminal",
-            "key": "term    ",
+            "key": "{#94}  {#37}Terminal",
             "format": "{pretty-name}{?version} {version}{?}"
         },
         {
             "type": "packages",
-            "key": "pkgs    ",
+            "key": "{#94}󰏖  {#37}Packages",
             "format": "{all} (pacman)"
         },
         "break",
         {
             "type": "cpu",
-            "key": "cpu     ",
-            "keyColor": "cyan",
-            "format": "{name} ({cores-logical})"
+            "key": "{#36}  {#37}CPU     ",
+            "format": "Intel Core {name~27} ({cores-logical})"
         },
         {
             "type": "gpu",
-            "key": "gpu     ",
-            "keyColor": "cyan",
+            "key": "{#36}󰢮  {#37}GPU     ",
             "hideType": "integrated",
             "format": "{name}"
         },
         {
             "type": "memory",
-            "key": "memory  ",
-            "keyColor": "cyan",
+            "key": "{#36}  {#37}Memory  ",
             "format": "{used} / {total} ({percentage})"
         },
         {
             "type": "disk",
-            "key": "disk    ",
-            "keyColor": "cyan",
+            "key": "{#36}󰋊  {#37}Disk    ",
             "folders": "/",
             "format": "{size-used} / {size-total} ({size-percentage})"
         },
         {
             "type": "uptime",
-            "key": "uptime  ",
-            "keyColor": "cyan",
+            "key": "{#36}󰅐  {#37}Uptime  ",
             "format": "{?days}{days}d {?}{?hours}{hours}h {?}{minutes}m"
         },
         "break",
         {
             "type": "colors",
-            "key": "        ",
+            "key": "{#35}󰏘  {#37}Palette ",
             "symbol": "circle"
         }
     ]
