@@ -37,6 +37,7 @@
     "orientation": "horizontal",
     "modules": [
       "hyprland/workspaces",
+      "custom/cava",
       "mpris"
     ]
   },
@@ -50,9 +51,22 @@
   "custom/infinity": {
     "format": "",
     "tooltip": true,
-    "tooltip-format": "Farrukh ∞\n• Chap tugma: Clipboard tarixi\n• O'ng tugma: Oynalar ro'yxati",
+    "tooltip-format": "Farrukh ∞\n• Chap tugma: Clipboard tarixi\n• O'rta tugma: Tema rejimi (Midnight Slate ↔ Matugen)\n• O'ng tugma: Oynalar ro'yxati",
     "on-click": "~/.config/hypr/scripts/clipboard_manager.sh",
+    "on-click-middle": "~/.config/hypr/scripts/theme.sh toggle",
     "on-click-right": "pkill -x rofi || rofi -show window"
+  },
+
+  "custom/cava": {
+    "exec": "~/.config/hypr/scripts/cava_waybar.sh",
+    "return-type": "json",
+    "format": "{}",
+    "restart-interval": 5,
+    "on-click": "playerctl play-pause",
+    "on-scroll-up": "wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+",
+    "on-scroll-down": "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-",
+    "tooltip": true,
+    "tooltip-format": "Audio Vizualizator\n• Chap tugma: Play / Pause"
   },
 
   "custom/recorder": {
@@ -126,7 +140,7 @@
   "clock": {
     "format": " {:%H:%M  •  %d %b}",
     "tooltip-format": "<tt><small>{calendar}</small></tt>",
-    "on-click": "gnome-calendar",
+    "on-click": "qs ipc call calendar toggle || gnome-calendar",
     "calendar": {
       "mode": "month",
       "mode-mon-col": 3,
@@ -221,6 +235,6 @@
   "custom/power": {
     "format": "",
     "tooltip": false,
-    "on-click": "pkill -x wlogout || wlogout"
+    "on-click": "qs ipc call powermenu toggle || pkill -x wlogout || wlogout"
   }
 }

@@ -65,6 +65,24 @@ hl.layer_rule({
     animation = "fade",
 })
 
+-- 5. Quickshell OSD, Power Menu & Calendar Popups
+local qs_layers = {
+    { name = "qs_mediaosd",           ns = "mediaosd" },
+    { name = "qs_mediaosd_settings",  ns = "mediaosd-settings" },
+    { name = "qs_powermenu",          ns = "powermenu" },
+    { name = "qs_powermenu_settings", ns = "powermenu-settings" },
+    { name = "qs_calendar",           ns = "calendar" },
+}
+for _, layer in ipairs(qs_layers) do
+    hl.layer_rule({
+        name = layer.name,
+        match = { namespace = layer.ns },
+        blur = true,
+        ignore_alpha = 0.2,
+        animation = "fade",
+    })
+end
+
 -- ==============================================
 -- WINDOW RULES (UI/UX Workflows)
 -- ==============================================

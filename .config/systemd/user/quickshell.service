@@ -1,0 +1,15 @@
+[Unit]
+Description=Quickshell Midnight Slate OSD, Power Menu & Calendar
+PartOf=graphical-session.target
+After=graphical-session.target
+Requisite=graphical-session.target
+ConditionEnvironment=WAYLAND_DISPLAY
+ConditionEnvironment=!XDG_CURRENT_DESKTOP=GNOME
+
+[Service]
+ExecStart=/usr/bin/qs
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=graphical-session.target

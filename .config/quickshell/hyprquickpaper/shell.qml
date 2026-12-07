@@ -302,6 +302,22 @@ PanelWindow {
     Component.onCompleted: Quickshell.execDetached(["bash", Quickshell.shellPath("cache.sh"), Quickshell.shellDir])
 
     FileView {
+        path: Quickshell.shellPath("theme.json")
+        watchChanges: true
+        printErrors: false
+        onFileChanged: reload()
+        onLoaded: {
+            try {
+                var parsed = JSON.parse(text())
+                if (parsed && typeof parsed === "object" && !Array.isArray(parsed))
+                    main.th.palette = parsed
+            } catch (e) {
+                console.warn("wallpaper picker: invalid theme.json:", e)
+            }
+        }
+    }
+
+    FileView {
         path: Quickshell.shellPath("config.json")
         watchChanges: true
         onFileChanged: reload()

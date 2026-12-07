@@ -1,0 +1,14 @@
+{
+    "bg": "#111318",
+    "bgPanel": "#181a20",
+    "bgCard": "#1e1f25",
+    "text": "#e2e2e9",
+    "textDim": "#c4c6d0",
+    "textFaint": "#8e9099",
+    "accent": "#adc6ff",
+    "accent2": "#bfc6dc",
+    "border": "#44474f",
+    "borderAccent": "#2b4678",
+    "danger": "#ffb4ab",
+    "trackBg": "#282a2f"
+}

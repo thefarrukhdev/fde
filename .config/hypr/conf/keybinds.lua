@@ -70,7 +70,14 @@ hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("~/.config/hypr/scripts/lock.sh"))
 hl.bind(mainMod .. "+SHIFT+L", hl.dsp.exec_cmd("~/.config/hypr/scripts/lock.sh --wipe"))
 hl.bind(mainMod .. "+SHIFT+B", hl.dsp.exec_cmd("systemctl --user restart waybar"))
 hl.bind(mainMod .. "+ALT+B", hl.dsp.exec_cmd("pkill -SIGUSR1 -x waybar"))
-hl.bind(mainMod .. " + ESCAPE", hl.dsp.exec_cmd("pkill -x wlogout || wlogout"))
+hl.bind(mainMod .. "+ALT+T", hl.dsp.exec_cmd("~/.config/hypr/scripts/theme.sh toggle"))
+hl.bind(mainMod .. " + ESCAPE", hl.dsp.exec_cmd("qs ipc call powermenu toggle || pkill -x wlogout || wlogout"))
+hl.bind(mainMod .. "+ALT+ESCAPE", hl.dsp.exec_cmd("pkill -x wlogout || wlogout"))
+if _G.hyprexpo_loaded and pcall(function() return hl.plugin.hyprexpo.expo end) then
+    hl.bind(mainMod .. " + GRAVE", function()
+        hl.plugin.hyprexpo.expo("toggle")
+    end)
+end
 
 -- Screenshots, OCR & Screen Recording
 hl.bind("PRINT", hl.dsp.exec_cmd("~/.config/hypr/scripts/screenshot.sh"))

@@ -1,0 +1,51 @@
+[config]
+reload_apps = false
+set_wallpaper = false
+
+[templates.hypr_lua]
+input_path = "~/.config/matugen/templates/hypr-colors.lua.tpl"
+output_path = "~/.config/hypr/colors.lua"
+
+[templates.hypr_conf]
+input_path = "~/.config/matugen/templates/hypr-colors.conf.tpl"
+output_path = "~/.config/hypr/colors.conf"
+
+[templates.waybar_css]
+input_path = "~/.config/matugen/templates/css-colors.css.tpl"
+output_path = "~/.config/waybar/colors.css"
+
+[templates.swaync_css]
+input_path = "~/.config/matugen/templates/css-colors.css.tpl"
+output_path = "~/.config/swaync/colors.css"
+
+[templates.gtk3_css]
+input_path = "~/.config/matugen/templates/gtk3-colors.css.tpl"
+output_path = "~/.config/gtk-3.0/colors.css"
+
+[templates.gtk4_css]
+input_path = "~/.config/matugen/templates/gtk-colors.css.tpl"
+output_path = "~/.config/gtk-4.0/colors.css"
+
+[templates.rofi_rasi]
+input_path = "~/.config/matugen/templates/rofi-colors.rasi.tpl"
+output_path = "~/.config/rofi/colors.rasi"
+
+[templates.kitty_conf]
+input_path = "~/.config/matugen/templates/kitty-colors.conf.tpl"
+output_path = "~/.config/kitty/colors-matugen.conf"
+
+[templates.qt5ct_conf]
+input_path = "~/.config/matugen/templates/qt-colors.conf.tpl"
+output_path = "~/.config/qt5ct/colors/MidnightSlate.conf"
+
+[templates.qt6ct_conf]
+input_path = "~/.config/matugen/templates/qt-colors.conf.tpl"
+output_path = "~/.config/qt6ct/colors/MidnightSlate.conf"
+
+[templates.btop_theme]
+input_path = "~/.config/matugen/templates/btop.theme.tpl"
+output_path = "~/.config/btop/themes/matugen.theme"
+
+[templates.quickshell_json]
+input_path = "~/.config/matugen/templates/quickshell-theme.json.tpl"
+output_path = "~/.config/quickshell/hyprquickpaper/theme.json"

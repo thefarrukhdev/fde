@@ -1,0 +1,37 @@
+/* Midnight Slate Glass — GTK3 Color Tokens */
+
+@define-color primary #adc6ff;
+@define-color on_primary #102f60;
+@define-color primary_container #2b4678;
+@define-color on_primary_container #d8e2ff;
+@define-color secondary #bfc6dc;
+@define-color tertiary #debcdf;
+@define-color error #ffb4ab;
+@define-color surface #111318;
+@define-color surface_container_lowest #0c0e13;
+@define-color surface_container_low #1a1b20;
+@define-color surface_container #1e1f25;
+@define-color surface_container_high #282a2f;
+@define-color surface_container_highest #33353a;
+@define-color on_surface #e2e2e9;
+@define-color on_surface_variant #c4c6d0;
+@define-color outline #8e9099;
+@define-color outline_variant #44474f;
+
+@define-color accent_color @primary;
+@define-color accent_bg_color @primary;
+@define-color accent_fg_color @on_primary;
+@define-color window_bg_color @surface;
+@define-color window_fg_color @on_surface;
+@define-color view_bg_color @surface;
+@define-color view_fg_color @on_surface;
+@define-color headerbar_bg_color #181a20;
+@define-color headerbar_fg_color @on_surface;
+@define-color card_bg_color rgba(30, 31, 37, 0.85);
+@define-color card_fg_color @on_surface;
+@define-color popover_bg_color @surface_container;
+@define-color popover_fg_color @on_surface;
+@define-color dialog_bg_color @surface_container_low;
+@define-color dialog_fg_color @on_surface;
+@define-color sidebar_bg_color #16181e;
+@define-color sidebar_fg_color @on_surface;

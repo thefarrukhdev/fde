@@ -9,18 +9,19 @@ Welcome to **FDE** — this is not just a collection of dotfiles. It is a fully 
 Designed for power users, **FDE** strips away the bloat (like old ML4W dependencies) and provides a pure, keyboard-driven, and highly optimized Linux experience.
 
 ## ✨ Features
-- **Zero-Grace Lockscreen:** Bulletproof `hyprlock` configuration with instant frosted-glass blur and no grace period.
-- **Blazing Fast Terminal:** ZSH startup in ~35ms, heavily optimized with Starship and custom professional aliases.
-- **Native GUI Integrations:** Waybar directly calls native Linux tools (`blueman-manager`, `nm-connection-editor`, `btop`).
-- **Smart Clipboard:** Rofi-based `cliphist` manager with safe decoding.
-- **AI-Driven Setup:** Fully documented natural language setup guide (`AI_INSTRUCTIONS.md`) so AI agents can provision this exact environment autonomously.
+- **Zero-Grace Lockscreen:** Bulletproof `hyprlock` configuration with frosted-glass blur, battery indicator, MPRIS now-playing metadata, and zero grace period.
+- **Midnight Slate ↔ Matugen Engine:** Toggleable dual theme system (`Super+Alt+T` or middle-click Waybar `∞`) via [`theme.sh`](.config/hypr/scripts/theme.sh) driving Hyprland, Waybar, SwayNC, Rofi, Kitty, Quickshell, GTK3/4, Qt5/6, and Btop.
+- **Resident Quickshell Widgets:** Frosted glass Volume/Brightness OSD with PipeWire Cava visualizer, centered Power Menu (`Super+Escape`), Calendar/Weather popup, and 3D wallpaper picker (`Super+W`).
+- **Workspace Overview & Audio Visualizer:** ABI-guarded `sandwichfarm/hyprexpo` 3-finger swipe-up / `Super+\`` overview alongside live Waybar Cava bars.
+- **Blazing Fast Terminal:** ZSH startup optimized with Starship ANSI-synced prompt, `btop` frosted transparency, and Kitty cursor trails.
+- **AI-Driven Setup:** Fully documented provisioning guide (`AI_INSTRUCTIONS.md`) so AI agents can recreate this exact environment cleanly.
 
 ## 📁 Repository Structure
-- `.config/hypr/` - Core window manager logic (Lua-based architecture).
-- `.config/quickshell/` - Standalone `hyprquickpaper` 3D wallpaper carousel (`Super+W`).
-- `.config/waybar/` - Custom top panel configuration.
-- `.config/kitty/` - Hardware-accelerated terminal with animated cursor trails.
-- `.zshrc_custom` - Advanced shell aliases and paths.
+- `.config/hypr/` - Modular Lua Hyprland configuration (`plugins.lua`, `theme.sh`, `cava_waybar.sh`).
+- `.config/quickshell/` - Quickshell Midnight Slate desktop shell (`VolumeOsd`, `PowerMenu`, `CalendarWeather`, `hyprquickpaper`).
+- `.config/fde-presets/midnight-slate/` & `.config/matugen/` - Preset snapshots and Matugen 4.2.0 templates.
+- `.config/waybar/`, `.config/swaync/`, `.config/rofi/`, `.config/cava/` - Frosted glass panel, notifications, launchers, and audio visualizer.
+- `.config/gtk-3.0/`, `.config/gtk-4.0/`, `.config/qt5ct/`, `.config/qt6ct/`, `.config/Kvantum/` - Unified `adw-gtk3-dark` + `MidnightSlate` + `Fira Sans` toolkit styling.
 - `AI_INSTRUCTIONS.md` - AI provisioning manifesto.
 
 ## 🛠️ Philosophy

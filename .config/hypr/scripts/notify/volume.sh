@@ -29,16 +29,23 @@ case "$ACTION" in
     mute) wpctl set-mute         @DEFAULT_AUDIO_SINK@ toggle ;;
 esac
 
+quickshell_osd_active() {
+    systemctl --user is-active --quiet quickshell.service \
+        || pgrep -fxu "$USER" '(/usr/bin/)?(qs|quickshell)(\s+(-c\s+default|-p\s+.*/\.config/quickshell/shell\.qml))?' >/dev/null 2>&1
+}
+
 raw_output=$(wpctl get-volume @DEFAULT_AUDIO_SINK@)
 is_muted=$(grep -c "MUTED" <<<"$raw_output" || true)
 vol=$(awk '{printf "%.0f", $2 * 100}' <<<"$raw_output")
 
-if (( is_muted )); then
-    notify_osd "audio-volume-muted" "🔇  Mute" 0
-else
-    if   (( vol <= 30 )); then icon="audio-volume-low"
-    elif (( vol <= 70 )); then icon="audio-volume-medium"
-    else                       icon="audio-volume-high"
+if ! quickshell_osd_active; then
+    if (( is_muted )); then
+        notify_osd "audio-volume-muted" "🔇  Mute" 0
+    else
+        if   (( vol <= 30 )); then icon="audio-volume-low"
+        elif (( vol <= 70 )); then icon="audio-volume-medium"
+        else                       icon="audio-volume-high"
+        fi
+        notify_osd "$icon" "🔊  Ovoz" "$vol"
     fi
-    notify_osd "$icon" "🔊  Ovoz" "$vol"
 fi

@@ -37,6 +37,7 @@ end
 _G.primary = (theme_colors and theme_colors.primary) or wal_colors.color10 or "rgba(adc6ffff)"
 _G.on_primary = (theme_colors and theme_colors.on_primary) or wal_colors.color0 or "rgba(102f60ff)"
 _G.outline_variant = (theme_colors and theme_colors.outline_variant) or "rgba(44474fff)"
+_G.surface_container_lowest = (theme_colors and theme_colors.surface_container_lowest) or "rgba(0c0e13ff)"
 
 local function file_exists(path)
     local f = io.open(path, "r")
@@ -60,6 +61,7 @@ end
 pcall(require, "workspaces")
 
 require("conf.env")
+pcall(require, "conf.plugins")
 require("conf.input")
 require("conf.settings")
 require("conf.rules")

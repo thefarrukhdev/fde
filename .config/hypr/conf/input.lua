@@ -53,8 +53,20 @@ hl.gesture({
     },
 })
 
--- 2. Swipe UP (3 fingers) -> Task View / Special Workspace (Overview)
-hl.gesture({ fingers = 3, direction = "up", action = "special" })
+-- 2. Swipe UP (3 fingers) -> Hyprexpo Overview (fallback: Special Workspace)
+if _G.hyprexpo_loaded and pcall(function() return hl.plugin.hyprexpo.expo end) then
+    hl.gesture({
+        fingers = 3,
+        direction = "up",
+        action = {
+            finish = function()
+                hl.plugin.hyprexpo.expo("toggle")
+            end,
+        },
+    })
+else
+    hl.gesture({ fingers = 3, direction = "up", action = "special" })
+end
 
 -- 3. Swipe DOWN (3 fingers) -> Show Desktop (Minimize/Toggle All Windows)
 hl.gesture({

@@ -1,0 +1,71 @@
+# =============================================================================
+# Starship Configuration - Midnight Slate (ANSI Semantic Palette)
+# Automatically follows Kitty's Midnight Slate & Matugen ANSI colors
+# =============================================================================
+
+add_newline = true
+scan_timeout = 1000
+
+format = """
+[╭─](bold purple) $os$username$hostname$directory$git_branch$git_status$nodejs$rust$golang$python
+[╰─](bold purple)$character"""
+
+[os]
+disabled = false
+format = "[$symbol]($style)"
+style = "bold bright-blue"
+
+[os.symbols]
+Arch = " "
+Linux = " "
+
+[username]
+style_user = "bold green"
+style_root = "bold red"
+format = "[$user]($style)"
+show_always = true
+
+[hostname]
+ssh_only = false
+format = "[@](bold white)[$hostname](bold cyan) "
+
+[directory]
+style = "bold bright-blue"
+read_only = " "
+truncation_length = 3
+truncate_to_repo = true
+format = "[  $path]($style) "
+
+[character]
+success_symbol = "[ ❯](bold green)"
+error_symbol = "[ ❯](bold red)"
+vicmd_symbol = "[ ❮](bold yellow)"
+
+[git_branch]
+symbol = " "
+style = "bold magenta"
+format = "[$symbol$branch]($style) "
+
+[git_status]
+style = "bold red"
+format = "([$all_status$ahead_behind]($style) )"
+
+[nodejs]
+symbol = "⬢ "
+style = "bold green"
+format = "[$symbol($version )]($style)"
+
+[rust]
+symbol = "🦀 "
+style = "bold yellow"
+format = "[$symbol($version )]($style)"
+
+[golang]
+symbol = "🐹 "
+style = "bold bright-cyan"
+format = "[$symbol($version )]($style)"
+
+[python]
+symbol = "🐍 "
+style = "bold yellow"
+format = "[$symbol($version )]($style)"

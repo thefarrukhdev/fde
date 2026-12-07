@@ -23,7 +23,7 @@
 
 /* === Control Center Main Container (Glassmorphic Window) === */
 .control-center {
-  background: rgba(17, 19, 24, 0.78);
+  background: alpha(@surface, 0.78);
   border: 1px solid alpha(@primary, 0.35);
   border-radius: 20px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8), 0 0 1px 1px alpha(@primary, 0.2);
@@ -195,7 +195,7 @@
 
 .widget-volume slider,
 .widget-backlight slider {
-  background: #ffffff;
+  background: @on_surface;
   border: 2px solid @primary;
   border-radius: 50%;
   min-height: 14px;
@@ -207,13 +207,13 @@
 .widget-volume slider:hover,
 .widget-backlight slider:hover {
   background: @primary;
-  border: 2px solid #ffffff;
+  border: 2px solid @on_surface;
   box-shadow: 0 0 10px alpha(@primary, 0.8);
 }
 
 /* Per-app volume container */
 .per-app-volume {
-  background: rgba(17, 19, 24, 0.5);
+  background: alpha(@surface, 0.5);
   border: 1px solid alpha(@primary, 0.15);
   margin: 6px 8px 0 8px;
   padding: 6px 10px;

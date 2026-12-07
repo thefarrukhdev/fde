@@ -1,0 +1,29 @@
+/* ============================================================================
+ * Midnight Slate / Matugen — GTK3 Styling (layered on adw-gtk3-dark)
+ * Dynamic @define-color tokens loaded from colors.css (symlinked to gtk-4.0)
+ * ============================================================================ */
+
+@import "colors.css";
+
+scrollbar slider {
+  background-color: alpha(@outline, 0.45);
+  border-radius: 999px;
+  min-width: 6px;
+  min-height: 6px;
+}
+
+scrollbar slider:hover {
+  background-color: alpha(@primary, 0.72);
+}
+
+selection,
+row:selected,
+treeview.view:selected {
+  background-color: alpha(@primary_container, 0.72);
+  color: @on_primary_container;
+}
+
+entry:focus,
+button:checked {
+  border-color: alpha(@primary, 0.55);
+}

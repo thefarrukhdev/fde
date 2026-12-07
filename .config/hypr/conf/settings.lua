@@ -7,8 +7,8 @@
 
 hl.config({
     general = {
-        gaps_in = 4,
-        gaps_out = 7,
+        gaps_in = 5,
+        gaps_out = 9,
         border_size = 2,
         resize_on_border = true,
         allow_tearing = false,
@@ -17,7 +17,7 @@ hl.config({
             enabled = true,
         },
         col = {
-            active_border = { colors = { primary, on_primary }, angle = 90 },
+            active_border = { colors = { primary, on_primary }, angle = 45 },
             inactive_border = outline_variant,
         },
     },
@@ -25,27 +25,33 @@ hl.config({
 
 hl.config({
     decoration = {
-        rounding = 10,
-        rounding_power = 2,
+        rounding = 12,
+        rounding_power = 3.5,
         active_opacity = 1.0,
         inactive_opacity = 1.0,
         fullscreen_opacity = 1.0,
+        dim_inactive = true,
+        dim_strength = 0.12,
         shadow = {
             enabled = true,
-            range = 20,
-            render_power = 2,
-            color = "rgba(00000050)",
+            range = 22,
+            render_power = 3,
+            color = "rgba(00000066)",
         },
         blur = {
             enabled = true,
-            size = 5,
-            passes = 2,
+            size = 6,
+            passes = 3,
             new_optimizations = true,
             ignore_opacity = true,
             xray = false,
             popups = true,
             popups_ignorealpha = 0.2,
-            vibrancy = 0.1696,
+            noise = 0.015,
+            contrast = 0.92,
+            brightness = 0.85,
+            vibrancy = 0.18,
+            vibrancy_darkness = 0.15,
         },
     },
 })

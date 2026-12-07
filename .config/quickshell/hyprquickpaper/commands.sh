@@ -4,6 +4,7 @@
 img="$1"
 transition="${2:-outer}"
 duration="${3:-1}"
+notheme="${4:-}"
 resize="${5:-fill}"
 
 case "$transition" in
@@ -46,13 +47,19 @@ case "${img,,}" in
             sleep "$duration"
         fi
         setsid -f mpvpaper -o "no-audio loop hwdec=auto $mpv_scale" '*' "$img" >>"$cache_dir/mpvpaper.log" 2>&1
+        theme_target="${theme_img:-$img}"
         ;;
     *)
         pkill -CONT -x mpvpaper 2>/dev/null || true
         pkill -x mpvpaper 2>/dev/null || true
         awww img "$img" --resize "$awww_resize" -t "$transition" --transition-duration "$duration" --transition-fps 144
+        theme_target="$img"
         ;;
 esac
+
+if [[ "$notheme" != "notheme" && -x "$HOME/.config/hypr/scripts/theme.sh" ]]; then
+    "$HOME/.config/hypr/scripts/theme.sh" apply-on-wallpaper "${theme_target:-$img}" >/dev/null 2>&1 &
+fi
 
 # Sync latest wallpaper into Waypaper config cleanly so `Super+Shift+W` / Waypaper stays in sync
 wp_ini="$HOME/.config/waypaper/config.ini"

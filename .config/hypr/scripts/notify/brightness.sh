@@ -21,16 +21,23 @@ case "$ACTION" in
     down) brightnessctl "${DEV_ARGS[@]}" -e4 -n2 set 5%- ;;
 esac
 
-current=$(brightnessctl "${DEV_ARGS[@]}" get)
-maximum=$(brightnessctl "${DEV_ARGS[@]}" max)
-pct=$(( current * 100 / maximum ))
-if (( current > 0 && pct == 0 )); then
-    pct=1
-fi
+quickshell_osd_active() {
+    systemctl --user is-active --quiet quickshell.service \
+        || pgrep -fxu "$USER" '(/usr/bin/)?(qs|quickshell)(\s+(-c\s+default|-p\s+.*/\.config/quickshell/shell\.qml))?' >/dev/null 2>&1
+}
 
-if   (( pct <= 20 )); then icon="display-brightness-low-symbolic"
-elif (( pct <= 70 )); then icon="display-brightness-medium-symbolic"
-else                       icon="display-brightness-high-symbolic"
-fi
+if ! quickshell_osd_active; then
+    current=$(brightnessctl "${DEV_ARGS[@]}" get)
+    maximum=$(brightnessctl "${DEV_ARGS[@]}" max)
+    pct=$(( current * 100 / maximum ))
+    if (( current > 0 && pct == 0 )); then
+        pct=1
+    fi
 
-notify_osd "$icon" "🔆  Yorqinlik" "$pct"
+    if   (( pct <= 20 )); then icon="display-brightness-low-symbolic"
+    elif (( pct <= 70 )); then icon="display-brightness-medium-symbolic"
+    else                       icon="display-brightness-high-symbolic"
+    fi
+
+    notify_osd "$icon" "🔆  Yorqinlik" "$pct"
+fi
