@@ -7,120 +7,111 @@
             "2": "blue"
         },
         "padding": {
-            "top": 1,
-            "right": 5,
+            "top": 0,
+            "right": 4,
             "left": 2
         }
     },
     "display": {
-        "separator": " 󰁔 ",
+        "separator": "  ",
         "color": {
-            "keys": "bright_blue",
+            "keys": "blue",
             "title": "bright_blue",
-            "separator": "cyan",
             "output": "white"
         },
         "disableLinewrap": true
     },
     "modules": [
         {
-            "type": "custom",
-            "format": "\u001b[34m╭─ \u001b[1;94m  FDE // Midnight Slate\u001b[0m"
+            "key": "╭────────────╮",
+            "type": "custom"
         },
         {
+            "key": "│ {#94} user     {#keys}│",
             "type": "title",
-            "key": "\u001b[34m│\u001b[0m   Host    ",
-            "keyColor": "cyan",
-            "format": "{user-name-colored}{at-symbol-colored}{host-name-colored}",
-            "color": {
-                "user": "bright_blue",
-                "at": "cyan",
-                "host": "white"
-            }
+            "format": "{#94}{user-name}{#36}@{#97}{host-name}{#}"
         },
         {
-            "type": "custom",
-            "format": "\u001b[34m├─ ────────────────────────────────────────\u001b[0m"
+            "key": "├────────────┤",
+            "type": "custom"
         },
         {
+            "key": "│ {#94} os       {#keys}│",
             "type": "os",
-            "key": "\u001b[34m│\u001b[0m   OS      ",
-            "keyColor": "bright_blue"
+            "format": "{pretty-name}"
         },
         {
+            "key": "│ {#94} kernel   {#keys}│",
             "type": "kernel",
-            "key": "\u001b[34m│\u001b[0m   Kernel  ",
-            "keyColor": "bright_blue"
+            "format": "{release}"
         },
         {
+            "key": "│ {#94}󰅐 uptime   {#keys}│",
             "type": "uptime",
-            "key": "\u001b[34m│\u001b[0m 󰅐  Uptime  ",
-            "keyColor": "bright_blue"
+            "format": "{?days}{days}d {?}{?hours}{hours}h {?}{minutes}m"
         },
         {
+            "key": "│ {#94}󰏖 pkgs     {#keys}│",
             "type": "packages",
-            "key": "\u001b[34m│\u001b[0m 󰏖  Packages",
-            "keyColor": "bright_blue"
+            "format": "{all} (pacman)"
         },
         {
+            "key": "│ {#94} shell    {#keys}│",
             "type": "shell",
-            "key": "\u001b[34m│\u001b[0m   Shell   ",
-            "keyColor": "bright_blue"
+            "format": "{process-name} {version}"
         },
         {
-            "type": "display",
-            "key": "\u001b[34m│\u001b[0m 󰍹  Display ",
-            "keyColor": "bright_blue"
-        },
-        {
-            "type": "wm",
-            "key": "\u001b[34m│\u001b[0m   WM      ",
-            "keyColor": "bright_blue"
-        },
-        {
+            "key": "│ {#94} term     {#keys}│",
             "type": "terminal",
-            "key": "\u001b[34m│\u001b[0m   Terminal",
-            "keyColor": "bright_blue"
+            "format": "{pretty-name}{?version} {version}{?}"
         },
         {
-            "type": "custom",
-            "format": "\u001b[34m├─ ────────────────────────────────────────\u001b[0m"
+            "key": "│ {#94} wm       {#keys}│",
+            "type": "wm",
+            "format": "{pretty-name}{?version} {version}{?}"
         },
         {
-            "type": "cpu",
-            "key": "\u001b[34m│\u001b[0m   CPU     ",
-            "keyColor": "cyan"
+            "key": "│ {#94}󰍹 display  {#keys}│",
+            "type": "display",
+            "format": "{width}x{height} @ {refresh-rate}Hz"
         },
         {
+            "key": "├────────────┤",
+            "type": "custom"
+        },
+        {
+            "key": "│ {#36} cpu      {#keys}│",
+            "type": "cpu"
+        },
+        {
+            "key": "│ {#36}󰢮 gpu      {#keys}│",
             "type": "gpu",
-            "key": "\u001b[34m│\u001b[0m 󰢮  GPU     ",
-            "keyColor": "cyan"
+            "hideType": "integrated",
+            "format": "{name}"
         },
         {
+            "key": "│ {#36} memory   {#keys}│",
             "type": "memory",
-            "key": "\u001b[34m│\u001b[0m   Memory  ",
-            "keyColor": "cyan"
+            "format": "{used} / {total} ({percentage})"
         },
         {
+            "key": "│ {#36}󰋊 disk     {#keys}│",
             "type": "disk",
-            "key": "\u001b[34m│\u001b[0m 󰋊  Disk    ",
-            "keyColor": "cyan"
+            "folders": "/",
+            "format": "{size-used} / {size-total} ({size-percentage})"
         },
         {
-            "type": "battery",
-            "key": "\u001b[34m│\u001b[0m 󰁹  Battery ",
-            "keyColor": "cyan"
+            "key": "├────────────┤",
+            "type": "custom"
         },
         {
-            "type": "localip",
-            "key": "\u001b[34m│\u001b[0m 󰩟  Local IP",
-            "keyColor": "cyan"
-        },
-        {
+            "key": "│ {#94}󰏘 palette  {#keys}│",
             "type": "colors",
-            "key": "\u001b[34m╰─\u001b[0m 󰏘  Palette ",
-            "keyColor": "bright_blue",
             "symbol": "circle"
+        },
+        {
+            "key": "╰────────────╯",
+            "type": "custom"
         }
     ]
 }
