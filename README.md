@@ -17,6 +17,7 @@ Designed for power users, **FDE** strips away the bloat (like old ML4W dependenc
 
 ## 📁 Repository Structure
 - `.config/hypr/` - Core window manager logic (Lua-based architecture).
+- `.config/quickshell/` - Standalone `hyprquickpaper` 3D wallpaper carousel (`Super+W`).
 - `.config/waybar/` - Custom top panel configuration.
 - `.config/kitty/` - Hardware-accelerated terminal with animated cursor trails.
 - `.zshrc_custom` - Advanced shell aliases and paths.

@@ -64,18 +64,44 @@ window#waybar {
     text-shadow: 0px 0px 15px alpha(@primary, 0.9);
 }
 
-/* --- LEFT CAPSULE (Workspaces & MPRIS) --- */
-#workspaces button {
-    color: alpha(@on_surface, 0.5);
-    padding: 1px 8px;
-    margin: 2px 3px;
-    border-radius: 20px;
+#custom-infinity {
+    font-family: "JetBrainsMono Nerd Font Propo", sans-serif;
+    font-weight: 400;
+    background: alpha(@surface, 0.68);
+    border: 1px solid alpha(@primary, 0.35);
+    border-radius: 50px;
+    color: @primary;
+    font-size: 15px;
+    padding: 1px 13px;
+    margin-top: 4px;
+    margin-left: 8px;
+    text-shadow: 0px 0px 6px alpha(@primary, 0.3);
     transition: all 0.3s ease;
 }
+#custom-infinity:hover {
+    background: alpha(@primary, 0.18);
+    border-color: @primary;
+    color: @on_primary_container;
+    text-shadow: 0px 0px 12px alpha(@primary, 0.85);
+}
+
+/* --- LEFT CAPSULE (Workspaces & MPRIS) --- */
+#workspaces button {
+    color: alpha(@on_surface, 0.85);
+    padding: 1px 9px;
+    margin: 2px 3px;
+    border-radius: 20px;
+    transition: all 0.25s ease;
+}
+#workspaces button.empty {
+    color: alpha(@on_surface, 0.35);
+}
 #workspaces button.active {
-    background: alpha(@primary, 0.2);
+    background: alpha(@primary, 0.22);
     color: @primary;
-    padding: 1px 12px;
+    font-weight: 700;
+    padding: 1px 13px;
+    text-shadow: 0px 0px 8px alpha(@primary, 0.4);
 }
 #workspaces button:hover:not(.active) {
     background: alpha(@on_surface, 0.15);

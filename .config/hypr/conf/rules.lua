@@ -55,7 +55,14 @@ hl.layer_rule({
     match = { namespace = "rofi" },
     blur = true,
     ignore_alpha = 0.2,
-    animation = "popin 80%",
+    animation = "popin 88%",
+})
+hl.layer_rule({
+    name = "wallpaper_picker",
+    match = { namespace = "wallpaper-picker" },
+    blur = true,
+    ignore_alpha = 0.2,
+    animation = "fade",
 })
 
 -- ==============================================

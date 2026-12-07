@@ -111,3 +111,6 @@ alias chats="agy-sessions"
 
 # zsh-syntax-highlighting must be sourced at the end of .zshrc
 [ -f /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ] && source /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+
+# opencode
+export PATH=/home/farrukh/.opencode/bin:$PATH

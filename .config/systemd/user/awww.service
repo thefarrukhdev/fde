@@ -4,6 +4,7 @@ PartOf=graphical-session.target
 After=graphical-session.target
 Requisite=graphical-session.target
 ConditionEnvironment=WAYLAND_DISPLAY
+ConditionEnvironment=!XDG_CURRENT_DESKTOP=GNOME
 
 [Service]
 ExecStart=/usr/bin/awww-daemon

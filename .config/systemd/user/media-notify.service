@@ -4,6 +4,7 @@ Documentation=file:///home/farrukh/.config/hypr/scripts/notify/media-daemon.sh
 PartOf=graphical-session.target
 After=graphical-session.target swaync.service
 ConditionEnvironment=WAYLAND_DISPLAY
+ConditionEnvironment=!XDG_CURRENT_DESKTOP=GNOME
 
 [Service]
 Type=simple

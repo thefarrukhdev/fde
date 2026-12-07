@@ -9,7 +9,8 @@
 
   "modules-left": [
     "custom/os",
-    "group/leftcapsule"
+    "group/leftcapsule",
+    "custom/infinity"
   ],
 
   "modules-center": [
@@ -46,6 +47,14 @@
     "on-click": "pkill -x rofi || rofi -show drun"
   },
 
+  "custom/infinity": {
+    "format": "",
+    "tooltip": true,
+    "tooltip-format": "Farrukh ∞\n• Chap tugma: Clipboard tarixi\n• O'ng tugma: Oynalar ro'yxati",
+    "on-click": "~/.config/hypr/scripts/clipboard_manager.sh",
+    "on-click-right": "pkill -x rofi || rofi -show window"
+  },
+
   "custom/recorder": {
     "exec": "~/.config/hypr/scripts/record.sh --status",
     "return-type": "json",
@@ -77,12 +86,7 @@
     "on-scroll-down": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e-1\" })'",
     "disable-scroll": false,
     "all-outputs": true,
-    "format": "{icon}",
-    "format-icons": {
-      "active": "󰮯",
-      "default": "󰊠",
-      "urgent": "󰀨"
-    },
+    "format": "{name}",
     "persistent-workspaces": {
       "1": [], "2": [], "3": [], "4": []
     }
@@ -165,11 +169,14 @@
     "format-wifi": "󰤨 {signalStrength}% ⬇ {bandwidthDownBytes}",
     "format-ethernet": "󰈀 {ipaddr} ⬇ {bandwidthDownBytes}",
     "format-disconnected": "󰤭",
+    "format-disabled": "󰤭",
     "interval": 2,
-    "tooltip-format-wifi": "󰤨  {essid}\n───────────────────────\n• Signal:       {signalStrength}%\n• IP manzil:    {ipaddr}\n• Yuklash (⬇):  {bandwidthDownBytes}\n• Jo'natish (⬆): {bandwidthUpBytes}",
-    "tooltip-format-ethernet": "󰈀  {ifname}\n───────────────────────\n• IP manzil:    {ipaddr}\n• Yuklash (⬇):  {bandwidthDownBytes}\n• Jo'natish (⬆): {bandwidthUpBytes}",
-    "tooltip-format-disconnected": "󰤭  Tarmoqqa ulanmagan",
-    "on-click": "networkmanager_dmenu"
+    "tooltip-format-wifi": "󰤨  {essid}\n───────────────────────\n• Signal:       {signalStrength}%\n• IP manzil:    {ipaddr}\n• Yuklash (⬇):  {bandwidthDownBytes}\n• Jo'natish (⬆): {bandwidthUpBytes}\n• Chap tugma:   Tarmoqlar menyusi\n• O'ng tugma:   Wi-Fi yoqish / o'chirish",
+    "tooltip-format-ethernet": "󰈀  {ifname}\n───────────────────────\n• IP manzil:    {ipaddr}\n• Yuklash (⬇):  {bandwidthDownBytes}\n• Jo'natish (⬆): {bandwidthUpBytes}\n• Chap tugma:   Tarmoqlar menyusi\n• O'ng tugma:   Wi-Fi yoqish / o'chirish",
+    "tooltip-format-disconnected": "󰤭  Tarmoqqa ulanmagan\n───────────────────────\n• Chap tugma:   Tarmoqlar menyusi\n• O'ng tugma:   Wi-Fi yoqish / o'chirish",
+    "tooltip-format-disabled": "󰤭  Wi-Fi o'chirilgan\n───────────────────────\n• Chap tugma:   Tarmoqlar menyusi\n• O'ng tugma:   Wi-Fi yoqish / o'chirish",
+    "on-click": "/usr/bin/networkmanager_dmenu",
+    "on-click-right": "~/.config/hypr/scripts/wifi_toggle.sh"
   },
 
   "pulseaudio": {
