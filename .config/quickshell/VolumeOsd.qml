@@ -179,9 +179,9 @@ Scope {
         saveState()
     }
     // solid: backgrounds, alpha = pct (ignores the source colour's own alpha)
-    function solid(c, pct) { return Qt.rgba(c.r, c.g, c.b, Math.max(0, Math.min(1, pct / 100))) }
+    function solid(c, pct) { return Theme.solid(c, pct) }
     // fade: foreground, source alpha scaled by pct
-    function fade(c, pct) { return Qt.rgba(c.r, c.g, c.b, c.a * Math.max(0, Math.min(1, pct / 100))) }
+    function fade(c, pct) { return Theme.fade(c, pct) }
 
     readonly property real scaleFactor: scaleOf(curKind)
     readonly property color cardColor: Qt.rgba(Theme.bg.r, Theme.bg.g, Theme.bg.b, bgOpacity / 100)
@@ -218,18 +218,18 @@ Scope {
         var out = { media: 0, vol: 0, bright: 0 }
         var order = ["media", "vol", "bright"]
         var gap = 6
-        for (var i = 1; i < order.length; i++) {
-            var k = order[i], s = scaleOf(k)
-            var x0 = offX(k) - cardW(k) * s / 2, x1 = offX(k) + cardW(k) * s / 2
-            var y = offY(k)
-            for (var pass = 0; pass < order.length; pass++) {
-                var moved = false
-                for (var j = 0; j < i; j++) {
-                    var o = order[j], so = scaleOf(o)
-                    var ox0 = offX(o) - cardW(o) * so / 2, ox1 = offX(o) + cardW(o) * so / 2
+        for (let i = 1; i < order.length; i++) {
+            let k = order[i], s = scaleOf(k)
+            let x0 = offX(k) - cardW(k) * s / 2, x1 = offX(k) + cardW(k) * s / 2
+            let y = offY(k)
+            for (let pass = 0; pass < order.length; pass++) {
+                let moved = false
+                for (let j = 0; j < i; j++) {
+                    let o = order[j], so = scaleOf(o)
+                    let ox0 = offX(o) - cardW(o) * so / 2, ox1 = offX(o) + cardW(o) * so / 2
                     if (x1 <= ox0 || x0 >= ox1) continue
-                    var oy0 = offY(o) + out[o]
-                    var oy1 = oy0 + (cardHt(o) + toolsHeight) * so + gap
+                    let oy0 = offY(o) + out[o]
+                    let oy1 = oy0 + (cardHt(o) + toolsHeight) * so + gap
                     if (y < oy1 && y + cardHt(k) * s > oy0) { y = oy1; moved = true }
                 }
                 if (!moved) break
@@ -570,15 +570,10 @@ Scope {
     }
 
     // ---- settings helpers (also the host API used by CustomizationSettings) --
-    function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, Math.round(v))) }
+    function clamp(v, lo, hi) { return Theme.clampInt(v, lo, hi) }
 
     // width of one cell when `p` is a multi-column Grid, else the full width
-    function cellW(p) {
-        if (!p) return 0
-        if (p.columns !== undefined && p.columns > 1 && p.columnSpacing !== undefined)
-            return Math.floor((p.width - (p.columns - 1) * p.columnSpacing) / p.columns)
-        return p.width
-    }
+    function cellW(p) { return Theme.cellW(p) }
 
     function fmtValue(key, v) {
         var s = numSpec[key]
@@ -588,31 +583,9 @@ Scope {
     }
 
     // ---- keyboard focus helpers (settings window) ---------------------------
-    // Move keyboard focus to the next / previous Tab-focusable item. Wrapping
-    // onto the window's content item (not focusable) is ignored.
-    function focusStep(item, forward) {
-        var n = item.nextItemInFocusChain(forward)
-        if (n && n.activeFocusOnTab)
-            n.forceActiveFocus(forward ? Qt.TabFocusReason : Qt.BacktabFocusReason)
-    }
+    function focusStep(item, forward) { Theme.focusStep(item, forward) }
 
-    // Scroll the enclosing Flickable (if any) so `item` is fully visible,
-    // with `margin` px of breathing room (shows the section header above it).
-    function ensureVisible(item, margin) {
-        var f = item.parent
-        while (f && !(f.contentY !== undefined && f.contentHeight !== undefined))
-            f = f.parent
-        if (!f)
-            return
-        var p = item.mapToItem(f.contentItem, 0, 0)
-        var top = p.y - margin
-        var bottom = p.y + item.height + margin / 2
-        var maxY = Math.max(0, f.contentHeight - f.height)
-        if (top < f.contentY)
-            f.contentY = Math.max(0, top)
-        else if (bottom > f.contentY + f.height)
-            f.contentY = Math.min(maxY, bottom - f.height)
-    }
+    function ensureVisible(item, margin) { Theme.ensureVisible(item, margin) }
 
     // Only called while dragging; saved offsets are never rewritten by window resizes.
     function setPosition(kind, x, y) {
@@ -877,127 +850,50 @@ Scope {
                 }
 
                 // ---- volume popup ----
-                OsdCard {
+                FlyoutCard {
                     id: flyout
                     kind: "vol"
-                    cardScale: root.volScale / 100
+                    sceneItem: scene
                     xOffset: root.volOffsetX
                     yOffset: root.volOffsetY
                     shiftY: root.previewShift.vol
                     open: win.reveal && root.showing && (root.settingsOpen || root.mode === "vol")
                     dim: root.settingsOpen && !root.volOsd
-                    width: root.flyoutWidth
-                    height: root.flyoutHeight
-                    radius: Math.min(root.flyoutRadius, height / 2)
+                    glyph: root.muted ? "\udb81\udd81"
+                        : root.volume <= 0 ? "\udb81\udd7f"
+                        : root.volume < 0.5 ? "\udb81\udd80"
+                        : "\udb81\udd7e"
+                    pctText: root.muted ? "Muted" : Math.round(root.volume * 100) + "%"
+                    value: root.muted ? 0 : Math.min(root.volume, 1)
 
-                    DragArea { anchors.fill: parent; enabled: flyout.open; scene: scene; kind: "vol" }
-
-                    Text {
-                        id: icon
-                        anchors.left: parent.left
-                        anchors.leftMargin: root.flyoutPad
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: root.muted ? "\udb81\udd81"
-                            : root.volume <= 0 ? "\udb81\udd7f"
-                            : root.volume < 0.5 ? "\udb81\udd80"
-                            : "\udb81\udd7e"
-                        visible: root.flyoutIcon
-                        font.family: "Symbols Nerd Font"
-                        font.pixelSize: root.flyoutIconSize
-                        color: root.themeColor(root.flyoutIconColor)
-                    }
-
-                    Text {
-                        anchors.right: parent.right
-                        anchors.rightMargin: root.flyoutPad
-                        visible: root.flyoutPercent
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: root.muted ? "Muted" : Math.round(root.volume * 100) + "%"
-                        font.family: Theme.fontFamily
-                        font.pixelSize: root.flyoutTextSize
-                        font.bold: true
-                        color: root.themeColor(root.flyoutTextColor)
-                    }
-
-                    Rectangle {
-                        anchors.left: icon.visible ? icon.right : parent.left
-                        anchors.leftMargin: icon.visible ? 15 : root.flyoutPad
-                        anchors.right: parent.right
-                        anchors.rightMargin: root.flyoutPercent ? root.flyoutPad + 48 : root.flyoutPad
-                        anchors.verticalCenter: parent.verticalCenter
-                        height: root.flyoutTrack
-                        radius: height / 2
-                        color: "#555555"
-
-                        Rectangle {
-                            width: root.muted ? 0 : parent.width * Math.min(root.volume, 1)
-                            height: parent.height
-                            radius: parent.radius
-                            color: root.themeColor(root.flyoutBarColor)
-                            Behavior on width { NumberAnimation { duration: 100 } }
-                        }
+                    Connections {
+                        target: root.sink?.audio ?? null
+                        enabled: flyout.open
+                        function onVolumeChanged() { flyout.bump(0.032) }
+                        function onMutedChanged() { flyout.bump(-0.045) }
                     }
                 }
 
                 // ---- brightness popup (same look as the volume popup) ----
-                OsdCard {
+                FlyoutCard {
                     id: brightPanel
                     kind: "bright"
-                    cardScale: root.volScale / 100
+                    sceneItem: scene
                     xOffset: root.brightOffsetX
                     yOffset: root.brightOffsetY
                     shiftY: root.previewShift.bright
                     open: win.reveal && root.showing && (root.settingsOpen || root.mode === "bright")
                     dim: root.settingsOpen && !root.brightOsd
-                    width: root.flyoutWidth
-                    height: root.flyoutHeight
-                    radius: Math.min(root.flyoutRadius, height / 2)
+                    glyph: root.brightness < 0.34 ? "\udb80\udcde"
+                        : root.brightness < 0.67 ? "\udb80\udcdf"
+                        : "\udb80\udce0"
+                    pctText: root.hasBacklight ? root.brightPct + "%" : "N/A"
+                    value: Math.max(0, Math.min(root.brightness, 1))
 
-                    DragArea { anchors.fill: parent; enabled: brightPanel.open; scene: scene; kind: "bright" }
-
-                    Text {
-                        id: brightIcon
-                        anchors.left: parent.left
-                        anchors.leftMargin: root.flyoutPad
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: root.brightness < 0.34 ? "\udb80\udcde"
-                            : root.brightness < 0.67 ? "\udb80\udcdf"
-                            : "\udb80\udce0"
-                        visible: root.flyoutIcon
-                        font.family: "Symbols Nerd Font"
-                        font.pixelSize: root.flyoutIconSize
-                        color: root.themeColor(root.flyoutIconColor)
-                    }
-
-                    Text {
-                        anchors.right: parent.right
-                        anchors.rightMargin: root.flyoutPad
-                        visible: root.flyoutPercent
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: root.hasBacklight ? root.brightPct + "%" : "N/A"
-                        font.family: Theme.fontFamily
-                        font.pixelSize: root.flyoutTextSize
-                        font.bold: true
-                        color: root.themeColor(root.flyoutTextColor)
-                    }
-
-                    Rectangle {
-                        anchors.left: brightIcon.visible ? brightIcon.right : parent.left
-                        anchors.leftMargin: brightIcon.visible ? 15 : root.flyoutPad
-                        anchors.right: parent.right
-                        anchors.rightMargin: root.flyoutPercent ? root.flyoutPad + 48 : root.flyoutPad
-                        anchors.verticalCenter: parent.verticalCenter
-                        height: root.flyoutTrack
-                        radius: height / 2
-                        color: "#555555"
-
-                        Rectangle {
-                            width: parent.width * Math.max(0, Math.min(root.brightness, 1))
-                            height: parent.height
-                            radius: parent.radius
-                            color: root.themeColor(root.flyoutBarColor)
-                            Behavior on width { NumberAnimation { duration: 100 } }
-                        }
+                    Connections {
+                        target: root
+                        enabled: brightPanel.open
+                        function onBrightPctChanged() { brightPanel.bump(0.032) }
                     }
                 }
 
@@ -1005,6 +901,7 @@ Scope {
                 OsdCard {
                     id: mediaPanel
                     kind: "media"
+                    anchorY: 0.5
                     cardScale: root.mediaScale / 100
                     xOffset: root.offsetX
                     yOffset: root.offsetY
@@ -1015,6 +912,15 @@ Scope {
                     height: mediaCol.height + 28
                     radius: root.cardRadius
 
+                    Connections {
+                        target: root
+                        enabled: mediaPanel.open
+                        function onTitleChanged() {
+                            if (root.title !== "")
+                                mediaPanel.bump(0.04)
+                        }
+                    }
+
                     readonly property bool artShown: root.showArt
                         && (root.previewArt || (root.artUrl !== "" && artImg.status !== Image.Error))
                     readonly property bool hasText: root.showTitle || root.showArtist
@@ -1022,7 +928,7 @@ Scope {
                     readonly property bool lineShown: root.showBar && !root.showVisualizer
 
                     // Declared before the content so buttons stay clickable on top.
-                    DragArea { anchors.fill: parent; enabled: mediaPanel.open; scene: scene; kind: "media" }
+                    DragArea { anchors.fill: parent; enabled: mediaPanel.open; sceneItem: scene; kind: "media" }
 
                     Column {
                         id: mediaCol
@@ -1272,7 +1178,7 @@ Scope {
                         anchors.rightMargin: 6
                         anchors.verticalCenter: parent.verticalCenter
                         width: 26; height: 26
-                        radius: 8
+                        restRadius: 8
                         color: root.pinned ? Theme.alpha(Theme.accent, 0.18)
                              : hovered ? Theme.alpha(Theme.text, 0.12)
                              : "transparent"
@@ -1498,20 +1404,7 @@ Scope {
                                 width: flick.width - 48 * settingsWin.u
 
                                 // ---------------- SHOW OSDS ----------------
-                                Item {
-                                    width: contentCol.width; height: hdrShow.height
-                                    CustomizationSettings.SectionHeader { id: hdrShow; host: root; text: "Show OSDs" }
-                                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.toggleSection("show") }
-                                    Text {
-                                        anchors.right: parent.right; anchors.rightMargin: 4 * settingsWin.u
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        text: "\uf077"; font.family: Theme.iconFont
-                                        font.pixelSize: root.th.textSizeBody * settingsWin.u
-                                        color: Theme.textDim
-                                        rotation: root.isCollapsed("show") ? 180 : 0
-                                        Behavior on rotation { NumberAnimation { duration: 120; easing.type: Easing.OutQuad } }
-                                    }
-                                }
+                                CustomizationSettings.SectionHeader { host: root; text: "Show OSDs"; section: "show" }
                                 Grid {
                                     visible: !root.isCollapsed("show")
                                     width: parent.width; columns: 2; columnSpacing: 18 * settingsWin.u
@@ -1521,20 +1414,7 @@ Scope {
                                 }
 
                                 // ---------------- GLOBAL ----------------
-                                Item {
-                                    width: contentCol.width; height: hdrGlobal.height
-                                    CustomizationSettings.SectionHeader { id: hdrGlobal; host: root; text: "Global" }
-                                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.toggleSection("global") }
-                                    Text {
-                                        anchors.right: parent.right; anchors.rightMargin: 4 * settingsWin.u
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        text: "\uf077"; font.family: Theme.iconFont
-                                        font.pixelSize: root.th.textSizeBody * settingsWin.u
-                                        color: Theme.textDim
-                                        rotation: root.isCollapsed("global") ? 180 : 0
-                                        Behavior on rotation { NumberAnimation { duration: 120; easing.type: Easing.OutQuad } }
-                                    }
-                                }
+                                CustomizationSettings.SectionHeader { host: root; text: "Global"; section: "global" }
                                 Grid {
                                     visible: !root.isCollapsed("global")
                                     width: parent.width; columns: 2; columnSpacing: 18 * settingsWin.u
@@ -1544,20 +1424,7 @@ Scope {
 
                                 // ---------------- VOLUME & BRIGHTNESS ----------------
                                 // Volume and brightness are the same kind of card, so they share these settings.
-                                Item {
-                                    width: contentCol.width; height: hdrVol.height
-                                    CustomizationSettings.SectionHeader { id: hdrVol; host: root; text: "Volume & brightness" }
-                                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.toggleSection("vol") }
-                                    Text {
-                                        anchors.right: parent.right; anchors.rightMargin: 4 * settingsWin.u
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        text: "\uf077"; font.family: Theme.iconFont
-                                        font.pixelSize: root.th.textSizeBody * settingsWin.u
-                                        color: Theme.textDim
-                                        rotation: root.isCollapsed("vol") ? 180 : 0
-                                        Behavior on rotation { NumberAnimation { duration: 120; easing.type: Easing.OutQuad } }
-                                    }
-                                }
+                                CustomizationSettings.SectionHeader { host: root; text: "Volume & brightness"; section: "vol" }
                                 Grid {
                                     visible: !root.isCollapsed("vol")
                                     width: parent.width; columns: 2; columnSpacing: 18 * settingsWin.u
@@ -1577,20 +1444,7 @@ Scope {
                                 }
 
                                 // ---------------- MEDIA ----------------
-                                Item {
-                                    width: contentCol.width; height: hdrMedia.height
-                                    CustomizationSettings.SectionHeader { id: hdrMedia; host: root; text: "Media" }
-                                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.toggleSection("media") }
-                                    Text {
-                                        anchors.right: parent.right; anchors.rightMargin: 4 * settingsWin.u
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        text: "\uf077"; font.family: Theme.iconFont
-                                        font.pixelSize: root.th.textSizeBody * settingsWin.u
-                                        color: Theme.textDim
-                                        rotation: root.isCollapsed("media") ? 180 : 0
-                                        Behavior on rotation { NumberAnimation { duration: 120; easing.type: Easing.OutQuad } }
-                                    }
-                                }
+                                CustomizationSettings.SectionHeader { host: root; text: "Media"; section: "media" }
                                 Grid {
                                     visible: !root.isCollapsed("media")
                                     width: parent.width; columns: 2; columnSpacing: 18 * settingsWin.u
@@ -1601,20 +1455,7 @@ Scope {
                                 }
 
                                 // ---------------- MEDIA CONTENT ----------------
-                                Item {
-                                    width: contentCol.width; height: hdrContent.height
-                                    CustomizationSettings.SectionHeader { id: hdrContent; host: root; text: "Media content" }
-                                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.toggleSection("content") }
-                                    Text {
-                                        anchors.right: parent.right; anchors.rightMargin: 4 * settingsWin.u
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        text: "\uf077"; font.family: Theme.iconFont
-                                        font.pixelSize: root.th.textSizeBody * settingsWin.u
-                                        color: Theme.textDim
-                                        rotation: root.isCollapsed("content") ? 180 : 0
-                                        Behavior on rotation { NumberAnimation { duration: 120; easing.type: Easing.OutQuad } }
-                                    }
-                                }
+                                CustomizationSettings.SectionHeader { host: root; text: "Media content"; section: "content" }
                                 Grid {
                                     visible: !root.isCollapsed("content")
                                     width: parent.width; columns: 2; columnSpacing: 18 * settingsWin.u
@@ -1630,20 +1471,7 @@ Scope {
                                 }
 
                                 // ---------------- MEDIA LAYOUT ----------------
-                                Item {
-                                    width: contentCol.width; height: hdrLayout.height
-                                    CustomizationSettings.SectionHeader { id: hdrLayout; host: root; text: "Media layout" }
-                                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.toggleSection("layout") }
-                                    Text {
-                                        anchors.right: parent.right; anchors.rightMargin: 4 * settingsWin.u
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        text: "\uf077"; font.family: Theme.iconFont
-                                        font.pixelSize: root.th.textSizeBody * settingsWin.u
-                                        color: Theme.textDim
-                                        rotation: root.isCollapsed("layout") ? 180 : 0
-                                        Behavior on rotation { NumberAnimation { duration: 120; easing.type: Easing.OutQuad } }
-                                    }
-                                }
+                                CustomizationSettings.SectionHeader { host: root; text: "Media layout"; section: "layout" }
                                 Grid {
                                     visible: !root.isCollapsed("layout")
                                     width: parent.width; columns: 2; columnSpacing: 18 * settingsWin.u
@@ -1661,20 +1489,7 @@ Scope {
                                     CustomizationSettings.SliderRow { host: root; key: "cardRadius"; label: "Corner radius" }
                                 }
                                 // ---------------- COLORS (folded by default) ----------------
-                                Item {
-                                    width: contentCol.width; height: hdrColors.height
-                                    CustomizationSettings.SectionHeader { id: hdrColors; host: root; text: "Colors" }
-                                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.toggleSection("colors") }
-                                    Text {
-                                        anchors.right: parent.right; anchors.rightMargin: 4 * settingsWin.u
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        text: "\uf077"; font.family: Theme.iconFont
-                                        font.pixelSize: root.th.textSizeBody * settingsWin.u
-                                        color: Theme.textDim
-                                        rotation: root.isCollapsed("colors") ? 180 : 0
-                                        Behavior on rotation { NumberAnimation { duration: 120; easing.type: Easing.OutQuad } }
-                                    }
-                                }
+                                CustomizationSettings.SectionHeader { host: root; text: "Colors"; section: "colors" }
                                 Grid {
                                     visible: !root.isCollapsed("colors")
                                     width: parent.width; columns: 2; columnSpacing: 18 * settingsWin.u
@@ -1691,20 +1506,7 @@ Scope {
                                     CustomizationSettings.ToggleRow { host: root; colorKey: "flyoutTextColor"; label: "Flyout text"; enabled: root.flyoutPercent }
                                 }
                                 // ---------------- MEDIA OPACITY (folded by default) ----------------
-                                Item {
-                                    width: contentCol.width; height: hdrOpacity.height
-                                    CustomizationSettings.SectionHeader { id: hdrOpacity; host: root; text: "Media opacity" }
-                                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.toggleSection("opacity") }
-                                    Text {
-                                        anchors.right: parent.right; anchors.rightMargin: 4 * settingsWin.u
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        text: "\uf077"; font.family: Theme.iconFont
-                                        font.pixelSize: root.th.textSizeBody * settingsWin.u
-                                        color: Theme.textDim
-                                        rotation: root.isCollapsed("opacity") ? 180 : 0
-                                        Behavior on rotation { NumberAnimation { duration: 120; easing.type: Easing.OutQuad } }
-                                    }
-                                }
+                                CustomizationSettings.SectionHeader { host: root; text: "Media opacity"; section: "opacity" }
                                 Grid {
                                     visible: !root.isCollapsed("opacity")
                                     width: parent.width; columns: 2; columnSpacing: 18 * settingsWin.u
@@ -1717,20 +1519,7 @@ Scope {
                                 }
 
                                 // ---------------- MEDIA VISUALIZER (folded by default) ----------------
-                                Item {
-                                    width: contentCol.width; height: hdrViz.height
-                                    CustomizationSettings.SectionHeader { id: hdrViz; host: root; text: "Media visualizer" }
-                                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.toggleSection("viz") }
-                                    Text {
-                                        anchors.right: parent.right; anchors.rightMargin: 4 * settingsWin.u
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        text: "\uf077"; font.family: Theme.iconFont
-                                        font.pixelSize: root.th.textSizeBody * settingsWin.u
-                                        color: Theme.textDim
-                                        rotation: root.isCollapsed("viz") ? 180 : 0
-                                        Behavior on rotation { NumberAnimation { duration: 120; easing.type: Easing.OutQuad } }
-                                    }
-                                }
+                                CustomizationSettings.SectionHeader { host: root; text: "Media visualizer"; section: "viz" }
                                 Grid {
                                     visible: !root.isCollapsed("viz")
                                     width: parent.width; columns: 2; columnSpacing: 18 * settingsWin.u
@@ -1742,20 +1531,7 @@ Scope {
                                     CustomizationSettings.SliderRow { host: root; key: "barSensitivity"; label: "Sensitivity"; enabled: root.showBar && root.showVisualizer }
                                 }
                                 // ---------------- POSITION ----------------
-                                Item {
-                                    width: contentCol.width; height: hdrPos.height
-                                    CustomizationSettings.SectionHeader { id: hdrPos; host: root; text: "Position" }
-                                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.toggleSection("pos") }
-                                    Text {
-                                        anchors.right: parent.right; anchors.rightMargin: 4 * settingsWin.u
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        text: "\uf077"; font.family: Theme.iconFont
-                                        font.pixelSize: root.th.textSizeBody * settingsWin.u
-                                        color: Theme.textDim
-                                        rotation: root.isCollapsed("pos") ? 180 : 0
-                                        Behavior on rotation { NumberAnimation { duration: 120; easing.type: Easing.OutQuad } }
-                                    }
-                                }
+                                CustomizationSettings.SectionHeader { host: root; text: "Position"; section: "pos" }
                                 Flow {
                                     visible: !root.isCollapsed("pos")
                                     width: parent.width
@@ -1768,49 +1544,7 @@ Scope {
                         }
 
                         // Scrollbar lives outside the Flickable content so it doesn't scroll away.
-                        Rectangle {
-                            visible: flick.contentHeight > flick.height
-                            x: flick.x + flick.width - 14 * settingsWin.u
-                            y: flick.y
-                            width: 4 * settingsWin.u
-                            height: flick.height
-                            radius: 2 * settingsWin.u
-                            color: Theme.alpha(Theme.text, 0.08)
-                        }
-
-                        Rectangle {
-                            id: sbHandle
-                            visible: flick.contentHeight > flick.height
-                            x: flick.x + flick.width - 14 * settingsWin.u
-                            width: 4 * settingsWin.u
-                            radius: 2 * settingsWin.u
-                            height: Math.max(24 * settingsWin.u, flick.height * flick.visibleArea.heightRatio)
-                            y: flick.y + flick.visibleArea.yPosition * flick.height
-                            color: Theme.text
-                            opacity: (sbArea.containsMouse || sbArea.pressed || flick.moving) ? 0.7 : 0.3
-                            Behavior on opacity { NumberAnimation { duration: 150 } }
-
-                            MouseArea {
-                                id: sbArea
-                                anchors.fill: parent
-                                anchors.margins: -5 * settingsWin.u
-                                hoverEnabled: true
-
-                                // Drive contentY instead of drag.target (which would break the y binding).
-                                property real grabY: 0
-
-                                onPressed: mouse => {
-                                    grabY = mapToItem(flick, mouse.x, mouse.y).y - flick.visibleArea.yPosition * flick.height
-                                }
-                                onPositionChanged: mouse => {
-                                    if (!pressed) return
-                                    var span = flick.height - sbHandle.height
-                                    if (span <= 0) return
-                                    var r = Math.max(0, Math.min(1, (mapToItem(flick, mouse.x, mouse.y).y - grabY) / span))
-                                    flick.contentY = r * (flick.contentHeight - flick.height)
-                                }
-                            }
-                        }
+                        CustomizationSettings.SettingsScrollBar { view: flick; u: settingsWin.u }
 
                         Item {
                             id: foot
@@ -1869,7 +1603,25 @@ Scope {
         property real shiftY: 0              // settings preview only (keeps the cards apart)
         property real cardScale: 1
         property bool dim: false             // OSD switched off, shown only for the settings preview
+        property real anchorX: 0.5
+        property real anchorY: 0.0
         readonly property bool hovered: cardHover.hovered
+
+        function bump(amp) { cardJelly.kick(amp) }
+
+        transform: Jelly {
+            id: cardJelly
+            target: card
+            anchorX: card.anchorX
+            anchorY: card.anchorY
+            frequency: 4.8
+            damping: 0.24
+        }
+
+        onOpenChanged: {
+            if (open) cardJelly.kickAfter(0.055, 35)
+            else cardJelly.rest()
+        }
 
         color: host.solid(host.themeColor(kind === "media" ? host.mediaBgColor : host.flyoutBgColor),
                           kind === "media" ? host.bgOpacity : host.flyoutBgOpacity)
@@ -1886,7 +1638,13 @@ Scope {
         scale: (open ? 1 : 0.9) * cardScale
 
         Behavior on opacity { NumberAnimation { duration: host.fadeMs } }
-        Behavior on scale { NumberAnimation { duration: host.fadeMs; easing.type: Easing.OutCubic } }
+        Behavior on scale {
+            NumberAnimation {
+                duration: host.fadeMs
+                easing.type: card.open ? Easing.OutBack : Easing.OutCubic
+                easing.overshoot: Theme.softOvershoot
+            }
+        }
 
         HoverHandler {
             id: cardHover
@@ -1902,18 +1660,82 @@ Scope {
         }
     }
 
+    component FlyoutCard: OsdCard {
+        id: fc
+        property string glyph: ""
+        property string pctText: ""
+        property real value: 0
+        property Item sceneItem: null
+
+        cardScale: host.volScale / 100
+        width: host.flyoutWidth
+        height: host.flyoutHeight
+        radius: Math.min(host.flyoutRadius, height / 2)
+
+        DragArea { anchors.fill: parent; enabled: fc.open; sceneItem: fc.sceneItem; kind: fc.kind }
+
+        Text {
+            id: fcIcon
+            anchors.left: parent.left
+            anchors.leftMargin: host.flyoutPad
+            anchors.verticalCenter: parent.verticalCenter
+            text: fc.glyph
+            visible: host.flyoutIcon
+            font.family: "Symbols Nerd Font"
+            font.pixelSize: host.flyoutIconSize
+            color: host.themeColor(host.flyoutIconColor)
+        }
+
+        Text {
+            anchors.right: parent.right
+            anchors.rightMargin: host.flyoutPad
+            visible: host.flyoutPercent
+            anchors.verticalCenter: parent.verticalCenter
+            text: fc.pctText
+            font.family: Theme.fontFamily
+            font.pixelSize: host.flyoutTextSize
+            font.bold: true
+            color: host.themeColor(host.flyoutTextColor)
+        }
+
+        Rectangle {
+            anchors.left: fcIcon.visible ? fcIcon.right : parent.left
+            anchors.leftMargin: fcIcon.visible ? 15 : host.flyoutPad
+            anchors.right: parent.right
+            anchors.rightMargin: host.flyoutPercent ? host.flyoutPad + 48 : host.flyoutPad
+            anchors.verticalCenter: parent.verticalCenter
+            height: host.flyoutTrack
+            radius: height / 2
+            clip: true
+            color: Theme.trackBg
+
+            Rectangle {
+                width: parent.width * Math.max(0, Math.min(fc.value, 1))
+                height: parent.height
+                radius: parent.radius
+                color: host.themeColor(host.flyoutBarColor)
+                Behavior on width { NumberAnimation { duration: Theme.animPop; easing.type: Easing.OutBack; easing.overshoot: Theme.softOvershoot } }
+            }
+        }
+    }
+
     component FooterButton: Rectangle {
         id: fb
         property string label: ""
         property int fontSize: 11
         property bool active: false
+        property real restRadius: 6
         readonly property bool hovered: fbArea.containsMouse
         signal clicked()
 
-        width: 16; height: 16; radius: 6
+        width: 16; height: 16
+        radius: fbArea.pressed ? Math.round(width * 0.24) : (fbArea.containsMouse ? Math.round(width * 0.45) : restRadius)
+        scale: fbArea.pressed ? 0.88 : (fbArea.containsMouse ? 1.12 : 1.0)
         color: Theme.bg
-        Behavior on opacity { NumberAnimation { duration: 120 } }
-        Behavior on color { ColorAnimation { duration: 120 } }
+        Behavior on opacity { NumberAnimation { duration: Theme.animSnap } }
+        Behavior on color { ColorAnimation { duration: Theme.animSnap } }
+        Behavior on radius { NumberAnimation { duration: Theme.animPop; easing.type: Easing.OutBack; easing.overshoot: Theme.popOvershoot } }
+        Behavior on scale { NumberAnimation { duration: Theme.animPop; easing.type: Easing.OutBack; easing.overshoot: Theme.popOvershoot } }
 
         Text {
             anchors.centerIn: parent
@@ -1941,13 +1763,15 @@ Scope {
         font.family: "Symbols Nerd Font"
         color: root.themeColor(root.controlsColor)
         opacity: (hovered ? 1 : 0.8) * root.controlsOpacity / 100
+        scale: gbArea.pressed ? 0.84 : (gbArea.containsMouse ? 1.16 : 1.0)
+        Behavior on scale { NumberAnimation { duration: Theme.animPop; easing.type: Easing.OutBack; easing.overshoot: 1.6 } }
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
         // With the border on, the button is exactly the circle, so the whole circle is clickable
         // and the glyph is centred inside it. With it off, the size is unchanged from before.
         width: root.controlsBorder ? ringSize : implicitWidth
         height: root.controlsBorder ? ringSize : implicitHeight
-        Behavior on opacity { NumberAnimation { duration: 120 } }
+        Behavior on opacity { NumberAnimation { duration: Theme.animSnap } }
         Rectangle {
             visible: root.controlsBorder
             anchors.centerIn: parent
@@ -1971,7 +1795,7 @@ Scope {
     component DragArea: MouseArea {
         id: da
         property var host: root
-        property Item scene
+        property Item sceneItem: null
         property string kind: "vol"
         property real pressX: 0; property real pressY: 0; property real startX: 0; property real startY: 0
 
@@ -1990,14 +1814,14 @@ Scope {
                 host.toggleSettings()
                 return
             }
-            var p = da.mapToItem(da.scene, mouse.x, mouse.y)
+            var p = da.mapToItem(da.sceneItem, mouse.x, mouse.y)
             pressX = p.x; pressY = p.y
             host.beginDrag(da.kind)          // bakes the preview shift into the offset first
             startX = host.offX(da.kind); startY = host.offY(da.kind)
         }
         onPositionChanged: mouse => {
             if (!host.dragging) return
-            var p = da.mapToItem(da.scene, mouse.x, mouse.y)
+            var p = da.mapToItem(da.sceneItem, mouse.x, mouse.y)
             host.setPosition(da.kind, startX + (p.x - pressX), startY + (p.y - pressY))
         }
         onReleased: finish()

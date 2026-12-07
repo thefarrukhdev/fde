@@ -28,6 +28,13 @@ make_bar() {
     echo "$bar"
 }
 
+# quickshell_osd_active
+# Returns 0 when Quickshell OSD service or standalone shell is active.
+quickshell_osd_active() {
+    systemctl --user is-active --quiet quickshell.service \
+        || pgrep -fxu "$USER" '(/usr/bin/)?(qs|quickshell)(\s+(-c\s+default|-p\s+.*/\.config/quickshell/shell\.qml))?' >/dev/null 2>&1
+}
+
 # ── Notification Dispatchers ──────────────────────────────────────────────────
 
 # notify_osd <icon> <title> <percent>

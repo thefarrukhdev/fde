@@ -15,8 +15,15 @@ QtObject {
     property string iconFont: "JetBrainsMono Nerd Font"
 
     readonly property int animFast: 100
+    readonly property int animSnap: 120
+    readonly property int animPop: 165
     readonly property int animMed: 200
     readonly property int animSlow: 280
+    readonly property real popOvershoot: 1.5
+    readonly property real softOvershoot: 1.25
+    readonly property real panelOvershoot: 1.35
+    property real motionScale: 1.0
+    property real jelly: 1.0
 
     readonly property int textSizeTitle: 18
     readonly property int textSizeSection: 15
@@ -56,6 +63,47 @@ QtObject {
 
     function alpha(c, a) {
         return Qt.rgba(c.r, c.g, c.b, a)
+    }
+
+    function solid(c, pct) {
+        return Qt.rgba(c.r, c.g, c.b, Math.max(0, Math.min(1, pct / 100)))
+    }
+
+    function fade(c, pct) {
+        return Qt.rgba(c.r, c.g, c.b, c.a * Math.max(0, Math.min(1, pct / 100)))
+    }
+
+    function clampInt(v, lo, hi) {
+        return Math.max(lo, Math.min(hi, Math.round(v)))
+    }
+
+    function cellW(p) {
+        if (!p) return 0
+        if (p.columns !== undefined && p.columns > 1 && p.columnSpacing !== undefined)
+            return Math.floor((p.width - (p.columns - 1) * p.columnSpacing) / p.columns)
+        return p.width
+    }
+
+    function focusStep(item, forward) {
+        var n = item.nextItemInFocusChain(forward)
+        if (n && n.activeFocusOnTab)
+            n.forceActiveFocus(forward ? Qt.TabFocusReason : Qt.BacktabFocusReason)
+    }
+
+    function ensureVisible(item, margin) {
+        var f = item.parent
+        while (f && !(f.contentY !== undefined && f.contentHeight !== undefined))
+            f = f.parent
+        if (!f)
+            return
+        var p = item.mapToItem(f.contentItem, 0, 0)
+        var top = p.y - margin
+        var bottom = p.y + item.height + margin / 2
+        var maxY = Math.max(0, f.contentHeight - f.height)
+        if (top < f.contentY)
+            f.contentY = Math.max(0, top)
+        else if (bottom > f.contentY + f.height)
+            f.contentY = Math.min(maxY, bottom - f.height)
     }
 
     property FileView themeFile: FileView {

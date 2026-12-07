@@ -288,8 +288,12 @@ Item {
         signal clicked()
         width: cw.px(base)
         height: width
-        radius: Math.round(width / 3)
+        radius: area.pressed ? Math.round(width * 0.24) : Math.round(width / 3)
+        scale: area.pressed ? 0.86 : (area.containsMouse ? 1.10 : 1.0)
         color: Theme.alpha(tint, area.containsMouse ? hot : rest)
+        Behavior on scale { NumberAnimation { duration: Theme.animPop; easing.type: Easing.OutBack; easing.overshoot: 1.55 } }
+        Behavior on radius { NumberAnimation { duration: Theme.animSnap; easing.type: Easing.OutCubic } }
+        Behavior on color { ColorAnimation { duration: Theme.animSnap } }
 
         Text {
             anchors.centerIn: parent
@@ -387,11 +391,15 @@ Item {
                 readonly property int firstDay: cw.weekMonday ? 1 : 0
                 readonly property int cellW: Math.floor(width / 7)
                 readonly property int cellH: cw.px(28)
-                readonly property date view: new Date(cw.now.getFullYear(), cw.now.getMonth() + cw.monthOffset, 1)
+                readonly property int todayY: cw.now.getFullYear()
+                readonly property int todayM: cw.now.getMonth()
+                readonly property int todayD: cw.now.getDate()
+                readonly property date todayDate: new Date(todayY, todayM, todayD)
+                readonly property date view: new Date(todayY, todayM + cw.monthOffset, 1)
                 readonly property var cells: {
                     const first = (view.getDay() - firstDay + 7) % 7
                     const y = view.getFullYear(), m = view.getMonth()
-                    const ty = cw.now.getFullYear(), tm = cw.now.getMonth(), td = cw.now.getDate()
+                    const ty = todayY, tm = todayM, td = todayD
                     const marks = {}
                     cw.reminders.forEach(r => {
                         const rd = new Date(r.ts)
@@ -437,7 +445,7 @@ Item {
                         sz: 12
                         color: Theme.textDim
                         elide: Text.ElideNone
-                        text: cw.cs(Qt.formatDate(cw.now, "dddd") + "\n" + Qt.formatDate(cw.now, "MMMM d"))
+                        text: cw.cs(Qt.formatDate(calView.todayDate, "dddd") + "\n" + Qt.formatDate(calView.todayDate, "MMMM d"))
                     }
                 }
 
@@ -529,7 +537,7 @@ Item {
                                 opacity: picked ? 1 : 0
                                 scale: picked ? 1 : 0.7
                                 Behavior on opacity { NumberAnimation { duration: cw.animMs * 0.7 } }
-                                Behavior on scale { NumberAnimation { duration: cw.animMs; easing.type: Easing.OutBack } }
+                                Behavior on scale { NumberAnimation { duration: cw.animMs; easing.type: Easing.OutBack; easing.overshoot: 1.65 } }
                                 anchors.fill: parent
                                 anchors.margins: 2
                                 radius: Theme.radius
@@ -582,8 +590,17 @@ Item {
 
                     function submit() {
                         const ok = cw.tryAddReminder ? cw.tryAddReminder(cw.selTs, timeIn.text, textIn.text) : false
-                        if (ok) textIn.text = ""
-                        else timeBox.bad = true
+                        if (ok) {
+                            textIn.text = ""
+                            timeBox.bad = false
+                            txtBox.bad = false
+                        } else if (String(textIn.text).trim() === "") {
+                            txtBox.bad = true
+                            textIn.forceActiveFocus()
+                        } else {
+                            timeBox.bad = true
+                            timeIn.forceActiveFocus()
+                        }
                     }
 
                     Lbl {
@@ -632,18 +649,21 @@ Item {
                                 clip: true
                                 text: "09:00"
                                 onTextChanged: timeBox.bad = false
+                                Keys.onTabPressed: textIn.forceActiveFocus()
                                 Keys.onReturnPressed: textIn.forceActiveFocus()
                                 Keys.onEnterPressed: textIn.forceActiveFocus()
                             }
                         }
 
                         Rectangle {
+                            id: txtBox
+                            property bool bad: false
                             width: parent.width - timeBox.width - parent.spacing
                             height: cw.px(28)
                             radius: cw.px(8)
                             color: Theme.alpha(Theme.text, 0.08)
-                            border.width: textIn.activeFocus ? 1 : 0
-                            border.color: cw.accent
+                            border.width: (textIn.activeFocus || bad) ? 1 : 0
+                            border.color: bad ? Theme.danger : cw.accent
 
                             TextInput {
                                 id: textIn
@@ -657,6 +677,8 @@ Item {
                                 selectionColor: cw.accent
                                 selectedTextColor: Theme.bg
                                 clip: true
+                                onTextChanged: txtBox.bad = false
+                                Keys.onBacktabPressed: timeIn.forceActiveFocus()
                                 Keys.onReturnPressed: remBox.submit()
                                 Keys.onEnterPressed: remBox.submit()
 

@@ -96,7 +96,11 @@ PanelWindow {
 
         readonly property string fontFamily: "JetBrainsMono Nerd Font"
         readonly property int animFast: 120
+        readonly property int animSnap: 120
+        readonly property int animPop: 165
         readonly property int animMed: 220
+        readonly property real popOvershoot: 1.5
+        readonly property real softOvershoot: 1.25
         readonly property int textSizeSection: 15
         readonly property int textSizeGroup: 12
         readonly property int textSizeBody: 11
@@ -262,7 +266,8 @@ PanelWindow {
         from: 0
         to: 1
         duration: main.introDuration
-        easing.type: Easing.OutCubic
+        easing.type: Easing.OutBack
+        easing.overshoot: 1.25
         running: true
     }
 
@@ -293,8 +298,7 @@ PanelWindow {
     implicitWidth: Screen.width
     color: "transparent"
     aboveWindows: true
-    exclusionMode: "Ignore"
-    exclusiveZone: 1
+    exclusionMode: ExclusionMode.Ignore
     WlrLayershell.namespace: "wallpaper-picker"
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
@@ -624,6 +628,8 @@ PanelWindow {
                 width: delegateItem.baseWidth * delegateItem.scaleFactor
                 height: delegateItem.height * Math.min(1, delegateItem.scaleFactor)
                 x: (delegateItem.baseWidth - width) / 2 + delegateItem.edgeOffset
+                scale: tileMouse.pressed ? 0.94 : 1.0
+                Behavior on scale { NumberAnimation { duration: 150; easing.type: Easing.OutBack; easing.overshoot: 1.4 } }
                 transform: Matrix4x4 { matrix: delegateItem.tiltMatrix }
 
                 Image {
@@ -726,6 +732,7 @@ PanelWindow {
 
                 // Lives inside `content` so it follows the tile's real (scaled + shifted) position.
                 MouseArea {
+                    id: tileMouse
                     anchors.fill: parent
                     z: 20
                     hoverEnabled: list.ready
@@ -806,10 +813,16 @@ PanelWindow {
         // visible as soon as it opens (not only once the fade has started) so it
         // can take keyboard focus right away
         visible: main.settingsOpen || opacity > 0
-        scale: main.settingsOpen ? 1 : 0.96
+        scale: main.settingsOpen ? 1 : 0.92
         transformOrigin: Item.TopRight
         Behavior on opacity { NumberAnimation { duration: main.th.animMed } }
-        Behavior on scale { NumberAnimation { duration: main.th.animMed; easing.type: Easing.OutCubic } }
+        Behavior on scale {
+            NumberAnimation {
+                duration: main.th.animMed
+                easing.type: main.settingsOpen ? Easing.OutBack : Easing.OutCubic
+                easing.overshoot: 1.3
+            }
+        }
 
         // Saved position (clamped to the screen) or the default spot at the right edge.
         function place() {
@@ -1073,12 +1086,19 @@ PanelWindow {
         implicitWidth: abText.implicitWidth + 28 * u
         width: implicitWidth
         height: 30 * u
-        radius: Math.min(height / 2, ab.th.radius * u)
+        readonly property real restRadius: Math.min(height / 2, ab.th.radius * u)
+        radius: (abArea.pressed && enabled)
+            ? Math.max(4 * u, Math.round(height * 0.28))
+            : restRadius
+        scale: !enabled ? 1.0 : (abArea.pressed ? 0.94 : (abArea.containsMouse ? 1.04 : 1.0))
         opacity: enabled ? 1 : 0.4
         color: primary ? ab.th.accent : ab.th.alpha(ab.th.text, abArea.containsMouse && enabled ? 0.18 : 0.1)
         border.width: ab.activeFocus ? Math.max(1, Math.round(2 * u)) : 0
         border.color: ab.primary ? ab.th.text : ab.th.accent
         Behavior on color { ColorAnimation { duration: ab.th.animFast } }
+        Behavior on opacity { NumberAnimation { duration: ab.th.animFast } }
+        Behavior on scale { NumberAnimation { duration: ab.th.animPop; easing.type: Easing.OutBack; easing.overshoot: ab.th.popOvershoot } }
+        Behavior on radius { NumberAnimation { duration: ab.th.animSnap; easing.type: Easing.OutCubic } }
 
         onActiveFocusChanged: if (activeFocus) ab.host.ensureVisible(ab, 32 * u)
 
@@ -1113,6 +1133,7 @@ PanelWindow {
             anchors.fill: parent
             hoverEnabled: true
             enabled: ab.enabled
+            cursorShape: Qt.PointingHandCursor
             onClicked: {
                 ab.forceActiveFocus()
                 ab.clicked()
@@ -1158,6 +1179,7 @@ PanelWindow {
         width: parent?.width ?? 0
         height: 34 * u
         opacity: enabled ? 1 : 0.4
+        Behavior on opacity { NumberAnimation { duration: tr.th.animFast } }
 
         onActiveFocusChanged: if (activeFocus) tr.host.ensureVisible(tr, 32 * u)
 
@@ -1185,6 +1207,7 @@ PanelWindow {
                 ? tr.th.alpha(tr.th.text, 0.06) : "transparent"
             border.width: tr.activeFocus ? Math.max(1, Math.round(tr.u)) : 0
             border.color: tr.th.accent
+            Behavior on color { ColorAnimation { duration: tr.th.animFast } }
         }
 
         Text {
@@ -1204,18 +1227,28 @@ PanelWindow {
             id: sw
             anchors.right: parent.right
             y: 7 * tr.u
-            width: 36 * tr.u; height: 20 * tr.u; radius: height / 2
+            width: 36 * tr.u; height: 20 * tr.u
+            radius: (trArea.pressed && tr.enabled) ? Math.round(height * 0.36) : height / 2
+            scale: !tr.enabled ? 1.0 : (trArea.pressed ? 0.92 : (trArea.containsMouse ? 1.06 : 1.0))
             color: tr.checked ? tr.th.accent : "transparent"
             border.width: 1
             border.color: tr.checked ? tr.th.accent : tr.th.alpha(tr.th.text, 0.3)
             Behavior on color { ColorAnimation { duration: tr.th.animMed } }
+            Behavior on border.color { ColorAnimation { duration: tr.th.animMed } }
+            Behavior on scale { NumberAnimation { duration: tr.th.animPop; easing.type: Easing.OutBack; easing.overshoot: tr.th.popOvershoot } }
+            Behavior on radius { NumberAnimation { duration: tr.th.animSnap; easing.type: Easing.OutCubic } }
 
             Rectangle {
                 width: 14 * tr.u; height: 14 * tr.u; radius: width / 2
                 anchors.verticalCenter: parent.verticalCenter
                 x: tr.checked ? parent.width - width - 3 * tr.u : 3 * tr.u
+                scale: !tr.enabled
+                    ? (tr.checked ? 1.0 : 0.9)
+                    : (trArea.pressed ? 1.18 : (tr.checked ? (trArea.containsMouse ? 1.10 : 1.05) : (trArea.containsMouse ? 1.0 : 0.90)))
                 color: tr.checked ? tr.th.bgPanel : tr.th.text
-                Behavior on x { NumberAnimation { duration: tr.th.animMed; easing.type: Easing.OutCubic } }
+                Behavior on x { NumberAnimation { duration: tr.th.animMed; easing.type: Easing.OutBack; easing.overshoot: tr.th.softOvershoot } }
+                Behavior on scale { NumberAnimation { duration: tr.th.animPop; easing.type: Easing.OutBack; easing.overshoot: tr.th.popOvershoot } }
+                Behavior on color { ColorAnimation { duration: tr.th.animFast } }
             }
         }
 
@@ -1224,6 +1257,7 @@ PanelWindow {
             anchors.fill: parent
             hoverEnabled: true
             enabled: tr.enabled
+            cursorShape: Qt.PointingHandCursor
             onClicked: {
                 tr.forceActiveFocus()
                 tr.host.toggleSetting(tr.key)
@@ -1249,6 +1283,7 @@ PanelWindow {
         width: parent?.width ?? 0
         height: 28 * u + flow.implicitHeight + 8 * u
         opacity: enabled ? 1 : 0.4
+        Behavior on opacity { NumberAnimation { duration: cr.th.animFast } }
 
         onActiveFocusChanged: if (activeFocus) cr.host.ensureVisible(cr, 32 * u)
 
@@ -1305,10 +1340,15 @@ PanelWindow {
                     readonly property bool sel: modelData === cr.current
                     width: chipText.implicitWidth + 20 * cr.u
                     height: 24 * cr.u
-                    radius: Math.min(height / 2, cr.th.radius * cr.u)
+                    radius: chipArea.pressed
+                        ? Math.max(4 * cr.u, Math.round(height * 0.28))
+                        : Math.min(height / 2, cr.th.radius * cr.u)
+                    scale: chipArea.pressed ? 0.93 : (chipArea.containsMouse ? 1.05 : 1.0)
                     color: sel ? cr.th.accent
                                : cr.th.alpha(cr.th.text, chipArea.containsMouse ? 0.18 : 0.1)
                     Behavior on color { ColorAnimation { duration: cr.th.animFast } }
+                    Behavior on scale { NumberAnimation { duration: cr.th.animPop; easing.type: Easing.OutBack; easing.overshoot: cr.th.popOvershoot } }
+                    Behavior on radius { NumberAnimation { duration: cr.th.animSnap; easing.type: Easing.OutCubic } }
 
                     Text {
                         id: chipText
@@ -1323,6 +1363,7 @@ PanelWindow {
                         id: chipArea
                         anchors.fill: parent
                         hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
                         onClicked: {
                             cr.forceActiveFocus()
                             cr.picked(chip.modelData)
@@ -1345,13 +1386,16 @@ PanelWindow {
         readonly property QtObject th: host.th
 
         readonly property var spec: host.numSpec[key]
-        readonly property real ratio: Math.max(0, Math.min(1, (host[key] - spec.min) / (spec.max - spec.min)))
+        readonly property real ratio: spec && spec.max > spec.min
+            ? Math.max(0, Math.min(1, (host[key] - spec.min) / (spec.max - spec.min)))
+            : 0
 
         activeFocusOnTab: true
 
         width: parent?.width ?? 0
         height: 46 * u
         opacity: enabled ? 1 : 0.4
+        Behavior on opacity { NumberAnimation { duration: sr.th.animFast } }
 
         onActiveFocusChanged: if (activeFocus) sr.host.ensureVisible(sr, 32 * u)
 
@@ -1414,24 +1458,34 @@ PanelWindow {
             y: 31 * sr.u
             height: 4 * sr.u
             radius: height / 2
-            color: sr.th.alpha(sr.th.text, 0.15)
+            color: sr.th.alpha(sr.th.text, (sliderArea.containsMouse || sliderArea.pressed) && sr.enabled ? 0.24 : 0.15)
+            Behavior on color { ColorAnimation { duration: sr.th.animFast } }
 
             Rectangle { width: knob.x + knob.width / 2; height: parent.height; radius: parent.radius; color: sr.th.accent }
 
             Rectangle {
                 id: knob
-                width: 14 * sr.u; height: 14 * sr.u; radius: width / 2
+                width: 14 * sr.u; height: 14 * sr.u
+                radius: (sliderArea.pressed && sr.enabled) ? Math.max(3 * sr.u, width * 0.35) : width / 2
+                scale: !sr.enabled ? 1.0 : (sliderArea.pressed ? 1.30 : (sliderArea.containsMouse ? 1.18 : 1.0))
                 anchors.verticalCenter: parent.verticalCenter
                 x: sr.ratio * (track.width - width)
-                color: sr.th.text
+                color: (sliderArea.pressed && sr.enabled) ? sr.th.accent : sr.th.text
+                Behavior on scale { NumberAnimation { duration: sr.th.animPop; easing.type: Easing.OutBack; easing.overshoot: sr.th.popOvershoot } }
+                Behavior on radius { NumberAnimation { duration: sr.th.animSnap; easing.type: Easing.OutCubic } }
+                Behavior on color { ColorAnimation { duration: sr.th.animFast } }
+                Behavior on x { enabled: !sliderArea.pressed; NumberAnimation { duration: sr.th.animSnap; easing.type: Easing.OutCubic } }
             }
         }
 
         MouseArea {
+            id: sliderArea
             anchors.fill: parent
             anchors.topMargin: 20 * sr.u
+            hoverEnabled: true
             preventStealing: true
             enabled: sr.enabled
+            cursorShape: sliderArea.pressed ? Qt.ClosedHandCursor : Qt.PointingHandCursor
 
             function apply(mx) {
                 var usable = track.width - knob.width

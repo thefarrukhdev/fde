@@ -81,12 +81,12 @@
           "label": "󰖔",
           "type": "toggle",
           "active": false,
-          "command": "/home/farrukh/.config/hypr/scripts/nightlight.sh",
-          "update-command": "/home/farrukh/.config/hypr/scripts/nightlight.sh --status"
+          "command": "$HOME/.config/hypr/scripts/nightlight.sh",
+          "update-command": "$HOME/.config/hypr/scripts/nightlight.sh --status"
         },
         {
           "label": "",
-          "command": "/home/farrukh/.config/hypr/scripts/lock.sh"
+          "command": "$HOME/.config/hypr/scripts/lock.sh"
         }
       ]
     }

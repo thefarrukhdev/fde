@@ -30,68 +30,54 @@ button {
     font-size: 15px;
     font-weight: 600;
     margin: 15px;
+    box-shadow: 0 0 0 alpha(@primary, 0), inset 0 0 0 alpha(@primary, 0);
     background-repeat: no-repeat;
     background-position: center 36%;
     background-size: 64px 64px;
-    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: all 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-/* Neon glow hover & focus state */
+/* Shared accent state across focus, hover, and press */
 button:focus,
-button:active,
-button:hover {
-    background-color: alpha(@primary_container, 0.75);
+button:hover,
+button:active {
     border: 1.5px solid @primary;
-    box-shadow: 0 0 25px alpha(@primary, 0.45), inset 0 0 15px alpha(@primary, 0.15);
     color: @primary;
     outline-style: none;
 }
 
+/* Liquid droplet swell on hover & focus */
+button:focus,
+button:hover {
+    background-color: alpha(@primary_container, 0.75);
+    border-radius: 26px;
+    margin: 10px;
+    box-shadow: 0 0 25px alpha(@primary, 0.45), inset 0 0 15px alpha(@primary, 0.15);
+}
+
+/* Tactile press squash */
+button:active {
+    background-color: alpha(@primary_container, 0.9);
+    border-radius: 16px;
+    margin: 18px;
+    box-shadow: 0 0 14px alpha(@primary, 0.35), inset 0 0 20px alpha(@primary, 0.25);
+}
+
 /* Specific button icons: High-DPI crisp SVG vectors */
-#lock {
-    background-image: image(url("icons/lock.svg"));
-}
-#lock:focus,
-#lock:hover {
-    background-image: image(url("icons/lock-hover.svg"));
-}
+#lock { background-image: image(url("icons/lock.svg")); }
+#lock:focus, #lock:hover, #lock:active { background-image: image(url("icons/lock-hover.svg")); }
 
-#logout {
-    background-image: image(url("icons/logout.svg"));
-}
-#logout:focus,
-#logout:hover {
-    background-image: image(url("icons/logout-hover.svg"));
-}
+#logout { background-image: image(url("icons/logout.svg")); }
+#logout:focus, #logout:hover, #logout:active { background-image: image(url("icons/logout-hover.svg")); }
 
-#suspend {
-    background-image: image(url("icons/suspend.svg"));
-}
-#suspend:focus,
-#suspend:hover {
-    background-image: image(url("icons/suspend-hover.svg"));
-}
+#suspend { background-image: image(url("icons/suspend.svg")); }
+#suspend:focus, #suspend:hover, #suspend:active { background-image: image(url("icons/suspend-hover.svg")); }
 
-#hibernate {
-    background-image: image(url("icons/hibernate.svg"));
-}
-#hibernate:focus,
-#hibernate:hover {
-    background-image: image(url("icons/hibernate-hover.svg"));
-}
+#hibernate { background-image: image(url("icons/hibernate.svg")); }
+#hibernate:focus, #hibernate:hover, #hibernate:active { background-image: image(url("icons/hibernate-hover.svg")); }
 
-#reboot {
-    background-image: image(url("icons/reboot.svg"));
-}
-#reboot:focus,
-#reboot:hover {
-    background-image: image(url("icons/reboot-hover.svg"));
-}
+#reboot { background-image: image(url("icons/reboot.svg")); }
+#reboot:focus, #reboot:hover, #reboot:active { background-image: image(url("icons/reboot-hover.svg")); }
 
-#shutdown {
-    background-image: image(url("icons/shutdown.svg"));
-}
-#shutdown:focus,
-#shutdown:hover {
-    background-image: image(url("icons/shutdown-hover.svg"));
-}
+#shutdown { background-image: image(url("icons/shutdown.svg")); }
+#shutdown:focus, #shutdown:hover, #shutdown:active { background-image: image(url("icons/shutdown-hover.svg")); }

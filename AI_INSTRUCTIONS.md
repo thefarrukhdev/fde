@@ -4,18 +4,19 @@ Hello AI Assistant! If the user asks you to "set up my system" or "install my do
 
 ## 1. Package Installation (Official Repos)
 Install essential packages via `pacman`:
-`hyprland waybar kitty rofi swaync cliphist grim slurp wl-clipboard hyprlock hypridle hyprsunset hyprpicker brightnessctl playerctl upower jq psmisc eza zoxide bat fzf neovim starship polkit-gnome rtkit xdg-desktop-portal-hyprland xdg-desktop-portal-gtk blueman nm-connection-editor pavucontrol qt5ct qt6ct kvantum adw-gtk-theme nautilus wf-recorder tesseract tesseract-data-eng quickshell cava matugen imagemagick ffmpeg zsh zsh-autosuggestions zsh-syntax-highlighting ttf-firacode-nerd ttf-jetbrains-mono-nerd otf-font-awesome git`
+`hyprland waybar kitty rofi swaync cliphist grim slurp wl-clipboard hyprlock hypridle hyprsunset hyprpicker brightnessctl playerctl upower jq psmisc eza zoxide bat fzf neovim starship polkit-gnome rtkit xdg-desktop-portal-hyprland xdg-desktop-portal-gtk blueman nm-connection-editor pavucontrol qt5ct qt6ct kvantum adw-gtk-theme nautilus btop fastfetch libnotify wf-recorder tesseract tesseract-data-eng quickshell cava matugen imagemagick ffmpeg zsh zsh-autosuggestions zsh-syntax-highlighting ttf-firacode-nerd ttf-jetbrains-mono-nerd ttf-nerd-fonts-symbols otf-font-awesome git`
 
 ## 2. AUR Packages (`yay`)
 If `yay` is missing, clone `https://aur.archlinux.org/yay-bin.git` and build it, then install:
-`google-chrome visual-studio-code-bin waypaper awww wlogout networkmanager-dmenu-git sddm`
+`google-chrome visual-studio-code-bin waypaper awww wlogout networkmanager-dmenu-git sddm asusctl`
 
-Note: Custom local assets (`Fira Sans` under `/usr/share/fonts/Fira_Sans/`, `Bibata-Modern-Ice` and `kora` under `~/.local/share/icons/`) are installed separately if not packaged via AUR. For workspace overview, build `sandwichfarm/hyprexpo` matching the active Hyprland ABI into `~/.local/share/hyprload/hyprexpo.so` with `~/.local/share/hyprload/hyprexpo.abi`.
+Note: Custom local assets (`Fira Sans` under `/usr/share/fonts/Fira_Sans/`, `Bibata-Modern-Ice` and `kora` under `~/.local/share/icons/`) are installed separately if not packaged via AUR. For optional workspace overview (`plugins.lua`), build `sandwichfarm/hyprexpo` matching the active Hyprland ABI into `~/.local/share/hyprload/hyprexpo.so` and load it at runtime (`hyprctl plugin load ~/.local/share/hyprload/hyprexpo.so`) after session start rather than synchronously during compositor startup. All Quickshell `Jelly.qml` springs and GTK3 overshoot styles require no extra dependencies.
 
 ## 3. Configuration Deployment (Symlinks)
 Link dotfiles from this repository into `~/` and `~/.config/`:
 - Link `.zshrc`, `.zshrc_custom`, `.bashrc`, `.gtkrc-2.0`, `.Xresources` into `~/`
-- Link `.config/{hypr,waybar,swaync,rofi,wlogout,kitty,quickshell,cava,fde-presets,matugen,ml4w,qt5ct,qt6ct,Kvantum,btop,fastfetch,gtk-3.0,gtk-4.0,waypaper,environment.d,networkmanager-dmenu,xdg-desktop-portal}` into `~/.config/`
+- Link `.config/{hypr,waybar,swaync,rofi,wlogout,kitty,quickshell,cava,fde-presets,matugen,qt5ct,qt6ct,Kvantum,btop,fastfetch,gtk-3.0,gtk-4.0,waypaper,environment.d,networkmanager-dmenu,xdg-desktop-portal}` into `~/.config/`
+- Note: Update absolute home paths in `qt5ct/qt5ct.conf` and `qt6ct/qt6ct.conf` if deploying for a username other than `farrukh`, and update `waypaper/config.ini` `wallpaper =` on first run if using a different image path.
 - Link `.config/starship.toml` and `.config/code-flags.conf` into `~/.config/`
 - Link `.config/Code/User/settings.json` into `~/.config/Code/User/settings.json`
 - Link `.config/systemd/user/{awww.service,quickshell.service,battery-notify.service,media-notify.service}` and `.config/systemd/user/{waybar,swaync,hypridle}.service.d/*.conf` into `~/.config/systemd/user/`

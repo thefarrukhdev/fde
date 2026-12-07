@@ -17,7 +17,8 @@ cleanup() {
         cava_pid=""
     fi
 }
-trap cleanup EXIT INT TERM HUP
+trap cleanup EXIT
+trap 'cleanup; exit 0' INT TERM HUP
 
 emit_idle() {
     printf '{"text": "", "class": "idle"}\n'

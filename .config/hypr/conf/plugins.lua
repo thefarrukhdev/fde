@@ -1,27 +1,5 @@
 ---@module 'hl'
 
-local home = os.getenv("HOME") or ""
-local hyprload_dir = home .. "/.local/share/hyprload"
-local so_path = hyprload_dir .. "/hyprexpo.so"
-local abi_path = hyprload_dir .. "/hyprexpo.abi"
-
-local function read_trimmed(path)
-    local f = io.open(path, "r")
-    if not f then return nil end
-    local v = f:read("*a")
-    f:close()
-    return v and v:match("^%s*(.-)%s*$") or nil
-end
-
-local function file_exists(path)
-    local f = io.open(path, "r")
-    if f then
-        f:close()
-        return true
-    end
-    return false
-end
-
 local function is_loaded(name)
     local ok, plugins = pcall(hl.get_loaded_plugins)
     if not ok or type(plugins) ~= "table" then return false end
@@ -31,23 +9,13 @@ local function is_loaded(name)
     return false
 end
 
-local loaded = is_loaded("hyprexpo")
+-- Do NOT load binary C++ plugins synchronously during Hyprland startup:
+-- `hyprexpo` invokes HyprlandAPI::reloadConfig() / CFunctionHooks before
+-- compositor init finishes, which can deadlock cold boot from SDDM.
+-- Configure options only if already loaded at runtime (e.g. via `hyprctl plugin load`).
+_G.hyprexpo_loaded = is_loaded("hyprexpo")
 
-if not loaded and file_exists(so_path) and file_exists(abi_path) then
-    local target_abi = read_trimmed(abi_path)
-    local p = io.popen("hyprctl version -j 2>/dev/null")
-    local ver_json = p and p:read("*a") or ""
-    if p then p:close() end
-    local current_abi = ver_json:match('"abiHash"%s*:%s*"([^"]+)"')
-    if target_abi and current_abi and target_abi == current_abi then
-        pcall(hl.plugin.load, so_path)
-        loaded = is_loaded("hyprexpo")
-    end
-end
-
-_G.hyprexpo_loaded = loaded
-
-if loaded then
+if _G.hyprexpo_loaded then
     hl.config({
         plugin = {
             hyprexpo = {

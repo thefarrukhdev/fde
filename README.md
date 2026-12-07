@@ -11,8 +11,8 @@ Designed for power users, **FDE** strips away the bloat (like old ML4W dependenc
 ## ✨ Features
 - **Zero-Grace Lockscreen:** Bulletproof `hyprlock` configuration with frosted-glass blur, battery indicator, MPRIS now-playing metadata, and zero grace period.
 - **Midnight Slate ↔ Matugen Engine:** Toggleable dual theme system (`Super+Alt+T` or middle-click Waybar `∞`) via [`theme.sh`](.config/hypr/scripts/theme.sh) driving Hyprland, Waybar, SwayNC, Rofi, Kitty, Quickshell, GTK3/4, Qt5/6, and Btop.
-- **Resident Quickshell Widgets:** Frosted glass Volume/Brightness OSD with PipeWire Cava visualizer, centered Power Menu (`Super+Escape`), Calendar/Weather popup, and 3D wallpaper picker (`Super+W`).
-- **Workspace Overview & Audio Visualizer:** ABI-guarded `sandwichfarm/hyprexpo` 3-finger swipe-up / `Super+\`` overview alongside live Waybar Cava bars.
+- **Resident Quickshell Widgets:** Frosted glass Volume/Brightness OSD with PipeWire Cava visualizer, centered Power Menu (`Super+Escape`), and Calendar/Weather popup driven by shared [`Jelly.qml`](.config/quickshell/Jelly.qml) spring physics, plus a 3D perspective wallpaper picker (`Super+W`) with `OutBack` tactile feedback.
+- **Liquid Motion & Audio Visualizer:** Spatial overshoot curves (`spatial_spring`, `fluid_pop`) in Hyprland, overshoot GTK3 transitions (`Waybar`, `SwayNC`, `Wlogout`), live Waybar Cava bars, and safe runtime `hyprexpo` config support.
 - **Blazing Fast Terminal:** ZSH startup optimized with Starship ANSI-synced prompt, `btop` frosted transparency, and Kitty cursor trails.
 - **AI-Driven Setup:** Fully documented provisioning guide (`AI_INSTRUCTIONS.md`) so AI agents can recreate this exact environment cleanly.
 

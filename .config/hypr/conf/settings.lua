@@ -25,7 +25,7 @@ hl.config({
 
 hl.config({
     decoration = {
-        rounding = 12,
+        rounding = 14,
         rounding_power = 3.5,
         active_opacity = 1.0,
         inactive_opacity = 1.0,
@@ -69,23 +69,25 @@ hl.config({
 -- Custom bezier curves (`border` uses Hyprland's built-in `default` curve)
 hl.curve("linear", { type = "bezier", points = { { 0, 0 }, { 1, 1 } } })
 hl.curve("md3_decel", { type = "bezier", points = { { 0.05, 0.7 }, { 0.1, 1 } } })
-hl.curve("md3_accel", { type = "bezier", points = { { 0.3, 0 }, { 0.8, 0.15 } } })
 hl.curve("menu_decel", { type = "bezier", points = { { 0.1, 1 }, { 0, 1 } } })
 -- Smooth ease-out exit curve so layers fade & shrink immediately without stalling then snapping
 hl.curve("menu_accel", { type = "bezier", points = { { 0.22, 1 }, { 0.36, 1 } } })
+-- Spatial overshoot springs for organic "liquid / droplet" settle on entry & workspace transitions
+hl.curve("spatial_spring", { type = "bezier", points = { { 0.34, 1.38 }, { 0.24, 1.0 } } })
+hl.curve("fluid_pop", { type = "bezier", points = { { 0.22, 1.24 }, { 0.36, 1.0 } } })
 
-hl.animation({ leaf = "windows", enabled = true, speed = 3, bezier = "md3_decel", style = "popin 60%" })
-hl.animation({ leaf = "windowsIn", enabled = true, speed = 3, bezier = "md3_decel", style = "popin 60%" })
-hl.animation({ leaf = "windowsOut", enabled = true, speed = 3, bezier = "md3_accel", style = "popin 60%" })
+hl.animation({ leaf = "windows", enabled = true, speed = 3.8, bezier = "spatial_spring", style = "popin 82%" })
+hl.animation({ leaf = "windowsIn", enabled = true, speed = 3.6, bezier = "spatial_spring", style = "popin 82%" })
+hl.animation({ leaf = "windowsOut", enabled = true, speed = 2.4, bezier = "menu_accel", style = "popin 78%" })
 hl.animation({ leaf = "border", enabled = true, speed = 10, bezier = "default" })
 hl.animation({ leaf = "borderangle", enabled = false, speed = 100, bezier = "linear" })
 hl.animation({ leaf = "fade", enabled = true, speed = 3, bezier = "md3_decel" })
-hl.animation({ leaf = "layersIn", enabled = true, speed = 2.6, bezier = "menu_decel", style = "slide" })
+hl.animation({ leaf = "layersIn", enabled = true, speed = 2.8, bezier = "fluid_pop", style = "slide" })
 hl.animation({ leaf = "layersOut", enabled = true, speed = 2.0, bezier = "menu_accel" })
 hl.animation({ leaf = "fadeLayersIn", enabled = true, speed = 2.2, bezier = "menu_decel" })
 hl.animation({ leaf = "fadeLayersOut", enabled = true, speed = 1.8, bezier = "menu_accel" })
-hl.animation({ leaf = "workspaces", enabled = true, speed = 7, bezier = "menu_decel", style = "slide" })
-hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 3, bezier = "md3_decel", style = "slidevert" })
+hl.animation({ leaf = "workspaces", enabled = true, speed = 4.8, bezier = "spatial_spring", style = "slide" })
+hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 3.6, bezier = "spatial_spring", style = "slidevert" })
 
 -- ==============================================================================
 -- MISC & BEHAVIOR

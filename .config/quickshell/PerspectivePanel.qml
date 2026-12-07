@@ -8,6 +8,8 @@ Item {
     property real tiltStrength: Theme.tiltStrength
     property real parallaxX: 0
     property real parallaxY: 0
+    property real popOvershoot: Theme.panelOvershoot
+    property real jellyAmp: 0.085
     readonly property bool hovered: hover.hovered
 
     // ---- open timings (unchanged defaults) --------------------------------
@@ -36,7 +38,7 @@ Item {
     readonly property bool needsLayer: cacheContent && visible && (
         prewarm || opacity < 0.999
         || Math.abs(rotX.angle) > 0.05 || Math.abs(rotY.angle) > 0.05
-        || scaleT.xScale < 0.999)
+        || Math.abs(scaleT.xScale - 1) > 0.001 || Math.abs(jelly.stretch) > 0.0005)
 
     layer.enabled: needsLayer
     layer.smooth: true
@@ -78,16 +80,29 @@ Item {
             xScale: root.open ? 1 : root.closedScale
             yScale: root.open ? 1 : root.closedScale
 
-            Behavior on xScale { NumberAnimation { duration: root._pop; easing.type: root._popEase } }
-            Behavior on yScale { NumberAnimation { duration: root._pop; easing.type: root._popEase } }
+            Behavior on xScale { NumberAnimation { duration: root._pop; easing.type: root._popEase; easing.overshoot: root.popOvershoot } }
+            Behavior on yScale { NumberAnimation { duration: root._pop; easing.type: root._popEase; easing.overshoot: root.popOvershoot } }
+        },
+        Jelly {
+            id: jelly
+            target: root
+            anchorX: 0.5
+            anchorY: 0.0
         }
     ]
+
+    function kickJelly(amp) { jelly.kick(amp) }
+
+    onOpenChanged: {
+        if (open) jelly.kickAfter(jellyAmp, Math.round(popDuration * 0.40))
+        else jelly.rest()
+    }
 
     HoverHandler {
         id: hover
         enabled: root.open
         onPointChanged: {
-            if (!root.open) return
+            if (!root.open || root.width <= 0 || root.height <= 0) return
             var nx = (point.position.x / root.width) - 0.5
             var ny = (point.position.y / root.height) - 0.5
             root.parallaxX = Math.round(-ny * root.tiltStrength * 4) / 4

@@ -297,13 +297,9 @@ Scope {
     }
 
     // solid: backgrounds, alpha = pct (ignores the source colour's own alpha)
-    function solid(c, pct) {
-        return Qt.rgba(c.r, c.g, c.b, Math.max(0, Math.min(1, pct / 100)))
-    }
+    function solid(c, pct) { return Theme.solid(c, pct) }
     // fade: foreground, source alpha scaled by pct
-    function fade(c, pct) {
-        return Qt.rgba(c.r, c.g, c.b, c.a * Math.max(0, Math.min(1, pct / 100)))
-    }
+    function fade(c, pct) { return Theme.fade(c, pct) }
 
     readonly property int edgeGap: 0
     // how much of the panel must stay on screen when dragged past borders
@@ -377,7 +373,7 @@ Scope {
     // rows shown in the "Keybinds" section at the end of the settings menu:
     // general keys (one per line) and the per-action keys (shown in a grid)
     readonly property var keybindGeneral: [
-        { keys: "Super + Grave",          desc: "Power menu" },
+        { keys: "Super + Escape",         desc: "Power menu" },
         { keys: "Esc / Click outside",    desc: "Close menu / settings" },
         { keys: "↑ ↓ ← → Tab",            desc: "Move selection" },
         { keys: "Shift + Tab",            desc: "Move selection back" },
@@ -412,43 +408,14 @@ Scope {
     }
 
     // width of one cell when `p` is a Grid with several columns, else the full width
-    function cellW(p) {
-        if (!p) return 0
-        if (p.columns !== undefined && p.columns > 1 && p.columnSpacing !== undefined)
-            return Math.floor((p.width - (p.columns - 1) * p.columnSpacing) / p.columns)
-        return p.width
-    }
+    function cellW(p) { return Theme.cellW(p) }
 
-    function clamp(v, lo, hi) {
-        return Math.max(lo, Math.min(hi, Math.round(v)))
-    }
+    function clamp(v, lo, hi) { return Theme.clampInt(v, lo, hi) }
 
     // ---- keyboard focus helpers (settings window) ---------------------------
-    // Move keyboard focus to the next / previous Tab-focusable item. Wrapping
-    // onto the window's content item (not focusable) is ignored.
-    function focusStep(item, forward) {
-        var n = item.nextItemInFocusChain(forward)
-        if (n && n.activeFocusOnTab)
-            n.forceActiveFocus(forward ? Qt.TabFocusReason : Qt.BacktabFocusReason)
-    }
+    function focusStep(item, forward) { Theme.focusStep(item, forward) }
 
-    // Scroll the enclosing Flickable (if any) so `item` is fully visible,
-    // with `margin` px of breathing room (shows the section header above it).
-    function ensureVisible(item, margin) {
-        var f = item.parent
-        while (f && !(f.contentY !== undefined && f.contentHeight !== undefined))
-            f = f.parent
-        if (!f)
-            return
-        var p = item.mapToItem(f.contentItem, 0, 0)
-        var top = p.y - margin
-        var bottom = p.y + item.height + margin / 2
-        var maxY = Math.max(0, f.contentHeight - f.height)
-        if (top < f.contentY)
-            f.contentY = Math.max(0, top)
-        else if (bottom > f.contentY + f.height)
-            f.contentY = Math.min(maxY, bottom - f.height)
-    }
+    function ensureVisible(item, margin) { Theme.ensureVisible(item, margin) }
 
     function runAction(a) {
         // the menu stays visible while settings are open for live preview,
@@ -879,11 +846,26 @@ Scope {
                     radius: root.panelRadius
                     color: root.panelColor
                     transformOrigin: Item.Center
-                    scale: root.menuSize / 100
+                    scale: (win.reveal ? 1 : 0.90) * (root.menuSize / 100)
                     x: Math.round((menuRoot.width - width) / 2 + root.offsetX)
                     y: Math.round((menuRoot.height - height) / 2 + root.offsetY)
                     opacity: win.reveal ? 1 : 0
                     visible: opacity > 0
+
+                    transform: Jelly {
+                        id: panelJelly
+                        target: panel
+                        anchorX: 0.5
+                        anchorY: 0.5
+                    }
+
+                    Connections {
+                        target: win
+                        function onRevealChanged() {
+                            if (win.reveal) panelJelly.kickAfter(0.075, 45)
+                            else panelJelly.rest()
+                        }
+                    }
 
                     Behavior on x {
                         enabled: !root.dragging && root.showing
@@ -894,8 +876,12 @@ Scope {
                         NumberAnimation { duration: root.animMs * 1.1; easing.type: Easing.OutCubic }
                     }
                     Behavior on scale {
-                        enabled: root.showing
-                        NumberAnimation { duration: root.animMs; easing.type: Easing.OutCubic }
+                        enabled: !root.dragging && (win.reveal || panel.opacity > 0)
+                        NumberAnimation {
+                            duration: root.animMs
+                            easing.type: win.reveal ? Easing.OutBack : Easing.OutCubic
+                            easing.overshoot: Theme.panelOvershoot
+                        }
                     }
                     Behavior on opacity {
                         NumberAnimation { duration: root.animMs * 0.9; easing.type: Easing.OutCubic }
@@ -1014,9 +1000,11 @@ Scope {
                                         ? Math.max(0, (actionGrid.width - root.itemSpacing * (count - 1)) / count)
                                         : actionGrid.width
                                     height: root.itemHeight
-                                    radius: root.itemRadius
-                                    scale: (root.hoverGrow && entry.active) ? 1.1 : 1.0
-                                    Behavior on scale { NumberAnimation { duration: 140; easing.type: Easing.OutBack } }
+                                    radius: entryArea.pressed ? Math.max(8, root.itemRadius * 0.65) : (entry.active ? Math.min(root.itemRadius + 3, width * 0.48) : root.itemRadius)
+                                    scale: entryArea.pressed ? 0.92 : ((root.hoverGrow && entry.active) ? 1.08 : 1.0)
+                                    Behavior on radius { NumberAnimation { duration: Theme.animPop; easing.type: Easing.OutBack; easing.overshoot: 1.4 } }
+                                    Behavior on scale { NumberAnimation { duration: Theme.animPop; easing.type: Easing.OutBack; easing.overshoot: Theme.popOvershoot } }
+                                    transform: Jelly { id: entryJelly; target: entry; frequency: 4.8; damping: 0.24; gain: win.reveal ? Theme.jelly : 0 }
                                     color: entry.active
                                         ? root.itemHoverColor
                                         : root.itemColor
@@ -1026,7 +1014,7 @@ Scope {
                                         : (entry.focused
                                             ? root.fade(root.themeColor(root.borderColor), root.borderOpacity)
                                             : root.fade(root.themeColor(root.inactiveBorderColor), root.inactiveBorderOpacity))
-                                    Behavior on color { ColorAnimation { duration: 120 } }
+                                    Behavior on color { ColorAnimation { duration: Theme.animSnap } }
 
                                     Item {
                                         id: eThumb
@@ -1047,7 +1035,7 @@ Scope {
                                             font.family: "Symbols Nerd Font"
                                             font.pixelSize: Math.round(root.iconSize * root.iconScaleOf(entry.modelData.name))
                                             color: entry.iconCol
-                                            Behavior on color { ColorAnimation { duration: 120 } }
+                                            Behavior on color { ColorAnimation { duration: Theme.animSnap } }
                                         }
                                     }
 
@@ -1059,7 +1047,7 @@ Scope {
                                         font.pixelSize: root.labelSize
                                         font.bold: true
                                         color: entry.labelCol
-                                        Behavior on color { ColorAnimation { duration: 120 } }
+                                        Behavior on color { ColorAnimation { duration: Theme.animSnap } }
                                         elide: Text.ElideRight
                                         horizontalAlignment: root.horizontal ? Text.AlignHCenter : Text.AlignLeft
                                         x: root.horizontal
@@ -1098,7 +1086,11 @@ Scope {
                                         anchors.fill: parent
                                         hoverEnabled: true
                                         acceptedButtons: Qt.LeftButton | Qt.RightButton
-                                        onEntered: if (root.hoverSelect) root.currentIndex = entry.index
+                                        onEntered: {
+                                            if (root.hoverSelect) root.currentIndex = entry.index
+                                            entryJelly.kick(0.05)
+                                        }
+                                        onPressed: entryJelly.kick(-0.065)
                                         onClicked: mouse => {
                                             if (mouse.button === Qt.RightButton) {
                                                 root.openSettings()
@@ -1320,20 +1312,7 @@ Scope {
                             width: flick.width - 48 * settingsWin.u
 
                             // ---------------- GENERAL ----------------
-                            Item {
-                                width: contentCol.width; height: hdrGeneral.height
-                                CustomizationSettings.SectionHeader { id: hdrGeneral; host: root; text: "General" }
-                                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.toggleSection("general") }
-                                Text {
-                                    anchors.right: parent.right; anchors.rightMargin: 4 * settingsWin.u
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    text: "\uf077"; font.family: Theme.iconFont
-                                    font.pixelSize: root.th.textSizeBody * settingsWin.u
-                                    color: Theme.textDim
-                                    rotation: root.isCollapsed("general") ? 180 : 0
-                                    Behavior on rotation { NumberAnimation { duration: 120; easing.type: Easing.OutQuad } }
-                                }
-                            }
+                            CustomizationSettings.SectionHeader { host: root; text: "General"; section: "general" }
                             Grid {
                                 visible: !root.isCollapsed("general")
                                 width: parent.width; columns: 2; columnSpacing: 18 * settingsWin.u
@@ -1349,20 +1328,7 @@ Scope {
                             }
 
                             // ---------------- LAYOUT & CONTENT ----------------
-                            Item {
-                                width: contentCol.width; height: hdrLayout.height
-                                CustomizationSettings.SectionHeader { id: hdrLayout; host: root; text: "Layout & content" }
-                                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.toggleSection("layout") }
-                                Text {
-                                    anchors.right: parent.right; anchors.rightMargin: 4 * settingsWin.u
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    text: "\uf077"; font.family: Theme.iconFont
-                                    font.pixelSize: root.th.textSizeBody * settingsWin.u
-                                    color: Theme.textDim
-                                    rotation: root.isCollapsed("layout") ? 180 : 0
-                                    Behavior on rotation { NumberAnimation { duration: 120; easing.type: Easing.OutQuad } }
-                                }
-                            }
+                            CustomizationSettings.SectionHeader { host: root; text: "Layout & content"; section: "layout" }
                             Grid {
                                 visible: !root.isCollapsed("layout")
                                 width: parent.width; columns: 2; columnSpacing: 18 * settingsWin.u
@@ -1385,20 +1351,7 @@ Scope {
                             }
 
                             // ---------------- VISIBLE ACTIONS ----------------
-                            Item {
-                                width: contentCol.width; height: hdrActions.height
-                                CustomizationSettings.SectionHeader { id: hdrActions; host: root; text: "Visible actions" }
-                                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.toggleSection("actions") }
-                                Text {
-                                    anchors.right: parent.right; anchors.rightMargin: 4 * settingsWin.u
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    text: "\uf077"; font.family: Theme.iconFont
-                                    font.pixelSize: root.th.textSizeBody * settingsWin.u
-                                    color: Theme.textDim
-                                    rotation: root.isCollapsed("actions") ? 180 : 0
-                                    Behavior on rotation { NumberAnimation { duration: 120; easing.type: Easing.OutQuad } }
-                                }
-                            }
+                            CustomizationSettings.SectionHeader { host: root; text: "Visible actions"; section: "actions" }
                             Grid {
                                 visible: !root.isCollapsed("actions")
                                 width: parent.width; columns: 2; columnSpacing: 18 * settingsWin.u
@@ -1415,20 +1368,7 @@ Scope {
                             }
 
                             // ---------------- APPEARANCE ----------------
-                            Item {
-                                width: contentCol.width; height: hdrAppearance.height
-                                CustomizationSettings.SectionHeader { id: hdrAppearance; host: root; text: "Appearance" }
-                                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.toggleSection("appearance") }
-                                Text {
-                                    anchors.right: parent.right; anchors.rightMargin: 4 * settingsWin.u
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    text: "\uf077"; font.family: Theme.iconFont
-                                    font.pixelSize: root.th.textSizeBody * settingsWin.u
-                                    color: Theme.textDim
-                                    rotation: root.isCollapsed("appearance") ? 180 : 0
-                                    Behavior on rotation { NumberAnimation { duration: 120; easing.type: Easing.OutQuad } }
-                                }
-                            }
+                            CustomizationSettings.SectionHeader { host: root; text: "Appearance"; section: "appearance" }
                             Grid {
                                 visible: !root.isCollapsed("appearance")
                                 width: parent.width; columns: 2; columnSpacing: 18 * settingsWin.u
@@ -1443,20 +1383,7 @@ Scope {
                             }
 
                             // ---------------- BEHAVIOR ----------------
-                            Item {
-                                width: contentCol.width; height: hdrBehavior.height
-                                CustomizationSettings.SectionHeader { id: hdrBehavior; host: root; text: "Behavior" }
-                                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.toggleSection("behavior") }
-                                Text {
-                                    anchors.right: parent.right; anchors.rightMargin: 4 * settingsWin.u
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    text: "\uf077"; font.family: Theme.iconFont
-                                    font.pixelSize: root.th.textSizeBody * settingsWin.u
-                                    color: Theme.textDim
-                                    rotation: root.isCollapsed("behavior") ? 180 : 0
-                                    Behavior on rotation { NumberAnimation { duration: 120; easing.type: Easing.OutQuad } }
-                                }
-                            }
+                            CustomizationSettings.SectionHeader { host: root; text: "Behavior"; section: "behavior" }
                             Grid {
                                 visible: !root.isCollapsed("behavior")
                                 width: parent.width; columns: 2; columnSpacing: 18 * settingsWin.u
@@ -1468,20 +1395,7 @@ Scope {
                             }
 
                             // ---------------- COLORS ----------------
-                            Item {
-                                width: contentCol.width; height: hdrColors.height
-                                CustomizationSettings.SectionHeader { id: hdrColors; host: root; text: "Colors" }
-                                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.toggleSection("colors") }
-                                Text {
-                                    anchors.right: parent.right; anchors.rightMargin: 4 * settingsWin.u
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    text: "\uf077"; font.family: Theme.iconFont
-                                    font.pixelSize: root.th.textSizeBody * settingsWin.u
-                                    color: Theme.textDim
-                                    rotation: root.isCollapsed("colors") ? 180 : 0
-                                    Behavior on rotation { NumberAnimation { duration: 120; easing.type: Easing.OutQuad } }
-                                }
-                            }
+                            CustomizationSettings.SectionHeader { host: root; text: "Colors"; section: "colors" }
                             Item {
                                 id: acRow
                                 visible: !root.isCollapsed("colors")
@@ -1542,7 +1456,10 @@ Scope {
                                             readonly property bool picked: root.accentSource === modelData.id
                                             width: (acSegs.width - 2 * acSegs.spacing) / 3
                                             height: 24 * settingsWin.u
-                                            radius: Math.min(8 * settingsWin.u, root.th.radius * settingsWin.u)
+                                            radius: segArea.pressed
+                                                ? Math.max(4 * settingsWin.u, Math.round(height * 0.26))
+                                                : Math.min(8 * settingsWin.u, root.th.radius * settingsWin.u)
+                                            scale: segArea.pressed ? 0.94 : (segArea.containsMouse ? 1.04 : 1.0)
                                             color: seg.picked
                                                 ? Theme.alpha(root.accentColorOf(modelData.id), 0.18)
                                                 : (segArea.containsMouse ? Theme.alpha(Theme.text, 0.08) : "transparent")
@@ -1550,6 +1467,9 @@ Scope {
                                             border.color: seg.picked
                                                 ? root.accentColorOf(modelData.id)
                                                 : Theme.alpha(Theme.text, 0.2)
+                                            Behavior on scale { NumberAnimation { duration: Theme.animPop; easing.type: Easing.OutBack; easing.overshoot: Theme.popOvershoot } }
+                                            Behavior on radius { NumberAnimation { duration: Theme.animSnap; easing.type: Easing.OutCubic } }
+                                            Behavior on color { ColorAnimation { duration: root.th.animFast } }
 
                                             // swatch of the Theme colour this choice maps to
                                             Rectangle {
@@ -1579,6 +1499,7 @@ Scope {
                                                 id: segArea
                                                 anchors.fill: parent
                                                 hoverEnabled: true
+                                                cursorShape: Qt.PointingHandCursor
                                                 onClicked: {
                                                     acRow.forceActiveFocus()
                                                     root.accentSource = seg.modelData.id
@@ -1596,20 +1517,7 @@ Scope {
                             }
 
                             // ---------------- INACTIVE ITEMS (folded by default) ----------------
-                            Item {
-                                width: contentCol.width; height: hdrInactive.height
-                                CustomizationSettings.SectionHeader { id: hdrInactive; host: root; text: "Inactive items" }
-                                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.toggleSection("inactive") }
-                                Text {
-                                    anchors.right: parent.right; anchors.rightMargin: 4 * settingsWin.u
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    text: "\uf077"; font.family: Theme.iconFont
-                                    font.pixelSize: root.th.textSizeBody * settingsWin.u
-                                    color: Theme.textDim
-                                    rotation: root.isCollapsed("inactive") ? 180 : 0
-                                    Behavior on rotation { NumberAnimation { duration: 120; easing.type: Easing.OutQuad } }
-                                }
-                            }
+                            CustomizationSettings.SectionHeader { host: root; text: "Inactive items"; section: "inactive" }
                             Grid {
                                 visible: !root.isCollapsed("inactive")
                                 width: parent.width; columns: 2; columnSpacing: 18 * settingsWin.u
@@ -1624,20 +1532,7 @@ Scope {
                             }
 
                             // ---------------- ACTIVE ITEMS (folded by default) ----------------
-                            Item {
-                                width: contentCol.width; height: hdrActive.height
-                                CustomizationSettings.SectionHeader { id: hdrActive; host: root; text: "Active items" }
-                                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.toggleSection("active") }
-                                Text {
-                                    anchors.right: parent.right; anchors.rightMargin: 4 * settingsWin.u
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    text: "\uf077"; font.family: Theme.iconFont
-                                    font.pixelSize: root.th.textSizeBody * settingsWin.u
-                                    color: Theme.textDim
-                                    rotation: root.isCollapsed("active") ? 180 : 0
-                                    Behavior on rotation { NumberAnimation { duration: 120; easing.type: Easing.OutQuad } }
-                                }
-                            }
+                            CustomizationSettings.SectionHeader { host: root; text: "Active items"; section: "active" }
                             Grid {
                                 visible: !root.isCollapsed("active")
                                 width: parent.width; columns: 2; columnSpacing: 18 * settingsWin.u
@@ -1652,20 +1547,7 @@ Scope {
                             }
 
                             // ---------------- KEY HINTS & CONFIRM (folded by default) ----------------
-                            Item {
-                                width: contentCol.width; height: hdrHints.height
-                                CustomizationSettings.SectionHeader { id: hdrHints; host: root; text: "Key hints & confirm" }
-                                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.toggleSection("hints") }
-                                Text {
-                                    anchors.right: parent.right; anchors.rightMargin: 4 * settingsWin.u
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    text: "\uf077"; font.family: Theme.iconFont
-                                    font.pixelSize: root.th.textSizeBody * settingsWin.u
-                                    color: Theme.textDim
-                                    rotation: root.isCollapsed("hints") ? 180 : 0
-                                    Behavior on rotation { NumberAnimation { duration: 120; easing.type: Easing.OutQuad } }
-                                }
-                            }
+                            CustomizationSettings.SectionHeader { host: root; text: "Key hints & confirm"; section: "hints" }
                             Grid {
                                 visible: !root.isCollapsed("hints")
                                 width: parent.width; columns: 2; columnSpacing: 18 * settingsWin.u
@@ -1681,56 +1563,7 @@ Scope {
 
                     // The scrollbar sits outside the Flickable's content so it
                     // doesn't scroll away with it.
-                    Rectangle {
-                        id: sbTrack
-                        visible: flick.contentHeight > flick.height
-                        x: flick.x + flick.width - 14 * settingsWin.u
-                        y: flick.y
-                        width: 4 * settingsWin.u
-                        height: flick.height
-                        radius: width / 2
-                        color: Theme.alpha(Theme.text, 0.08)
-                    }
-
-                    Rectangle {
-                        id: sbHandle
-                        visible: flick.contentHeight > flick.height
-                        x: flick.x + flick.width - 14 * settingsWin.u
-                        width: 4 * settingsWin.u
-                        radius: width / 2
-                        height: Math.max(24 * settingsWin.u, flick.height * flick.visibleArea.heightRatio)
-                        y: flick.y + flick.visibleArea.yPosition * flick.height
-                        color: Theme.text
-                        opacity: (sbArea.containsMouse || sbArea.pressed || flick.moving) ? 0.7 : 0.3
-                        Behavior on opacity { NumberAnimation { duration: 150 } }
-
-                        MouseArea {
-                            id: sbArea
-                            anchors.fill: parent
-                            anchors.margins: -5 * settingsWin.u
-                            hoverEnabled: true
-
-                            // Not using drag.target: dragging would overwrite the
-                            // handle's y binding and it would stop following the
-                            // wheel afterwards. Drive contentY instead.
-                            property real grabY: 0
-
-                            onPressed: mouse => {
-                                grabY = mapToItem(flick, mouse.x, mouse.y).y
-                                    - flick.visibleArea.yPosition * flick.height
-                            }
-                            onPositionChanged: mouse => {
-                                if (!pressed)
-                                    return
-                                var span = flick.height - sbHandle.height
-                                if (span <= 0)
-                                    return
-                                var ny = mapToItem(flick, mouse.x, mouse.y).y - grabY
-                                var r = Math.max(0, Math.min(1, ny / span))
-                                flick.contentY = r * (flick.contentHeight - flick.height)
-                            }
-                        }
-                    }
+                    CustomizationSettings.SettingsScrollBar { view: flick; u: settingsWin.u }
 
                     // footer
                     Item {
@@ -1845,7 +1678,7 @@ Scope {
         border.color: Theme.alpha(Theme.text, 0.15)
         opacity: shown ? 1 : 0
         visible: opacity > 0
-        Behavior on opacity { NumberAnimation { duration: 120 } }
+        Behavior on opacity { NumberAnimation { duration: Theme.animSnap } }
 
         x: side === "left" ? -width - 8 * u
          : side === "below" ? (parent.width - width) / 2

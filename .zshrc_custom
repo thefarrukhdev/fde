@@ -1,5 +1,4 @@
-# Restore local bin path
-export PATH="/home/farrukh/.local/bin:$PATH"
+# Environment defaults
 export EDITOR="nvim"
 export VISUAL="code --wait"
 
@@ -64,7 +63,7 @@ alias mk='make -j$(nproc)'
 alias path='echo -e ${PATH//:/\\n}'
 alias reboot-safe='sudo reboot -f'
 alias poweroff-safe='sudo poweroff -f'
-alias anydesk='nohup env XDG_SESSION_TYPE=x11 /home/farrukh/anydesk/anydesk >/dev/null 2>&1 & disown'
+alias anydesk='nohup env XDG_SESSION_TYPE=x11 "$HOME/anydesk/anydesk" >/dev/null 2>&1 & disown'
 alias chats="agy-sessions"
 alias fans="python3 ~/.opencode/bin/asus_panel.py"
 
@@ -135,7 +134,7 @@ alias v='nvim'
 alias code.='code .'
 
 # Gaming with NVIDIA Prime Offload
-alias games="/home/farrukh/.local/bin/games"
+alias games="$HOME/.local/bin/games"
 alias steam="prime-run steam"
 alias lutris="prime-run lutris"
 

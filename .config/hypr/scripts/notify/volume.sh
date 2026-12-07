@@ -29,11 +29,6 @@ case "$ACTION" in
     mute) wpctl set-mute         @DEFAULT_AUDIO_SINK@ toggle ;;
 esac
 
-quickshell_osd_active() {
-    systemctl --user is-active --quiet quickshell.service \
-        || pgrep -fxu "$USER" '(/usr/bin/)?(qs|quickshell)(\s+(-c\s+default|-p\s+.*/\.config/quickshell/shell\.qml))?' >/dev/null 2>&1
-}
-
 raw_output=$(wpctl get-volume @DEFAULT_AUDIO_SINK@)
 is_muted=$(grep -c "MUTED" <<<"$raw_output" || true)
 vol=$(awk '{printf "%.0f", $2 * 100}' <<<"$raw_output")

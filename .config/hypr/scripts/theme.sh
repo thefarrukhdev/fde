@@ -78,6 +78,7 @@ apply_preset() {
     install -m 644 "$src/hypr-colors.conf"       "$cfg/hypr/colors.conf"
     install -m 644 "$src/waybar-colors.css"      "$cfg/waybar/colors.css"
     install -m 644 "$src/swaync-colors.css"      "$cfg/swaync/colors.css"
+    install -m 644 "$src/waybar-colors.css"      "$cfg/wlogout/colors.css"
     install -m 644 "$src/gtk3-colors.css"        "$cfg/gtk-3.0/colors.css"
     install -m 644 "$src/gtk-colors.css"         "$cfg/gtk-4.0/colors.css"
     install -m 644 "$src/rofi-colors.rasi"       "$cfg/rofi/colors.rasi"

@@ -9,16 +9,22 @@
   font-size: 13px;
   font-weight: 600;
   color: @on_surface;
-  transition: all 200ms ease;
 }
 
-.floating-notifications.background {
+/* Interactive Liquid/Jelly Overshoot Curve */
+.floating-notifications.background .notification-row .notification-background .notification,
+.floating-notifications.background .notification-row .notification-background .close-button,
+.floating-notifications.background .notification-action {
+  transition: all 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.floating-notifications.background,
+.floating-notifications.background .notification-row {
   background: transparent;
 }
 
 .floating-notifications.background .notification-row {
   outline: none;
-  background: transparent;
 }
 
 .floating-notifications.background .notification-row .notification-background {
@@ -29,9 +35,18 @@
   background: alpha(@surface, 0.85);
   border: 1px solid alpha(@primary, 0.35);
   border-radius: 16px;
-  margin: 6px 0;
+  margin: 6px 2px;
   padding: 10px 14px;
   box-shadow: 0 8px 25px rgba(0, 0, 0, 0.7), 0 0 1px 1px alpha(@primary, 0.2);
+}
+
+.floating-notifications.background .notification-row .notification-background .notification:hover {
+  background: alpha(@surface, 0.92);
+  border-color: alpha(@primary, 0.6);
+  border-radius: 20px;
+  margin: 4px 0px;
+  padding: 12px 16px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.8), 0 0 12px alpha(@primary, 0.38);
 }
 
 .floating-notifications.background .notification-row .notification-background .notification.critical {
@@ -39,18 +54,26 @@
   box-shadow: 0 8px 25px rgba(0, 0, 0, 0.7), 0 0 12px alpha(@error, 0.45);
 }
 
+.floating-notifications.background .notification-row .notification-background .notification.critical:hover {
+  border-color: @error;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.8), 0 0 16px alpha(@error, 0.6);
+}
+
+.floating-notifications.background .notification-row .notification-background .notification .summary,
+.floating-notifications.background .notification-row .notification-background .notification .body {
+  padding: 2px 4px;
+}
+
 .floating-notifications.background .notification-row .notification-background .notification .summary {
   font-size: 14px;
   font-weight: 700;
   color: @on_surface;
-  padding: 2px 4px;
 }
 
 .floating-notifications.background .notification-row .notification-background .notification .body {
   font-size: 12px;
   font-weight: 500;
   color: alpha(@on_surface, 0.85);
-  padding: 2px 4px;
 }
 
 .floating-notifications.background .notification-row .notification-background .close-button {
@@ -62,13 +85,23 @@
   padding: 3px;
   min-width: 22px;
   min-height: 22px;
+  box-shadow: 0 0 0 alpha(@error, 0);
 }
 
 .floating-notifications.background .notification-row .notification-background .close-button:hover {
   background: alpha(@error, 0.3);
   border-color: @error;
   color: @error;
-  box-shadow: 0 0 8px alpha(@error, 0.4);
+  min-width: 26px;
+  min-height: 26px;
+  margin: 0px 2px;
+  box-shadow: 0 0 10px alpha(@error, 0.45);
+}
+
+.floating-notifications.background .notification-row .notification-background .close-button:active {
+  min-width: 20px;
+  min-height: 20px;
+  margin: 3px 5px;
 }
 
 /* Actions on floating notification */
@@ -79,12 +112,23 @@
   padding: 6px 12px;
   margin: 4px;
   color: @on_surface;
+  box-shadow: 0 0 0 alpha(@primary, 0);
 }
 
 .floating-notifications.background .notification-action:hover {
   background: alpha(@primary, 0.2);
   border-color: @primary;
   color: @primary;
+  border-radius: 14px;
+  padding: 7px 14px;
+  margin: 3px 2px;
+  box-shadow: 0 0 10px alpha(@primary, 0.35);
+}
+
+.floating-notifications.background .notification-action:active {
+  padding: 5px 11px;
+  margin: 5px;
+  border-radius: 8px;
 }
 
 .floating-notifications.background progress,

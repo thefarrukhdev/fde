@@ -49,7 +49,11 @@ QtObject {
         implicitWidth: abText.implicitWidth + 28 * u
         width: implicitWidth
         height: 28 * u
-        radius: Math.min(height / 2, ab.th.radius * u)
+        readonly property real restRadius: Math.min(height / 2, ab.th.radius * u)
+        radius: (abArea.pressed && enabled)
+            ? Math.max(4 * u, Math.round(height * 0.28))
+            : restRadius
+        scale: !enabled ? 1.0 : (abArea.pressed ? 0.94 : (abArea.containsMouse ? 1.04 : 1.0))
         opacity: enabled ? 1 : 0.4
         color: primary
             ? ab.cAccent
@@ -57,6 +61,9 @@ QtObject {
         border.width: ab.activeFocus ? Math.max(1, Math.round(2 * u)) : 0
         border.color: ab.primary ? Theme.text : ab.cAccent
         Behavior on color { ColorAnimation { duration: ab.th.animFast } }
+        Behavior on opacity { NumberAnimation { duration: ab.th.animFast } }
+        Behavior on scale { NumberAnimation { duration: Theme.animPop; easing.type: Easing.OutBack; easing.overshoot: Theme.popOvershoot } }
+        Behavior on radius { NumberAnimation { duration: Theme.animSnap; easing.type: Easing.OutCubic } }
 
         onActiveFocusChanged: if (activeFocus) ab.host.ensureVisible(ab, 32 * u)
 
@@ -91,6 +98,7 @@ QtObject {
             anchors.fill: parent
             hoverEnabled: true
             enabled: ab.enabled
+            cursorShape: Qt.PointingHandCursor
             onClicked: {
                 ab.forceActiveFocus()
                 ab.clicked()
@@ -99,12 +107,14 @@ QtObject {
     }
 
     // ---------------------------------------------------------------------
-    // Section title (small, uppercase, dimmed)
+    // Section title (small, uppercase, dimmed); optionally collapsible when
+    // `section` is set (requires host.isCollapsed / host.toggleSection).
     // ---------------------------------------------------------------------
     component SectionHeader: Item {
         id: sh
         property var host
         property string text: ""
+        property string section: ""
         readonly property real u: host.menuUi
         readonly property QtObject th: host.th
         width: parent?.width ?? 0
@@ -121,6 +131,26 @@ QtObject {
             font.letterSpacing: 1.2
             font.capitalization: Font.AllUppercase
             color: Theme.textDim
+        }
+
+        Text {
+            visible: sh.section !== ""
+            anchors.right: parent.right
+            anchors.rightMargin: 4 * sh.u
+            anchors.verticalCenter: parent.verticalCenter
+            text: "\uf077"
+            font.family: Theme.iconFont
+            font.pixelSize: sh.th.textSizeBody * sh.u
+            color: Theme.textDim
+            rotation: sh.section !== "" && sh.host.isCollapsed(sh.section) ? 180 : 0
+            Behavior on rotation { NumberAnimation { duration: Theme.animSnap; easing.type: Easing.OutQuad } }
+        }
+
+        MouseArea {
+            enabled: sh.section !== ""
+            anchors.fill: parent
+            cursorShape: Qt.PointingHandCursor
+            onClicked: sh.host.toggleSection(sh.section)
         }
     }
 
@@ -197,6 +227,7 @@ QtObject {
         width: host.cellW(parent)
         height: (colorKey !== "" ? 38 : 28) * u
         opacity: enabled ? 1 : 0.4
+        Behavior on opacity { NumberAnimation { duration: tr.th.animFast } }
 
         function activate() {
             if (tr.colorKey !== "")
@@ -239,6 +270,7 @@ QtObject {
                 ? Theme.alpha(Theme.text, 0.06) : "transparent"
             border.width: tr.activeFocus ? Math.max(1, Math.round(tr.u)) : 0
             border.color: tr.cAccent
+            Behavior on color { ColorAnimation { duration: tr.th.animFast } }
         }
 
         Text {
@@ -260,18 +292,28 @@ QtObject {
             visible: tr.colorKey === ""
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
-            width: 32 * tr.u; height: 18 * tr.u; radius: height / 2
+            width: 32 * tr.u; height: 18 * tr.u
+            radius: (trArea.pressed && tr.enabled) ? Math.round(height * 0.36) : height / 2
+            scale: !tr.enabled ? 1.0 : (trArea.pressed ? 0.92 : (trArea.containsMouse ? 1.06 : 1.0))
             color: tr.checked ? tr.cAccent : "transparent"
             border.width: 1
             border.color: tr.checked ? tr.cAccent : Theme.alpha(Theme.text, 0.3)
             Behavior on color { ColorAnimation { duration: tr.th.animMed } }
+            Behavior on border.color { ColorAnimation { duration: tr.th.animMed } }
+            Behavior on scale { NumberAnimation { duration: Theme.animPop; easing.type: Easing.OutBack; easing.overshoot: Theme.popOvershoot } }
+            Behavior on radius { NumberAnimation { duration: Theme.animSnap; easing.type: Easing.OutCubic } }
 
             Rectangle {
                 width: 12 * tr.u; height: 12 * tr.u; radius: width / 2
                 anchors.verticalCenter: parent.verticalCenter
                 x: tr.checked ? parent.width - width - 3 * tr.u : 3 * tr.u
+                scale: !tr.enabled
+                    ? (tr.checked ? 1.0 : 0.9)
+                    : (trArea.pressed ? 1.18 : (tr.checked ? (trArea.containsMouse ? 1.10 : 1.05) : (trArea.containsMouse ? 1.0 : 0.90)))
                 color: tr.checked ? Theme.bg : Theme.text
-                Behavior on x { NumberAnimation { duration: tr.th.animMed; easing.type: Easing.OutCubic } }
+                Behavior on x { NumberAnimation { duration: tr.th.animMed; easing.type: Easing.OutBack; easing.overshoot: Theme.softOvershoot } }
+                Behavior on scale { NumberAnimation { duration: Theme.animPop; easing.type: Easing.OutBack; easing.overshoot: Theme.popOvershoot } }
+                Behavior on color { ColorAnimation { duration: tr.th.animFast } }
             }
         }
 
@@ -283,10 +325,15 @@ QtObject {
             anchors.verticalCenter: parent.verticalCenter
             width: 96 * tr.u
             height: 24 * tr.u
-            radius: Math.min(8 * tr.u, tr.th.radius * tr.u)
+            radius: (trArea.pressed && tr.enabled)
+                ? Math.max(4 * tr.u, Math.round(height * 0.26))
+                : Math.min(8 * tr.u, tr.th.radius * tr.u)
+            scale: !tr.enabled ? 1.0 : (trArea.pressed ? 0.94 : (trArea.containsMouse ? 1.04 : 1.0))
             color: "transparent"
             border.width: 1
             border.color: Theme.alpha(Theme.text, 0.2)
+            Behavior on scale { NumberAnimation { duration: Theme.animPop; easing.type: Easing.OutBack; easing.overshoot: Theme.popOvershoot } }
+            Behavior on radius { NumberAnimation { duration: Theme.animSnap; easing.type: Easing.OutCubic } }
 
             Rectangle {
                 id: chipDot
@@ -299,6 +346,7 @@ QtObject {
                 color: tr.colorKey !== "" ? tr.host.themeColor(tr.host[tr.colorKey]) : "transparent"
                 border.width: 1
                 border.color: Theme.alpha(Theme.text, 0.3)
+                Behavior on color { ColorAnimation { duration: tr.th.animFast } }
             }
 
             Text {
@@ -320,6 +368,7 @@ QtObject {
             anchors.fill: parent
             hoverEnabled: true
             enabled: tr.enabled
+            cursorShape: Qt.PointingHandCursor
             acceptedButtons: Qt.LeftButton | Qt.RightButton
             onClicked: mouse => {
                 tr.forceActiveFocus()
@@ -346,14 +395,16 @@ QtObject {
         readonly property color cAccent: host.cAccent
 
         readonly property var spec: host.numSpec[key]
-        readonly property real ratio: Math.max(0, Math.min(1,
-            (host[key] - spec.min) / (spec.max - spec.min)))
+        readonly property real ratio: spec && spec.max > spec.min
+            ? Math.max(0, Math.min(1, (host[key] - spec.min) / (spec.max - spec.min)))
+            : 0
 
         activeFocusOnTab: true
 
         width: host.cellW(parent)
         height: 38 * u
         opacity: enabled ? 1 : 0.4
+        Behavior on opacity { NumberAnimation { duration: sr.th.animFast } }
 
         onActiveFocusChanged: if (activeFocus) sr.host.ensureVisible(sr, 32 * u)
 
@@ -420,7 +471,8 @@ QtObject {
             y: 27 * sr.u
             height: 4 * sr.u
             radius: height / 2
-            color: Theme.alpha(Theme.text, 0.15)
+            color: Theme.alpha(Theme.text, (sliderArea.containsMouse || sliderArea.pressed) && sr.enabled ? 0.24 : 0.15)
+            Behavior on color { ColorAnimation { duration: sr.th.animFast } }
 
             Rectangle {
                 width: knob.x + knob.width / 2
@@ -433,10 +485,15 @@ QtObject {
                 id: knob
                 width: 14 * sr.u
                 height: 14 * sr.u
-                radius: width / 2
+                radius: (sliderArea.pressed && sr.enabled) ? Math.max(3 * sr.u, width * 0.35) : width / 2
+                scale: !sr.enabled ? 1.0 : (sliderArea.pressed ? 1.30 : (sliderArea.containsMouse ? 1.18 : 1.0))
                 anchors.verticalCenter: parent.verticalCenter
                 x: sr.ratio * (track.width - width)
-                color: Theme.text
+                color: (sliderArea.pressed && sr.enabled) ? sr.cAccent : Theme.text
+                Behavior on scale { NumberAnimation { duration: Theme.animPop; easing.type: Easing.OutBack; easing.overshoot: Theme.popOvershoot } }
+                Behavior on radius { NumberAnimation { duration: Theme.animSnap; easing.type: Easing.OutCubic } }
+                Behavior on color { ColorAnimation { duration: sr.th.animFast } }
+                Behavior on x { enabled: !sliderArea.pressed; NumberAnimation { duration: Theme.animSnap; easing.type: Easing.OutCubic } }
             }
         }
 
@@ -447,6 +504,7 @@ QtObject {
             hoverEnabled: true
             preventStealing: true
             enabled: sr.enabled
+            cursorShape: sliderArea.pressed ? Qt.ClosedHandCursor : Qt.PointingHandCursor
 
             function apply(mx) {
                 var usable = track.width - knob.width
@@ -464,6 +522,59 @@ QtObject {
             }
             onPositionChanged: mouse => { if (pressed) apply(mouse.x) }
             onReleased: sr.host.saveState()
+        }
+    }
+
+    // ---------------------------------------------------------------------
+    // Scrollbar attached beside a Flickable (shared by settings windows).
+    // ---------------------------------------------------------------------
+    component SettingsScrollBar: Item {
+        id: sb
+        property Flickable view: null
+        property real u: 1
+
+        visible: view !== null && view.contentHeight > view.height
+        x: view ? view.x + view.width - 14 * u : 0
+        y: view ? view.y : 0
+        width: 4 * u
+        height: view ? view.height : 0
+
+        Rectangle {
+            anchors.fill: parent
+            radius: width / 2
+            color: Theme.alpha(Theme.text, 0.08)
+        }
+
+        Rectangle {
+            id: sbHandle
+            width: parent.width
+            radius: width / 2
+            height: sb.view ? Math.max(24 * sb.u, sb.view.height * sb.view.visibleArea.heightRatio) : 0
+            y: sb.view ? sb.view.visibleArea.yPosition * sb.view.height : 0
+            color: Theme.text
+            opacity: (sbArea.containsMouse || sbArea.pressed || (sb.view && sb.view.moving)) ? 0.7 : 0.3
+            Behavior on opacity { NumberAnimation { duration: Theme.animSnap } }
+
+            MouseArea {
+                id: sbArea
+                anchors.fill: parent
+                anchors.margins: -5 * sb.u
+                hoverEnabled: true
+                property real grabY: 0
+
+                onPressed: mouse => {
+                    if (!sb.view) return
+                    grabY = mapToItem(sb.view, mouse.x, mouse.y).y
+                        - sb.view.visibleArea.yPosition * sb.view.height
+                }
+                onPositionChanged: mouse => {
+                    if (!pressed || !sb.view) return
+                    var span = sb.view.height - sbHandle.height
+                    if (span <= 0) return
+                    var r = Math.max(0, Math.min(1, (mapToItem(sb.view, mouse.x, mouse.y).y - grabY) / span))
+                    sb.view.contentY = r * Math.max(0, sb.view.contentHeight - sb.view.height)
+                }
+            }
         }
     }
 }

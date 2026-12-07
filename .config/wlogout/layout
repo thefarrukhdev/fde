@@ -1,6 +1,6 @@
 {
     "label" : "lock",
-    "action" : "/home/farrukh/.config/hypr/scripts/lock.sh",
+    "action" : "$HOME/.config/hypr/scripts/lock.sh",
     "text" : "Lock",
     "keybind" : "l"
 }
@@ -12,13 +12,13 @@
 }
 {
     "label" : "suspend",
-    "action" : "/home/farrukh/.config/hypr/scripts/power.sh suspend",
+    "action" : "$HOME/.config/hypr/scripts/power.sh suspend",
     "text" : "Suspend",
     "keybind" : "u"
 }
 {
     "label" : "hibernate",
-    "action" : "/home/farrukh/.config/hypr/scripts/power.sh hibernate",
+    "action" : "$HOME/.config/hypr/scripts/power.sh hibernate",
     "text" : "Hibernate",
     "keybind" : "h"
 }

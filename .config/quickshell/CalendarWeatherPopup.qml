@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import QtQuick.Window
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
@@ -207,9 +208,25 @@ Scope {
                     prewarm: life.sized && !life.opened
                     tiltStrength: Math.min(Theme.tiltStrength, 4)
 
+                    property bool _remOpen: root.selTs >= 0
+                    Connections {
+                        target: root
+                        function onSelTsChanged() {
+                            const open = root.selTs >= 0
+                            if (open !== card._remOpen) {
+                                card._remOpen = open
+                                if (life.reveal) card.kickJelly(open ? 0.045 : -0.04)
+                            }
+                        }
+                        function onRemindersChanged() {
+                            if (life.reveal && root.selTs >= 0)
+                                card.kickJelly(0.035)
+                        }
+                    }
+
                     Behavior on height {
                         enabled: life.reveal
-                        NumberAnimation { duration: Theme.animMed; easing.type: Easing.OutCubic }
+                        NumberAnimation { duration: Theme.animMed; easing.type: Easing.OutBack; easing.overshoot: 1.15 }
                     }
 
                     Rectangle {
@@ -265,7 +282,12 @@ Scope {
                                             readonly property bool active: root.mode === modelData.id
                                             width: tabTxt.implicitWidth + Math.round(18 * root.ui)
                                             height: Math.round(20 * root.ui)
-                                            radius: Math.round(Math.min(height / 2, (Theme.radius - 2) * root.ui))
+                                            radius: tabMa.pressed
+                                                ? Math.max(4, Math.round(height * 0.30))
+                                                : Math.round(Math.min(height / 2, (Theme.radius - 2) * root.ui))
+                                            scale: tabMa.pressed ? 0.92 : (tabMa.containsMouse ? 1.05 : 1.0)
+                                            Behavior on scale { NumberAnimation { duration: Theme.animPop; easing.type: Easing.OutBack; easing.overshoot: Theme.popOvershoot } }
+                                            Behavior on radius { NumberAnimation { duration: Theme.animSnap; easing.type: Easing.OutCubic } }
                                             color: active
                                                 ? Theme.alpha(Theme.accentSolid, 0.20)
                                                 : (tabMa.containsMouse ? Theme.alpha(Theme.text, 0.08) : "transparent")
@@ -303,7 +325,10 @@ Scope {
                                     visible: root.mode === "calendar" && root.monthOffset !== 0
                                     width: todayTxt.implicitWidth + Math.round(14 * root.ui)
                                     height: Math.round(22 * root.ui)
-                                    radius: Math.round(Math.min(height / 2, Theme.radius * root.ui))
+                                    radius: todayMa.pressed ? Math.round(height * 0.30) : Math.round(Math.min(height / 2, Theme.radius * root.ui))
+                                    scale: todayMa.pressed ? 0.90 : (todayMa.containsMouse ? 1.07 : 1.0)
+                                    Behavior on scale { NumberAnimation { duration: Theme.animPop; easing.type: Easing.OutBack; easing.overshoot: Theme.popOvershoot } }
+                                    Behavior on radius { NumberAnimation { duration: Theme.animSnap; easing.type: Easing.OutCubic } }
                                     color: todayMa.containsMouse
                                         ? Theme.alpha(Theme.accentSolid, 0.22)
                                         : Theme.alpha(Theme.text, 0.08)
@@ -330,7 +355,10 @@ Scope {
                                     visible: root.mode === "weather"
                                     width: Math.round(22 * root.ui)
                                     height: width
-                                    radius: Math.round(width / 3)
+                                    radius: refreshMa.pressed ? Math.round(width * 0.25) : Math.round(width / 3)
+                                    scale: refreshMa.pressed ? 0.88 : (refreshMa.containsMouse ? 1.10 : 1.0)
+                                    Behavior on scale { NumberAnimation { duration: Theme.animPop; easing.type: Easing.OutBack; easing.overshoot: Theme.popOvershoot } }
+                                    Behavior on radius { NumberAnimation { duration: Theme.animSnap; easing.type: Easing.OutCubic } }
                                     color: refreshMa.containsMouse
                                         ? Theme.alpha(Theme.text, 0.16)
                                         : Theme.alpha(Theme.text, 0.08)
@@ -354,7 +382,10 @@ Scope {
                                 Rectangle {
                                     width: Math.round(22 * root.ui)
                                     height: width
-                                    radius: Math.round(width / 3)
+                                    radius: closeMa.pressed ? Math.round(width * 0.25) : Math.round(width / 3)
+                                    scale: closeMa.pressed ? 0.88 : (closeMa.containsMouse ? 1.12 : 1.0)
+                                    Behavior on scale { NumberAnimation { duration: Theme.animPop; easing.type: Easing.OutBack; easing.overshoot: Theme.popOvershoot } }
+                                    Behavior on radius { NumberAnimation { duration: Theme.animSnap; easing.type: Easing.OutCubic } }
                                     color: closeMa.containsMouse
                                         ? Theme.alpha(Theme.text, 0.16)
                                         : "transparent"

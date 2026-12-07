@@ -21,11 +21,6 @@ case "$ACTION" in
     down) brightnessctl "${DEV_ARGS[@]}" -e4 -n2 set 5%- ;;
 esac
 
-quickshell_osd_active() {
-    systemctl --user is-active --quiet quickshell.service \
-        || pgrep -fxu "$USER" '(/usr/bin/)?(qs|quickshell)(\s+(-c\s+default|-p\s+.*/\.config/quickshell/shell\.qml))?' >/dev/null 2>&1
-}
-
 if ! quickshell_osd_active; then
     current=$(brightnessctl "${DEV_ARGS[@]}" get)
     maximum=$(brightnessctl "${DEV_ARGS[@]}" max)

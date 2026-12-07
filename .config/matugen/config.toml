@@ -18,6 +18,10 @@ output_path = "~/.config/waybar/colors.css"
 input_path = "~/.config/matugen/templates/css-colors.css.tpl"
 output_path = "~/.config/swaync/colors.css"
 
+[templates.wlogout_css]
+input_path = "~/.config/matugen/templates/css-colors.css.tpl"
+output_path = "~/.config/wlogout/colors.css"
+
 [templates.gtk3_css]
 input_path = "~/.config/matugen/templates/gtk3-colors.css.tpl"
 output_path = "~/.config/gtk-3.0/colors.css"
