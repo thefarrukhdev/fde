@@ -204,8 +204,8 @@ Scope {
                     width: root.panelWidth + 2 * root.panelPad
                     height: Math.ceil(contentCol.implicitHeight + 2 * root.panelPad)
                     open: life.reveal
-                    cacheContent: true
-                    prewarm: life.sized && !life.opened
+                    cacheContent: false
+                    prewarm: false
                     tiltStrength: Math.min(Theme.tiltStrength, 4)
 
                     property bool _remOpen: root.selTs >= 0

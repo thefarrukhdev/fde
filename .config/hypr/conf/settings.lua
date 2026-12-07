@@ -40,13 +40,12 @@ hl.config({
         },
         blur = {
             enabled = true,
-            size = 6,
-            passes = 3,
+            size = 5,
+            passes = 2,
             new_optimizations = true,
             ignore_opacity = true,
             xray = false,
-            popups = true,
-            popups_ignorealpha = 0.2,
+            popups = false,
             noise = 0.015,
             contrast = 0.92,
             brightness = 0.85,
@@ -72,22 +71,22 @@ hl.curve("md3_decel", { type = "bezier", points = { { 0.05, 0.7 }, { 0.1, 1 } } 
 hl.curve("menu_decel", { type = "bezier", points = { { 0.1, 1 }, { 0, 1 } } })
 -- Smooth ease-out exit curve so layers fade & shrink immediately without stalling then snapping
 hl.curve("menu_accel", { type = "bezier", points = { { 0.22, 1 }, { 0.36, 1 } } })
--- Spatial overshoot springs for organic "liquid / droplet" settle on entry & workspace transitions
-hl.curve("spatial_spring", { type = "bezier", points = { { 0.34, 1.38 }, { 0.24, 1.0 } } })
-hl.curve("fluid_pop", { type = "bezier", points = { { 0.22, 1.24 }, { 0.36, 1.0 } } })
+-- Spatial overshoot springs tuned for 144Hz Intel i915 without excessive window overdraw
+hl.curve("spatial_spring", { type = "bezier", points = { { 0.16, 1.08 }, { 0.30, 1.0 } } })
+hl.curve("fluid_pop", { type = "bezier", points = { { 0.18, 1.12 }, { 0.32, 1.0 } } })
 
-hl.animation({ leaf = "windows", enabled = true, speed = 3.8, bezier = "spatial_spring", style = "popin 82%" })
-hl.animation({ leaf = "windowsIn", enabled = true, speed = 3.6, bezier = "spatial_spring", style = "popin 82%" })
-hl.animation({ leaf = "windowsOut", enabled = true, speed = 2.4, bezier = "menu_accel", style = "popin 78%" })
+hl.animation({ leaf = "windows", enabled = true, speed = 3.2, bezier = "spatial_spring", style = "popin 88%" })
+hl.animation({ leaf = "windowsIn", enabled = true, speed = 3.2, bezier = "spatial_spring", style = "popin 88%" })
+hl.animation({ leaf = "windowsOut", enabled = true, speed = 2.2, bezier = "menu_accel", style = "popin 82%" })
 hl.animation({ leaf = "border", enabled = true, speed = 10, bezier = "default" })
 hl.animation({ leaf = "borderangle", enabled = false, speed = 100, bezier = "linear" })
-hl.animation({ leaf = "fade", enabled = true, speed = 3, bezier = "md3_decel" })
-hl.animation({ leaf = "layersIn", enabled = true, speed = 2.8, bezier = "fluid_pop", style = "slide" })
-hl.animation({ leaf = "layersOut", enabled = true, speed = 2.0, bezier = "menu_accel" })
-hl.animation({ leaf = "fadeLayersIn", enabled = true, speed = 2.2, bezier = "menu_decel" })
-hl.animation({ leaf = "fadeLayersOut", enabled = true, speed = 1.8, bezier = "menu_accel" })
-hl.animation({ leaf = "workspaces", enabled = true, speed = 4.8, bezier = "spatial_spring", style = "slide" })
-hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 3.6, bezier = "spatial_spring", style = "slidevert" })
+hl.animation({ leaf = "fade", enabled = true, speed = 2.8, bezier = "md3_decel" })
+hl.animation({ leaf = "layersIn", enabled = true, speed = 2.6, bezier = "fluid_pop", style = "slide" })
+hl.animation({ leaf = "layersOut", enabled = true, speed = 1.8, bezier = "menu_accel" })
+hl.animation({ leaf = "fadeLayersIn", enabled = true, speed = 2.0, bezier = "menu_decel" })
+hl.animation({ leaf = "fadeLayersOut", enabled = true, speed = 1.6, bezier = "menu_accel" })
+hl.animation({ leaf = "workspaces", enabled = true, speed = 4.2, bezier = "spatial_spring", style = "slide" })
+hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 3.2, bezier = "spatial_spring", style = "slidevert" })
 
 -- ==============================================================================
 -- MISC & BEHAVIOR

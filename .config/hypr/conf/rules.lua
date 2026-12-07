@@ -65,7 +65,8 @@ hl.layer_rule({
     animation = "fade",
 })
 
--- 5. Quickshell OSD, Power Menu & Calendar Popups
+-- 5. Quickshell OSD, Power Menu & Calendar Popups (keep native QML translucent Theme.bg
+--    without fullscreen compositor blur so 144Hz Jelly springs never stall i915)
 local qs_layers = {
     { name = "qs_mediaosd",           ns = "mediaosd" },
     { name = "qs_mediaosd_settings",  ns = "mediaosd-settings" },
@@ -77,8 +78,6 @@ for _, layer in ipairs(qs_layers) do
     hl.layer_rule({
         name = layer.name,
         match = { namespace = layer.ns },
-        blur = true,
-        ignore_alpha = 0.2,
         animation = "fade",
     })
 end

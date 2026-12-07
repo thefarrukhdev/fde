@@ -60,22 +60,22 @@
           "label": "",
           "type": "toggle",
           "active": true,
-          "command": "sh -c 'if [ \"$SWAYNC_TOGGLE_STATE\" = true ]; then nmcli radio wifi on; else nmcli radio wifi off; fi'",
-          "update-command": "sh -c '[ \"$(nmcli r wifi)\" = enabled ] && echo true || echo false'"
+          "command": "test $SWAYNC_TOGGLE_STATE = true && nmcli radio wifi on || nmcli radio wifi off",
+          "update-command": "test $(nmcli r wifi) = enabled && echo true || echo false"
         },
         {
           "label": "",
           "type": "toggle",
           "active": false,
-          "command": "sh -c 'if [ \"$SWAYNC_TOGGLE_STATE\" = true ]; then rfkill unblock bluetooth && bluetoothctl power on; else bluetoothctl power off; fi'",
-          "update-command": "sh -c 'bluetoothctl show 2>/dev/null | grep -q \"Powered: yes\" && echo true || echo false'"
+          "command": "test $SWAYNC_TOGGLE_STATE = true && { rfkill unblock bluetooth; bluetoothctl power on; } || bluetoothctl power off",
+          "update-command": "bluetoothctl show 2>/dev/null | grep -q Powered:.yes && echo true || echo false"
         },
         {
           "label": "󰝟",
           "type": "toggle",
           "active": false,
           "command": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
-          "update-command": "sh -c 'wpctl get-volume @DEFAULT_AUDIO_SINK@ 2>/dev/null | grep -q MUTED && echo true || echo false'"
+          "update-command": "wpctl get-volume @DEFAULT_AUDIO_SINK@ 2>/dev/null | grep -q MUTED && echo true || echo false"
         },
         {
           "label": "󰖔",

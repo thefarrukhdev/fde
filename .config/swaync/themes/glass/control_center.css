@@ -29,7 +29,12 @@
 .control-center .notification-row .notification-background .close-button,
 .control-center .notification-action,
 .widget-mpris button {
-  transition: all 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1),
+              background-color 180ms ease,
+              border-color 180ms ease,
+              border-radius 220ms cubic-bezier(0.34, 1.56, 0.64, 1),
+              box-shadow 220ms cubic-bezier(0.34, 1.56, 0.64, 1),
+              color 160ms ease;
 }
 
 #window {
@@ -106,24 +111,17 @@
 }
 
 .widget-dnd > switch:hover slider {
-  min-width: 16px;
-  min-height: 16px;
-  margin: 1px;
+  transform: scale(1.12);
   box-shadow: 0 0 6px alpha(@primary, 0.4);
 }
 
 .widget-dnd > switch:checked slider {
   background: @on_primary;
-  min-width: 16px;
-  min-height: 16px;
-  margin: 1px;
   box-shadow: 0 0 6px alpha(@on_primary, 0.4);
 }
 
 .widget-dnd > switch:active slider {
-  min-width: 13px;
-  min-height: 13px;
-  margin: 2px;
+  transform: scale(0.90);
 }
 
 /* === Quick Settings Buttons Grid === */
@@ -162,9 +160,7 @@
   background: alpha(@primary, 0.18);
   border-color: @primary;
   border-radius: 18px;
-  min-width: 58px;
-  min-height: 52px;
-  margin: 2px;
+  transform: scale(1.06);
   box-shadow: 0 0 12px alpha(@primary, 0.38), 0 4px 10px rgba(0, 0, 0, 0.25);
 }
 
@@ -188,9 +184,7 @@
 .widget-buttons-grid button.toggle:checked:hover {
   background: @primary_fixed;
   border-radius: 20px;
-  min-width: 58px;
-  min-height: 52px;
-  margin: 2px;
+  transform: scale(1.06);
   box-shadow: 0 0 16px alpha(@primary, 0.75), 0 4px 12px rgba(0, 0, 0, 0.35);
 }
 
@@ -200,9 +194,7 @@
 
 .widget-buttons-grid button:active,
 .widget-buttons-grid button.toggle:checked:active {
-  min-width: 52px;
-  min-height: 46px;
-  margin: 5px;
+  transform: scale(0.92);
   border-radius: 12px;
 }
 
@@ -219,8 +211,6 @@
   background: rgba(255, 255, 255, 0.07);
   border-color: alpha(@primary, 0.35);
   border-radius: 17px;
-  padding: 9px 15px;
-  margin: 3px 7px;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.32);
 }
 
@@ -273,9 +263,7 @@
 .widget-backlight slider:hover {
   background: @primary;
   border: 2px solid @on_surface;
-  min-height: 18px;
-  min-width: 18px;
-  margin: -5px -2px;
+  transform: scale(1.22);
   box-shadow: 0 0 12px alpha(@primary, 0.85);
 }
 
@@ -317,14 +305,12 @@
   border-color: @error;
   color: @error;
   border-radius: 16px;
-  padding: 5px 16px;
-  margin: 1px 0px;
+  transform: scale(1.06);
   box-shadow: 0 0 10px alpha(@error, 0.4);
 }
 
 .widget-title > button:active {
-  padding: 3px 12px;
-  margin: 3px 4px;
+  transform: scale(0.93);
   border-radius: 10px;
 }
 
@@ -357,8 +343,7 @@
   background: rgba(255, 255, 255, 0.08);
   border-color: alpha(@primary, 0.45);
   border-radius: 18px;
-  padding: 11px 14px;
-  margin: 1px 0px;
+  transform: scale(1.015);
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55), 0 0 10px alpha(@primary, 0.22);
 }
 
@@ -388,16 +373,12 @@
   background: alpha(@error, 0.3);
   border-color: @error;
   color: @error;
-  min-width: 24px;
-  min-height: 24px;
-  margin: 0px;
+  transform: scale(1.15);
   box-shadow: 0 0 8px alpha(@error, 0.45);
 }
 
 .control-center .notification-row .notification-background .close-button:active {
-  min-width: 18px;
-  min-height: 18px;
-  margin: 3px;
+  transform: scale(0.90);
 }
 
 .control-center .notification-content .summary {
@@ -435,14 +416,12 @@
   border-color: @primary;
   color: @primary;
   border-radius: 14px;
-  padding: 5px 12px;
-  margin: 3px 2px;
+  transform: scale(1.04);
   box-shadow: 0 0 10px alpha(@primary, 0.3);
 }
 
 .control-center .notification-action:active {
-  padding: 3px 9px;
-  margin: 5px;
+  transform: scale(0.95);
   border-radius: 8px;
 }
 
@@ -481,12 +460,10 @@
   background: alpha(@primary, 0.25);
   border-color: @primary;
   color: @primary;
-  padding: 8px;
-  margin: 2px;
+  transform: scale(1.12);
   box-shadow: 0 0 10px alpha(@primary, 0.4);
 }
 
 .widget-mpris button:active {
-  padding: 5px;
-  margin: 5px;
+  transform: scale(0.92);
 }

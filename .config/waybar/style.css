@@ -44,20 +44,34 @@ window#waybar {
     box-shadow: 0 0 0 alpha(@primary, 0);
 }
 
-/* Shared liquid/jelly overshoot transitions for all interactive bar modules */
-#custom-os, #custom-infinity, #workspaces button,
-#custom-cava, #mpris, #clock, #idle_inhibitor, #custom-powerprofile, #custom-recorder,
-#cpu, #memory, #language, #bluetooth, #network, #pulseaudio, #backlight, #battery, #custom-power {
-    transition: all 280ms cubic-bezier(0.34, 1.56, 0.64, 1);
+/* Targeted liquid transitions (omit Cava/text modules to prevent 18Hz GTK3 relayout CPU churn) */
+#custom-os, #custom-infinity, #workspaces button, #custom-power {
+    transition: background-color 220ms cubic-bezier(0.34, 1.56, 0.64, 1),
+                border-color 200ms ease,
+                border-radius 260ms cubic-bezier(0.34, 1.56, 0.64, 1),
+                box-shadow 240ms cubic-bezier(0.34, 1.56, 0.64, 1),
+                padding 260ms cubic-bezier(0.34, 1.56, 0.64, 1),
+                margin 260ms cubic-bezier(0.34, 1.56, 0.64, 1),
+                color 180ms ease;
 }
 
-/* Shared horizontal droplet swell on hover (padding +2px / margin -2px = 0px layout shift) */
-#clock:hover, #mpris:hover, #custom-cava:not(.idle):hover, #custom-recorder:not(.idle):hover,
+#clock, #mpris, #idle_inhibitor, #custom-powerprofile, #custom-recorder,
+#cpu, #memory, #language, #bluetooth, #network, #pulseaudio, #backlight, #battery {
+    transition: background-color 220ms cubic-bezier(0.34, 1.56, 0.64, 1),
+                border-radius 240ms cubic-bezier(0.34, 1.56, 0.64, 1),
+                box-shadow 240ms cubic-bezier(0.34, 1.56, 0.64, 1),
+                color 180ms ease;
+}
+
+#custom-cava {
+    transition: none;
+}
+
+/* Hover highlight without layout shift for status & media pills */
+#clock:hover, #mpris:hover, #custom-recorder:not(.idle):hover,
 #idle_inhibitor:hover, #custom-powerprofile:hover, #cpu:hover, #memory:hover,
 #language:hover, #bluetooth:hover, #network:hover, #pulseaudio:hover, #backlight:hover, #battery:hover {
     background: alpha(@on_surface, 0.15);
-    padding: 2px 9px;
-    margin: 0px 1px;
     border-radius: 24px;
     box-shadow: 0 0 10px alpha(@primary, 0.25);
 }
@@ -155,7 +169,7 @@ window#waybar {
 }
 #custom-cava:not(.idle):hover {
     background: alpha(@primary, 0.14);
-    padding: 2px 8px;
+    border-radius: 20px;
 }
 #custom-cava.idle, #custom-recorder.idle {
     padding: 0;
