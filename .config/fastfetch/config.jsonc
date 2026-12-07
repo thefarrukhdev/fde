@@ -1,21 +1,21 @@
 {
     "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
     "logo": {
-        "source": "arch",
+        "type": "small",
         "color": {
             "1": "bright_blue",
             "2": "blue"
         },
         "padding": {
-            "top": 0,
-            "right": 4,
+            "top": 3,
+            "right": 5,
             "left": 2
         }
     },
     "display": {
         "separator": "  ",
         "color": {
-            "keys": "blue",
+            "keys": "bright_blue",
             "title": "bright_blue",
             "output": "white"
         },
@@ -23,95 +23,80 @@
     },
     "modules": [
         {
-            "key": "╭────────────╮",
-            "type": "custom"
-        },
-        {
-            "key": "│ {#94} user     {#keys}│",
             "type": "title",
-            "format": "{#94}{user-name}{#36}@{#97}{host-name}{#}"
+            "format": "{#1;94}{user-name}{#36}@{#97}{host-name}{#}"
         },
         {
-            "key": "├────────────┤",
-            "type": "custom"
+            "type": "custom",
+            "format": "{#34}──────────────────────────────{#}"
         },
         {
-            "key": "│ {#94} os       {#keys}│",
             "type": "os",
+            "key": "os      ",
             "format": "{pretty-name}"
         },
         {
-            "key": "│ {#94} kernel   {#keys}│",
             "type": "kernel",
+            "key": "kernel  ",
             "format": "{release}"
         },
         {
-            "key": "│ {#94}󰅐 uptime   {#keys}│",
-            "type": "uptime",
-            "format": "{?days}{days}d {?}{?hours}{hours}h {?}{minutes}m"
+            "type": "wm",
+            "key": "wm      ",
+            "format": "{pretty-name}{?version} {version}{?}"
         },
         {
-            "key": "│ {#94}󰏖 pkgs     {#keys}│",
+            "type": "shell",
+            "key": "shell   ",
+            "format": "{process-name}{?version} {version}{?}"
+        },
+        {
+            "type": "terminal",
+            "key": "term    ",
+            "format": "{pretty-name}{?version} {version}{?}"
+        },
+        {
             "type": "packages",
+            "key": "pkgs    ",
             "format": "{all} (pacman)"
         },
         {
-            "key": "│ {#94} shell    {#keys}│",
-            "type": "shell",
-            "format": "{process-name} {version}"
+            "type": "cpu",
+            "key": "cpu     ",
+            "keyColor": "cyan",
+            "format": "{name} ({cores-logical})"
         },
         {
-            "key": "│ {#94} term     {#keys}│",
-            "type": "terminal",
-            "format": "{pretty-name}{?version} {version}{?}"
-        },
-        {
-            "key": "│ {#94} wm       {#keys}│",
-            "type": "wm",
-            "format": "{pretty-name}{?version} {version}{?}"
-        },
-        {
-            "key": "│ {#94}󰍹 display  {#keys}│",
-            "type": "display",
-            "format": "{width}x{height} @ {refresh-rate}Hz"
-        },
-        {
-            "key": "├────────────┤",
-            "type": "custom"
-        },
-        {
-            "key": "│ {#36} cpu      {#keys}│",
-            "type": "cpu"
-        },
-        {
-            "key": "│ {#36}󰢮 gpu      {#keys}│",
             "type": "gpu",
+            "key": "gpu     ",
+            "keyColor": "cyan",
             "hideType": "integrated",
             "format": "{name}"
         },
         {
-            "key": "│ {#36} memory   {#keys}│",
             "type": "memory",
+            "key": "memory  ",
+            "keyColor": "cyan",
             "format": "{used} / {total} ({percentage})"
         },
         {
-            "key": "│ {#36}󰋊 disk     {#keys}│",
             "type": "disk",
+            "key": "disk    ",
+            "keyColor": "cyan",
             "folders": "/",
             "format": "{size-used} / {size-total} ({size-percentage})"
         },
         {
-            "key": "├────────────┤",
-            "type": "custom"
+            "type": "uptime",
+            "key": "uptime  ",
+            "keyColor": "cyan",
+            "format": "{?days}{days}d {?}{?hours}{hours}h {?}{minutes}m"
         },
+        "break",
         {
-            "key": "│ {#94}󰏘 palette  {#keys}│",
             "type": "colors",
+            "key": "        ",
             "symbol": "circle"
-        },
-        {
-            "key": "╰────────────╯",
-            "type": "custom"
         }
     ]
 }
