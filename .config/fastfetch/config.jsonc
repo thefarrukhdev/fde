@@ -13,10 +13,9 @@
         }
     },
     "display": {
-        "separator": " │ ",
+        "separator": "  ",
         "color": {
             "keys": "white",
-            "separator": "blue",
             "output": "white"
         },
         "size": {
@@ -30,10 +29,7 @@
             "type": "title",
             "format": "{#1;94}{user-name} {#36}@ {#97}{host-name}{#}"
         },
-        {
-            "type": "custom",
-            "format": "{#34}──────────────────────────────────────────{#}"
-        },
+        "break",
         {
             "type": "os",
             "key": "{#94}  {#37}OS      ",
