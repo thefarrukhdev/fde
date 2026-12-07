@@ -1,5 +1,7 @@
-# Restore Antigravity & local bin path
+# Restore local bin path
 export PATH="/home/farrukh/.local/bin:$PATH"
+export EDITOR="nvim"
+export VISUAL="code --wait"
 
 # Bun initialization
 export BUN_INSTALL="$HOME/.bun"

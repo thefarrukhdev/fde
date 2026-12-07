@@ -14,6 +14,7 @@ hl.bind(mainMod .. "+ALT+W", hl.dsp.exec_cmd("pkill -x waypaper || waypaper"))
 hl.bind(mainMod .. " + RETURN", hl.dsp.exec_cmd("kitty"))
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("google-chrome-stable"))
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd("nautilus"))
+hl.bind(mainMod .. "+SHIFT+E", hl.dsp.exec_cmd("code"))
 
 -- Launcher Toggle (Press once to open, press again to close)
 hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd("pkill -x rofi || rofi -show drun"))

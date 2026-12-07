@@ -21,7 +21,8 @@ Designed for power users, **FDE** strips away the bloat (like old ML4W dependenc
 - `.config/quickshell/` - Quickshell Midnight Slate desktop shell (`VolumeOsd`, `PowerMenu`, `CalendarWeather`, `hyprquickpaper`).
 - `.config/fde-presets/midnight-slate/` & `.config/matugen/` - Preset snapshots and Matugen 4.2.0 templates.
 - `.config/waybar/`, `.config/swaync/`, `.config/rofi/`, `.config/cava/` - Frosted glass panel, notifications, launchers, and audio visualizer.
-- `.config/gtk-3.0/`, `.config/gtk-4.0/`, `.config/qt5ct/`, `.config/qt6ct/`, `.config/Kvantum/` - Unified `adw-gtk3-dark` + `MidnightSlate` + `Fira Sans` toolkit styling.
+- `.config/gtk-3.0/`, `.config/gtk-4.0/`, `.config/qt5ct/`, `.config/qt6ct/`, `.config/Kvantum/`, `.config/Code/User/` - Unified `adw-gtk3-dark`, `MidnightSlate`, `Fira Sans`, and Midnight Slate VS Code (`Super+Shift+E`) styling.
+- `.config/fastfetch/` - `Midnight Slate` card layout system info (`ff` / `sys`).
 - `AI_INSTRUCTIONS.md` - AI provisioning manifesto.
 
 ## 🛠️ Philosophy

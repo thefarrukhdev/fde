@@ -36,6 +36,8 @@ hl.env("HYPRCURSOR_SIZE", "24", true)
 -- Electron / Chromium / Mozilla Native Wayland Support
 hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto", true)
 hl.env("MOZ_ENABLE_WAYLAND", "1", true)
+hl.env("EDITOR", "nvim", true)
+hl.env("VISUAL", "code --wait", true)
 
 -- Single-GPU Setup (Intel iGPU ONLY for 0W dGPU sleep)
 -- dGPU is used strictly on-demand via prime-run for gaming.
