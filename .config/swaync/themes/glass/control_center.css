@@ -267,6 +267,14 @@
   box-shadow: 0 0 12px alpha(@primary, 0.85);
 }
 
+.widget-volume slider:active,
+.widget-backlight slider:active {
+  background: @primary_fixed;
+  border: 2px solid @on_surface;
+  transform: scale(1.08);
+  box-shadow: 0 0 16px alpha(@primary, 0.95);
+}
+
 /* Per-app volume container */
 .per-app-volume {
   background: alpha(@surface_container_low, 0.95);
@@ -345,6 +353,12 @@
   border-radius: 18px;
   transform: scale(1.015);
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55), 0 0 10px alpha(@primary, 0.22);
+}
+
+.control-center .notification-row .notification-background .notification:active {
+  transform: scale(0.975);
+  border-radius: 12px;
+  border-color: @primary;
 }
 
 .control-center .notification-row .notification-background .notification.critical {

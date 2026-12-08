@@ -917,18 +917,32 @@ PanelWindow {
                     color: main.th.textDim
                 }
 
-                Text {
+                Rectangle {
                     anchors.right: parent.right
                     anchors.rightMargin: 16 * panel.u
                     y: 8 * panel.u
                     width: 26 * panel.u; height: 26 * panel.u
-                    horizontalAlignment: Text.AlignHCenter
-                    verticalAlignment: Text.AlignVCenter
-                    text: "×"
-                    font.family: main.th.fontFamily
-                    font.pixelSize: 22 * panel.u
-                    color: closeArea.containsMouse ? main.th.text : main.th.textDim
-                    MouseArea { id: closeArea; anchors.fill: parent; hoverEnabled: true; onClicked: main.closeSettings() }
+                    radius: closeArea.pressed ? Math.round(width * 0.25) : Math.round(width / 3)
+                    scale: closeArea.pressed ? 0.88 : (closeArea.containsMouse ? 1.12 : 1.0)
+                    color: closeArea.containsMouse ? main.th.alpha(main.th.text, 0.14) : "transparent"
+                    Behavior on scale { NumberAnimation { duration: main.th.animPop; easing.type: Easing.OutBack; easing.overshoot: main.th.popOvershoot } }
+                    Behavior on radius { NumberAnimation { duration: main.th.animSnap; easing.type: Easing.OutCubic } }
+                    Behavior on color { ColorAnimation { duration: main.th.animFast } }
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: "×"
+                        font.family: main.th.fontFamily
+                        font.pixelSize: 20 * panel.u
+                        color: closeArea.containsMouse ? main.th.text : main.th.textDim
+                    }
+                    MouseArea {
+                        id: closeArea
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: main.closeSettings()
+                    }
                 }
             }
 

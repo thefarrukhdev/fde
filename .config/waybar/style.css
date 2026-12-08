@@ -76,6 +76,15 @@ window#waybar {
     box-shadow: 0 0 10px alpha(@primary, 0.25);
 }
 
+/* Tactile press squash for clickable status & media pills (omit telemetry-only modules) */
+#clock:active, #mpris:active, #custom-recorder:not(.idle):active,
+#idle_inhibitor:active, #custom-powerprofile:active,
+#language:active, #bluetooth:active, #network:active, #pulseaudio:active, #backlight:active {
+    background: alpha(@primary, 0.26);
+    border-radius: 12px;
+    box-shadow: 0 0 6px alpha(@primary, 0.18);
+}
+
 /* --- STANDALONE OS LOGO (Arch logosi) --- */
 #custom-os {
     background: transparent;
@@ -95,6 +104,13 @@ window#waybar {
     color: @on_primary_container;
     box-shadow: 0 0 12px alpha(@primary, 0.35);
     text-shadow: 0px 0px 15px alpha(@primary, 0.9);
+}
+#custom-os:active {
+    background: alpha(@primary, 0.26);
+    padding: 0px 7px 0px 3px;
+    margin: 4px 3px 0px 3px;
+    border-radius: 12px;
+    box-shadow: 0 0 6px alpha(@primary, 0.2);
 }
 
 #custom-infinity {
@@ -120,6 +136,14 @@ window#waybar {
     box-shadow: 0 0 12px alpha(@primary, 0.4);
     text-shadow: 0px 0px 12px alpha(@primary, 0.85);
 }
+#custom-infinity:active {
+    background: alpha(@primary, 0.28);
+    border-color: @primary;
+    border-radius: 14px;
+    padding: 1px 11px;
+    margin: 4px 5px 0px 10px;
+    box-shadow: 0 0 6px alpha(@primary, 0.25);
+}
 
 /* --- LEFT CAPSULE (Workspaces, Cava & MPRIS) --- */
 #workspaces button {
@@ -140,6 +164,14 @@ window#waybar {
     border-radius: 20px;
     box-shadow: 0 0 10px alpha(@primary, 0.25);
 }
+#workspaces button:active:not(.active) {
+    background: alpha(@primary, 0.24);
+    color: @on_surface;
+    padding: 1px 8px;
+    margin: 2px 4px;
+    border-radius: 10px;
+    box-shadow: 0 0 6px alpha(@primary, 0.2);
+}
 #workspaces button.active {
     background: alpha(@primary, 0.22);
     color: @primary;
@@ -154,6 +186,13 @@ window#waybar {
     padding: 1px 16px;
     margin: 2px 1px;
     box-shadow: 0 0 14px alpha(@primary, 0.45);
+}
+#workspaces button.active:active {
+    background: alpha(@primary, 0.36);
+    padding: 1px 12px;
+    margin: 2px 5px;
+    border-radius: 13px;
+    box-shadow: 0 0 8px alpha(@primary, 0.3);
 }
 #workspaces button.urgent {
     color: @error;
@@ -229,6 +268,13 @@ window#waybar {
     border-radius: 24px;
     box-shadow: 0 0 12px alpha(@error, 0.38);
     text-shadow: 0px 0px 10px alpha(@error, 0.85);
+}
+#custom-power:active {
+    background: alpha(@error, 0.32);
+    padding: 2px 9px;
+    margin: 0px 3px 0px 7px;
+    border-radius: 12px;
+    box-shadow: 0 0 6px alpha(@error, 0.25);
 }
 
 /* --- ANIMATSIYALAR --- */

@@ -120,6 +120,16 @@ QtObject {
         width: parent?.width ?? 0
         height: 26 * u
 
+        Rectangle {
+            visible: sh.section !== ""
+            anchors.fill: parent
+            anchors.leftMargin: -6 * sh.u
+            anchors.rightMargin: -6 * sh.u
+            radius: Math.min(7 * sh.u, sh.th.radius * sh.u)
+            color: shArea.containsMouse ? Theme.alpha(Theme.text, 0.06) : "transparent"
+            Behavior on color { ColorAnimation { duration: sh.th.animFast } }
+        }
+
         Text {
             anchors.left: parent.left
             anchors.bottom: parent.bottom
@@ -130,7 +140,8 @@ QtObject {
             font.bold: true
             font.letterSpacing: 1.2
             font.capitalization: Font.AllUppercase
-            color: Theme.textDim
+            color: (sh.section !== "" && shArea.containsMouse) ? Theme.text : Theme.textDim
+            Behavior on color { ColorAnimation { duration: sh.th.animFast } }
         }
 
         Text {
@@ -141,15 +152,20 @@ QtObject {
             text: "\uf077"
             font.family: Theme.iconFont
             font.pixelSize: sh.th.textSizeBody * sh.u
-            color: Theme.textDim
+            color: shArea.containsMouse ? Theme.text : Theme.textDim
+            scale: shArea.pressed ? 0.82 : (shArea.containsMouse ? 1.15 : 1.0)
             rotation: sh.section !== "" && sh.host.isCollapsed(sh.section) ? 180 : 0
             Behavior on rotation { NumberAnimation { duration: Theme.animSnap; easing.type: Easing.OutQuad } }
+            Behavior on scale { NumberAnimation { duration: Theme.animPop; easing.type: Easing.OutBack; easing.overshoot: Theme.popOvershoot } }
+            Behavior on color { ColorAnimation { duration: sh.th.animFast } }
         }
 
         MouseArea {
+            id: shArea
             enabled: sh.section !== ""
+            hoverEnabled: enabled
             anchors.fill: parent
-            cursorShape: Qt.PointingHandCursor
+            cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
             onClicked: sh.host.toggleSection(sh.section)
         }
     }

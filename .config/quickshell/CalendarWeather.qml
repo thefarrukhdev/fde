@@ -476,6 +476,8 @@ Item {
                             font.family: Theme.fontFamily
                             color: titleMa.containsMouse ? cw.accent : Theme.text
                             text: cw.cs(Qt.formatDate(calView.view, "MMMM yyyy"))
+                            scale: titleMa.pressed ? 0.92 : (titleMa.containsMouse ? 1.05 : 1.0)
+                            Behavior on scale { NumberAnimation { duration: Theme.animPop; easing.type: Easing.OutBack; easing.overshoot: Theme.popOvershoot } }
                         }
                         MouseArea {
                             id: titleMa
@@ -522,48 +524,64 @@ Item {
                             width: calView.cellW
                             height: calView.cellH
 
-                            Rectangle {
-                                visible: dayCell.modelData.today
+                            Item {
                                 anchors.fill: parent
-                                anchors.margins: 2
-                                radius: Theme.radius
-                                color: Theme.alpha(cw.accent, 0.2)
-                                border.width: 1
-                                border.color: cw.accent
-                            }
-                            Rectangle {
-                                readonly property bool picked: cw.selTs === dayCell.modelData.ts
-                                visible: opacity > 0
-                                opacity: picked ? 1 : 0
-                                scale: picked ? 1 : 0.7
-                                Behavior on opacity { NumberAnimation { duration: cw.animMs * 0.7 } }
-                                Behavior on scale { NumberAnimation { duration: cw.animMs; easing.type: Easing.OutBack; easing.overshoot: 1.65 } }
-                                anchors.fill: parent
-                                anchors.margins: 2
-                                radius: Theme.radius
-                                color: "transparent"
-                                border.width: 1
-                                border.color: Theme.alpha(Theme.text, 0.5)
-                            }
-                            Lbl {
-                                anchors.centerIn: parent
-                                sz: 12
-                                font.bold: dayCell.modelData.today
-                                color: dayCell.modelData.inMonth ? Theme.text : Theme.textFaint
-                                text: dayCell.modelData.n
-                            }
-                            Rectangle {
-                                visible: dayCell.modelData.hasRem
-                                width: cw.px(4)
-                                height: width
-                                radius: width / 2
-                                color: cw.accent
-                                anchors.horizontalCenter: parent.horizontalCenter
-                                anchors.bottom: parent.bottom
-                                anchors.bottomMargin: cw.px(3)
+                                scale: dayMa.pressed ? 0.86 : (dayMa.containsMouse ? 1.08 : 1.0)
+                                Behavior on scale { NumberAnimation { duration: Theme.animPop; easing.type: Easing.OutBack; easing.overshoot: Theme.popOvershoot } }
+
+                                Rectangle {
+                                    visible: dayMa.containsMouse && !dayCell.modelData.today
+                                    anchors.fill: parent
+                                    anchors.margins: 2
+                                    radius: dayMa.pressed ? Math.round(Theme.radius * 0.7) : Theme.radius
+                                    color: Theme.alpha(Theme.text, 0.09)
+                                    Behavior on radius { NumberAnimation { duration: Theme.animSnap; easing.type: Easing.OutCubic } }
+                                }
+                                Rectangle {
+                                    visible: dayCell.modelData.today
+                                    anchors.fill: parent
+                                    anchors.margins: 2
+                                    radius: Theme.radius
+                                    color: Theme.alpha(cw.accent, 0.2)
+                                    border.width: 1
+                                    border.color: cw.accent
+                                }
+                                Rectangle {
+                                    readonly property bool picked: cw.selTs === dayCell.modelData.ts
+                                    visible: opacity > 0
+                                    opacity: picked ? 1 : 0
+                                    scale: picked ? 1 : 0.7
+                                    Behavior on opacity { NumberAnimation { duration: cw.animMs * 0.7 } }
+                                    Behavior on scale { NumberAnimation { duration: cw.animMs; easing.type: Easing.OutBack; easing.overshoot: 1.65 } }
+                                    anchors.fill: parent
+                                    anchors.margins: 2
+                                    radius: Theme.radius
+                                    color: "transparent"
+                                    border.width: 1
+                                    border.color: Theme.alpha(Theme.text, 0.5)
+                                }
+                                Lbl {
+                                    anchors.centerIn: parent
+                                    sz: 12
+                                    font.bold: dayCell.modelData.today
+                                    color: dayCell.modelData.inMonth ? Theme.text : Theme.textFaint
+                                    text: dayCell.modelData.n
+                                }
+                                Rectangle {
+                                    visible: dayCell.modelData.hasRem
+                                    width: cw.px(4)
+                                    height: width
+                                    radius: width / 2
+                                    color: cw.accent
+                                    anchors.horizontalCenter: parent.horizontalCenter
+                                    anchors.bottom: parent.bottom
+                                    anchors.bottomMargin: cw.px(3)
+                                }
                             }
                             MouseArea {
+                                id: dayMa
                                 anchors.fill: parent
+                                hoverEnabled: true
                                 cursorShape: Qt.PointingHandCursor
                                 onClicked: {
                                     const next = cw.selTs === dayCell.modelData.ts ? -1 : dayCell.modelData.ts

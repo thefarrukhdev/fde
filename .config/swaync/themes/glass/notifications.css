@@ -53,6 +53,12 @@
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.8), 0 0 12px alpha(@primary, 0.38);
 }
 
+.floating-notifications.background .notification-row .notification-background .notification:active {
+  transform: scale(0.975);
+  border-radius: 13px;
+  border-color: @primary;
+}
+
 .floating-notifications.background .notification-row .notification-background .notification.critical {
   border: 1px solid @error;
   box-shadow: 0 8px 25px rgba(0, 0, 0, 0.7), 0 0 12px alpha(@error, 0.45);
