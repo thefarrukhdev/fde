@@ -103,9 +103,9 @@ Scope {
         inactiveBorderWidth: { min: 0, max: 4, def: 1, step: 1, unit: "px" },
 
         panelOpacity: { min: 0,   max: 100, def: 0,   step: 5,  unit: "%" },
-        itemOpacity:  { min: 0,   max: 100, def: 70,  step: 5,  unit: "%" },
+        itemOpacity:  { min: 0,   max: 100, def: 95,  step: 5,  unit: "%" },
         hoverBoost:   { min: 0,   max: 40,  def: 40,  step: 2,  unit: "%" },
-        dimOpacity:   { min: 0,   max: 100, def: 40,  step: 5,  unit: "%" },
+        dimOpacity:   { min: 0,   max: 100, def: 52,  step: 5,  unit: "%" },
 
         labelOpacity:          { min: 0, max: 100, def: 100, step: 5, unit: "%" },
         labelActiveOpacity:    { min: 0, max: 100, def: 100, step: 5, unit: "%" },

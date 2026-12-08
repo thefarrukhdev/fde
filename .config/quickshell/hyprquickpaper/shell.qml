@@ -89,7 +89,7 @@ PanelWindow {
     // Midnight Slate palette tokens aligned with ~/fde Hyprland aesthetic
     readonly property QtObject th: QtObject {
         property var palette: ({})
-        property real bgAlpha: 0.85
+        property real bgAlpha: 0.96
         property real settingsScale: 1.0
         property real borderOpacity: 0.85
         property int radius: 12

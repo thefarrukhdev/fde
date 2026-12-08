@@ -31,7 +31,7 @@ QtObject {
     readonly property int textSizeBody: 11
     readonly property int textSizeSmall: 10
 
-    property real bgAlpha: 0.84
+    property real bgAlpha: 0.96
     property real borderOpacity: 1.0
 
     // ---- Runtime cache dir (~/.cache/fde/quickshell) ---------------------

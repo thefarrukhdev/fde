@@ -42,9 +42,9 @@
   background: transparent;
 }
 
-/* === Control Center Main Container (Glassmorphic Window) === */
+/* === Control Center Main Container (Matte Midnight Slate) === */
 .control-center {
-  background: alpha(@surface, 0.78);
+  background: alpha(@surface, 0.96);
   border: 1px solid alpha(@primary, 0.35);
   border-radius: 20px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8), 0 0 1px 1px alpha(@primary, 0.2);
@@ -269,7 +269,7 @@
 
 /* Per-app volume container */
 .per-app-volume {
-  background: alpha(@surface, 0.5);
+  background: alpha(@surface_container_low, 0.95);
   border: 1px solid alpha(@primary, 0.15);
   margin: 6px 8px 0 8px;
   padding: 6px 10px;

@@ -10,9 +10,9 @@
     box-shadow: none;
 }
 
-/* Fullscreen frosted glass backdrop */
+/* Fullscreen matte slate backdrop (zero compositor blur) */
 window {
-    background-color: alpha(@surface, 0.75);
+    background-color: alpha(@surface, 0.92);
 }
 
 /* Centered container with balanced screen margins */
@@ -20,11 +20,11 @@ grid {
     margin: 100px 180px;
 }
 
-/* Base button styling: Rounded glass cards */
+/* Base button styling: Matte Slate cards */
 button {
     border-radius: 20px;
     border: 1px solid alpha(@primary, 0.25);
-    background-color: alpha(@surface_container, 0.65);
+    background-color: alpha(@surface_container, 0.95);
     color: @on_surface;
     font-family: "JetBrainsMono Nerd Font", "Fira Sans", sans-serif;
     font-size: 15px;
@@ -49,7 +49,7 @@ button:active {
 /* Liquid droplet swell on hover & focus */
 button:focus,
 button:hover {
-    background-color: alpha(@primary_container, 0.75);
+    background-color: alpha(@primary_container, 0.92);
     border-radius: 26px;
     margin: 10px;
     box-shadow: 0 0 25px alpha(@primary, 0.45), inset 0 0 15px alpha(@primary, 0.15);
@@ -57,7 +57,7 @@ button:hover {
 
 /* Tactile press squash */
 button:active {
-    background-color: alpha(@primary_container, 0.9);
+    background-color: alpha(@primary_container, 0.98);
     border-radius: 16px;
     margin: 18px;
     box-shadow: 0 0 14px alpha(@primary, 0.35), inset 0 0 20px alpha(@primary, 0.25);

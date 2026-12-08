@@ -1,55 +1,39 @@
 ---@module 'hl'
 
 -- ==============================================
--- LAYER RULES (Frosted Glass & Animations)
+-- LAYER RULES (Selective Blur + Matte Slate Surfaces)
+-- Keep blur only on lightweight, short-lived or cached surfaces (Kitty, Rofi, Hyprlock).
+-- Disable compositor blur on persistent/animated/fullscreen layers to sustain 144Hz on i915.
 -- ==============================================
 
--- 1. Status Bar & Panels
-hl.layer_rule({
-    name = "waybar",
-    match = { namespace = "waybar" },
-    blur = true,
-    ignore_alpha = 0.1,
-})
+-- 1. Zero-blur Matte Layers (Persistent Bar, Popups, OSD, Control Center, Fullscreen Overlays)
+local matte_layers = {
+    { name = "waybar",                     ns = "waybar" },
+    { name = "logout_dialog",              ns = "logout_dialog",              animation = "fade" },
+    { name = "wlogout",                    ns = "wlogout",                    animation = "fade" },
+    { name = "swaync_control_center",      ns = "swaync-control-center",      animation = "slide right" },
+    { name = "swaync_notification_window", ns = "swaync-notification-window" },
+    { name = "notifications",              ns = "notifications" },
+    { name = "wallpaper_picker",           ns = "wallpaper-picker",           animation = "fade" },
+    { name = "qs_mediaosd",                ns = "mediaosd",                   animation = "fade" },
+    { name = "qs_mediaosd_settings",       ns = "mediaosd-settings",          animation = "fade" },
+    { name = "qs_powermenu",               ns = "powermenu",                  animation = "fade" },
+    { name = "qs_powermenu_settings",      ns = "powermenu-settings",         animation = "fade" },
+    { name = "qs_calendar",                ns = "calendar",                   animation = "fade" },
+}
+for _, layer in ipairs(matte_layers) do
+    local rule = {
+        name = layer.name,
+        match = { namespace = layer.ns },
+        blur = false,
+    }
+    if layer.animation then
+        rule.animation = layer.animation
+    end
+    hl.layer_rule(rule)
+end
 
--- 2. Power & Session Menus
-hl.layer_rule({
-    name = "logout_dialog",
-    match = { namespace = "logout_dialog" },
-    blur = true,
-    ignore_alpha = 0.1,
-    animation = "fade",
-})
-hl.layer_rule({
-    name = "wlogout",
-    match = { namespace = "wlogout" },
-    blur = true,
-    ignore_alpha = 0.1,
-    animation = "fade",
-})
-
--- 3. Notification Center & Popups (SwayNC)
-hl.layer_rule({
-    name = "swaync_control_center",
-    match = { namespace = "swaync-control-center" },
-    blur = true,
-    ignore_alpha = 0.2,
-    animation = "slide right",
-})
-hl.layer_rule({
-    name = "swaync_notification_window",
-    match = { namespace = "swaync-notification-window" },
-    blur = true,
-    ignore_alpha = 0.2,
-})
-hl.layer_rule({
-    name = "notifications",
-    match = { namespace = "notifications" },
-    blur = true,
-    ignore_alpha = 0.2,
-})
-
--- 4. App Launchers & Pickers (Rofi)
+-- 2. Lightweight Blurred Launcher Overlay
 hl.layer_rule({
     name = "rofi",
     match = { namespace = "rofi" },
@@ -57,30 +41,6 @@ hl.layer_rule({
     ignore_alpha = 0.2,
     animation = "popin 88%",
 })
-hl.layer_rule({
-    name = "wallpaper_picker",
-    match = { namespace = "wallpaper-picker" },
-    blur = true,
-    ignore_alpha = 0.2,
-    animation = "fade",
-})
-
--- 5. Quickshell OSD, Power Menu & Calendar Popups (keep native QML translucent Theme.bg
---    without fullscreen compositor blur so 144Hz Jelly springs never stall i915)
-local qs_layers = {
-    { name = "qs_mediaosd",           ns = "mediaosd" },
-    { name = "qs_mediaosd_settings",  ns = "mediaosd-settings" },
-    { name = "qs_powermenu",          ns = "powermenu" },
-    { name = "qs_powermenu_settings", ns = "powermenu-settings" },
-    { name = "qs_calendar",           ns = "calendar" },
-}
-for _, layer in ipairs(qs_layers) do
-    hl.layer_rule({
-        name = layer.name,
-        match = { namespace = layer.ns },
-        animation = "fade",
-    })
-end
 
 -- ==============================================
 -- WINDOW RULES (UI/UX Workflows)

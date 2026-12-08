@@ -23,7 +23,7 @@ window#waybar {
  * THE MAIN CAPSULES (Glassmorphism & Pill Shape)
  */
 #leftcapsule, .modules-center, .modules-right {
-    background: alpha(@surface, 0.68);
+    background: alpha(@surface, 0.96);
     border: 1px solid alpha(@primary, 0.35);
     border-radius: 50px;
     margin-top: 4px;
@@ -100,7 +100,7 @@ window#waybar {
 #custom-infinity {
     font-family: "JetBrainsMono Nerd Font Propo", sans-serif;
     font-weight: 400;
-    background: alpha(@surface, 0.68);
+    background: alpha(@surface, 0.96);
     border: 1px solid alpha(@primary, 0.35);
     border-radius: 20px;
     color: @primary;
@@ -241,7 +241,7 @@ window#waybar {
 
 /* --- TOOLTIPS (Modern Glassmorphism & High-Def Typography) --- */
 tooltip, tooltip.background {
-    background: alpha(@surface, 0.94);
+    background: alpha(@surface, 0.98);
     border: 1px solid alpha(@primary, 0.4);
     border-radius: 14px;
     box-shadow: none;

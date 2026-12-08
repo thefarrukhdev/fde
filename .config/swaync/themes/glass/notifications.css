@@ -37,7 +37,7 @@
 }
 
 .floating-notifications.background .notification-row .notification-background .notification {
-  background: alpha(@surface, 0.85);
+  background: alpha(@surface, 0.96);
   border: 1px solid alpha(@primary, 0.35);
   border-radius: 16px;
   margin: 6px 2px;
@@ -46,7 +46,7 @@
 }
 
 .floating-notifications.background .notification-row .notification-background .notification:hover {
-  background: alpha(@surface, 0.92);
+  background: alpha(@surface_container_low, 0.98);
   border-color: alpha(@primary, 0.6);
   border-radius: 20px;
   transform: scale(1.018);
