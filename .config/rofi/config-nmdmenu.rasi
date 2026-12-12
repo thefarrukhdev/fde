@@ -1,22 +1,27 @@
 /*
- * Midnight Slate Rofi Theme for networkmanager-dmenu
+ * Wi-Fi menu (networkmanager-dmenu): dropdown under the bar, top-right.
+ * Colors come from colors.rasi (matugen / theme.sh).
  */
 @theme "~/.config/rofi/colors.rasi"
 
 * {
-    font:               "JetBrainsMono Nerd Font 11";
+    font:               "Fira Sans 11.5";
     background-color:   transparent;
     text-color:         @on-surface;
 }
 
 window {
-    width:              34em;
-    border:             2px;
-    border-color:       @primary;
+    location:           northeast;
+    anchor:             northeast;
+    x-offset:           -12px;
+    y-offset:           52px;
+    width:              28em;
+    border:             1px;
+    border-color:       #adc6ff59;
     border-radius:      14px;
     background-color:   @background;
     transparency:       "real";
-    padding:            0.6em;
+    padding:            0.5em;
 }
 
 mainbox {
@@ -25,33 +30,43 @@ mainbox {
 }
 
 inputbar {
-    padding:            0.65em 0.9em;
-    border-radius:      12px;
+    padding:            0.6em 0.85em;
+    border-radius:      10px;
     background-color:   @surface;
-    children:           [ "prompt", "entry" ];
+    spacing:            0.7em;
+    children:           [ "textbox-wifi", "entry" ];
+}
+
+textbox-wifi {
+    expand:             false;
+    str:                "󰤨";
+    font:               "JetBrainsMono Nerd Font 13";
+    text-color:         @primary;
+    vertical-align:     0.5;
 }
 
 prompt {
-    text-color:         @primary;
-    padding:            0 0.7em 0 0;
+    enabled:            false;
 }
 
 entry {
     text-color:         @on-surface;
-    placeholder:        "Tarmoqni qidirish...";
+    placeholder:        "Tarmoq qidirish";
     placeholder-color:  @on-surface-variant;
 }
 
 listview {
-    lines:              10;
-    spacing:            0.25em;
+    lines:              9;
+    spacing:            0.2em;
     scrollbar:          false;
     dynamic:            true;
+    fixed-height:       false;
 }
 
 element {
-    padding:            0.55em 0.8em;
+    padding:            0.6em 0.85em;
     border-radius:      10px;
+    spacing:            0.5em;
 }
 
 element normal.normal,
@@ -68,4 +83,5 @@ element selected.normal {
 element-text {
     background-color:   inherit;
     text-color:         inherit;
+    font:               "JetBrainsMono Nerd Font 10.5";
 }
