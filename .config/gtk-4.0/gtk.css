@@ -116,3 +116,41 @@ window.nautilus-window scrollbar slider {
 window.nautilus-window scrollbar slider:hover {
   background-color: alpha(@primary, 0.50);
 }
+
+/* ============================================================================
+ * Context menus — KDE Breeze uslubi (frosted menu, outlined hover)
+ * Orqa blur uchun hypr/conf/settings.lua da blur.popups = true
+ * ============================================================================ */
+popover.menu > contents {
+  background-color: alpha(@surface, 0.39);
+  color: @on_surface;
+  border: 1px solid alpha(@on_surface, 0.14);
+  border-radius: 8px;
+  padding: 3px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+}
+
+popover.menu modelbutton {
+  min-height: 26px;
+  padding: 0 10px;
+  border-radius: 5px;
+  border: 1px solid transparent;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+popover.menu modelbutton:hover,
+popover.menu modelbutton:selected,
+popover.menu modelbutton:focus-visible {
+  background-color: alpha(@primary, 0.30);
+  border-color: @primary;
+}
+
+popover.menu separator {
+  background-color: alpha(@on_surface, 0.16);
+  min-height: 1px;
+  margin: 4px 6px;
+}
+
+popover.menu accelerator {
+  color: alpha(@on_surface, 0.55);
+}

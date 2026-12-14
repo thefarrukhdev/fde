@@ -27,3 +27,33 @@ entry:focus,
 button:checked {
   border-color: alpha(@primary, 0.55);
 }
+
+/* Context menus — KDE Breeze uslubi */
+menu,
+.context-menu {
+  background-color: alpha(@surface, 0.39);
+  color: @on_surface;
+  border: 1px solid alpha(@on_surface, 0.14);
+  border-radius: 8px;
+  padding: 3px;
+}
+
+menu menuitem,
+.context-menu menuitem {
+  min-height: 26px;
+  padding: 0 10px;
+  border-radius: 5px;
+  border: 1px solid transparent;
+}
+
+menu menuitem:hover,
+.context-menu menuitem:hover {
+  background-color: alpha(@primary, 0.30);
+  border-color: @primary;
+}
+
+menu separator {
+  background-color: alpha(@on_surface, 0.16);
+  min-height: 1px;
+  margin: 4px 6px;
+}
