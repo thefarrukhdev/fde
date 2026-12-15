@@ -5,4 +5,5 @@ ShellRoot {
     VolumeOsd {}
     PowerMenu {}
     CalendarWeatherPopup {}
+    ScreenFrame {}
 }
