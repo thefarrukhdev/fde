@@ -2,11 +2,22 @@
 # Build the lock-screen background from a wallpaper: 1920x1080-class JPEG in ~/.cache/fde/lock-bg.jpg
 # (a 5K original would make hyprlock slow to start). Usage:
 #   lock_bg.sh <image>     always (re)generate from <image>
-#   lock_bg.sh --ensure    generate only if missing, using the current wallpaper
+#   lock_bg.sh --ensure    generate only if missing (or the custom image is newer)
+#
+# Custom lock image: drop any jpg/png/webp into ~/Pictures/LockScreen/ (newest file wins) and run
+# `lock_bg.sh`. It then overrides the wallpaper. Empty the folder to follow the wallpaper again.
 set -euo pipefail
 
 OUT="$HOME/.cache/fde/lock-bg.jpg"
+LOCK_DIR="${FDE_LOCK_DIR:-$HOME/Pictures/LockScreen}"
 mkdir -p "$(dirname "$OUT")"
+
+# newest image in the custom folder, or nothing
+custom_image() {
+    [[ -d "$LOCK_DIR" ]] || return 0
+    find "$LOCK_DIR" -maxdepth 1 -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) \
+        -printf '%T@ %p\n' 2>/dev/null | sort -rn | head -n 1 | cut -d' ' -f2- || true
+}
 
 current_wallpaper() {
     local c=""
@@ -21,11 +32,16 @@ current_wallpaper() {
     printf '%s\n' "$c"
 }
 
+custom=$(custom_image)
 case "${1:-}" in
-    --ensure) [[ -s "$OUT" ]] && exit 0; src=$(current_wallpaper) ;;
+    --ensure)
+        if [[ -s "$OUT" && ( -z "$custom" || "$OUT" -nt "$custom" ) ]]; then exit 0; fi
+        src=$(current_wallpaper) ;;
     "")       src=$(current_wallpaper) ;;
     *)        src="$1" ;;
 esac
+# the custom image always wins over the wallpaper
+[[ -n "$custom" ]] && src="$custom"
 
 [[ -n "$src" && -f "$src" ]] || { echo "lock_bg: no source image" >&2; exit 1; }
 case "${src,,}" in *.mp4|*.mkv|*.webm|*.mov|*.gif) echo "lock_bg: unsupported source $src" >&2; exit 0 ;; esac
