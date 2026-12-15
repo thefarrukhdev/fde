@@ -1,0 +1,43 @@
+[DetailsMode]
+ExpandableFolders=false
+IconSize=28
+PreviewSize=22
+UseSystemFont=true
+
+[General]
+AutoExpandFolders=false
+BrowseThroughArchives=true
+ConfirmClosingMultipleTabs=false
+GlobalViewProps=true
+OpenExternallyCalledFolderInNewTab=false
+RememberOpenedTabs=false
+RenameInline=true
+ShowCopyMoveMenu=false
+ShowFullPath=true
+ShowFullPathInTitlebar=true
+ShowSelectionToggle=false
+ShowSpaceInfo=true
+ShowStatusBar=FullWidth
+ShowToolTips=true
+SplitView=false
+Version=202
+
+[IconsMode]
+IconSize=64
+PreviewSize=96
+
+[KFileDialog Settings]
+Places Icons Auto-resize=false
+Places Icons Static Size=22
+
+[MainWindow]
+MenuBar=Disabled
+
+[PlacesPanel]
+IconSize=22
+
+[PreviewSettings]
+MaximumRemoteSize=0
+
+[Search]
+Location=Everywhere
