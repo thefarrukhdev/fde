@@ -20,12 +20,24 @@ cache_batch_size=$(jq -r '.cache_batch_size' "$CONFIG")
 
 mkdir -p "$cache_path"
 
+# Thumbnail backend: ImageMagick when present, otherwise GraphicsMagick / libvips / ffmpeg.
+# (Without any backend the picker shows "Caching" forever for every new wallpaper.)
 if command -v magick >/dev/null 2>&1; then
     img_resize() { magick "$1" -thumbnail x500 -strip -quality 85 "jpeg:$2.tmp" && mv "$2.tmp" "$2"; }
     gif_thumb() { magick "${1}[0]" -thumbnail x500 -strip "gif:$2.tmp" && mv "$2.tmp" "$2"; }
-else
+elif command -v convert >/dev/null 2>&1; then
     img_resize() { convert "$1" -thumbnail x500 -strip -quality 85 "jpeg:$2.tmp" && mv "$2.tmp" "$2"; }
     gif_thumb() { convert "${1}[0]" -thumbnail x500 -strip "gif:$2.tmp" && mv "$2.tmp" "$2"; }
+elif command -v gm >/dev/null 2>&1; then
+    img_resize() { gm convert "$1" -thumbnail x500 -strip -quality 85 "jpeg:$2.tmp" && mv "$2.tmp" "$2"; }
+    gif_thumb() { gm convert "${1}[0]" -thumbnail x500 -strip "gif:$2.tmp" && mv "$2.tmp" "$2"; }
+elif command -v vipsthumbnail >/dev/null 2>&1; then
+    # vips picks the encoder from the file name, so write to a *.jpg temp name first
+    img_resize() { vipsthumbnail "$1" --size x500 -o "$2.tmp.jpg[Q=85,strip]" 2>/dev/null && mv "$2.tmp.jpg" "$2"; }
+    gif_thumb() { ffmpeg -nostdin -loglevel error -y -i "$1" -frames:v 1 -vf "scale=-2:500" -f image2 -c:v mjpeg -q:v 4 "$2.tmp" && mv "$2.tmp" "$2"; }
+else
+    img_resize() { ffmpeg -nostdin -loglevel error -y -i "$1" -frames:v 1 -vf "scale=-2:500" -f image2 -c:v mjpeg -q:v 4 "$2.tmp" && mv "$2.tmp" "$2"; }
+    gif_thumb() { ffmpeg -nostdin -loglevel error -y -i "$1" -frames:v 1 -vf "scale=-2:500" -f image2 -c:v mjpeg -q:v 4 "$2.tmp" && mv "$2.tmp" "$2"; }
 fi
 
 while read -r img; do
