@@ -4,7 +4,7 @@ Hello AI Assistant! If the user asks you to "set up my system" or "install my do
 
 ## 1. Package Installation (Official Repos)
 Install essential packages via `pacman`:
-`hyprland waybar kitty rofi swaync cliphist grim slurp wl-clipboard hyprlock hypridle hyprsunset hyprpicker brightnessctl playerctl upower jq psmisc eza zoxide bat fzf neovim starship polkit-gnome rtkit xdg-desktop-portal-hyprland xdg-desktop-portal-gtk blueman nm-connection-editor pavucontrol qt5ct qt6ct kvantum adw-gtk-theme dolphin kio-extras ffmpegthumbs papirus-icon-theme btop fastfetch libnotify wf-recorder tesseract tesseract-data-eng quickshell cava matugen imagemagick graphicsmagick libvips python-pillow openrgb nwg-displays ffmpeg fzf zsh zsh-autosuggestions zsh-syntax-highlighting ttf-firacode-nerd ttf-jetbrains-mono-nerd ttf-nerd-fonts-symbols otf-font-awesome git`
+`hyprland waybar kitty rofi swaync cliphist grim slurp wl-clipboard hyprlock hypridle hyprsunset hyprpicker brightnessctl playerctl upower jq psmisc eza zoxide bat fzf neovim starship polkit-gnome rtkit xdg-desktop-portal-hyprland xdg-desktop-portal-gtk blueman nm-connection-editor pavucontrol qt5ct qt6ct kvantum adw-gtk-theme dolphin kio-extras ffmpegthumbs papirus-icon-theme btop fastfetch libnotify wf-recorder tesseract tesseract-data-eng quickshell cava matugen imagemagick graphicsmagick libvips python-pillow openrgb nwg-displays ffmpeg fzf zsh zsh-autosuggestions zsh-syntax-highlighting ttf-firacode-nerd ttf-jetbrains-mono-nerd ttf-nerd-fonts-symbols loupe otf-font-awesome git`
 
 ## 2. AUR Packages (`yay`)
 If `yay` is missing, clone `https://aur.archlinux.org/yay-bin.git` and build it, then install:
