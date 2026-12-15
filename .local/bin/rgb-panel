@@ -1,0 +1,154 @@
+#!/usr/bin/env bash
+# =============================================================================
+# ULTIMATE ASUS TUF RGB KEYBOARD CONTROLLER (PRO VERSION v2.0)
+# =============================================================================
+
+# OpenRGB: extracted AppImage if present, otherwise the system package (pacman -S openrgb)
+OPENRGB="$HOME/.local/share/OpenRGB/squashfs-root/AppRun"
+[ -x "$OPENRGB" ] || OPENRGB="$(command -v openrgb || true)"
+[ -n "$OPENRGB" ] || { echo "rgb-panel: OpenRGB not found" >&2; exit 1; }
+SAVE_FILE="$HOME/.config/rgb_last_config"
+
+# --- ASOSIY HOLAT (Default State) ---
+MODE="Static"
+COLOR="00FFFF"
+SPEED="50"
+BRIGHTNESS="100"
+
+# Agar oldin saqlangan sozlamalar bo'lsa, yuklash
+if [ -f "$SAVE_FILE" ]; then
+    source "$SAVE_FILE"
+fi
+
+# Asosiy ishga tushirish funksiyasi
+apply_rgb() {
+    # 1. Asosiy komanda
+    cmd="$OPENRGB -d 0 -m \"$MODE\""
+    
+    # 2. Rang qo'shish (Kamalak effektiga rang kerak emas)
+    if [[ "$MODE" != "Spectrum Cycle" ]]; then
+        cmd="$cmd -c \"$COLOR\""
+    fi
+    
+    # 3. Tezlik qo'shish
+    cmd="$cmd -s $SPEED"
+    
+    # 4. Yorqinlikni sozlash
+    cmd="$cmd -b $BRIGHTNESS"
+    
+    # Komandani bajarish
+    eval "$cmd >/dev/null 2>&1"
+    
+    # Xotiraga saqlash (Keyingi safar kompyuter yonganda shu yonadi)
+    echo "MODE=\"$MODE\"" > "$SAVE_FILE"
+    echo "COLOR=\"$COLOR\"" >> "$SAVE_FILE"
+    echo "SPEED=\"$SPEED\"" >> "$SAVE_FILE"
+    echo "BRIGHTNESS=\"$BRIGHTNESS\"" >> "$SAVE_FILE"
+}
+
+# Kompyuter yonganda avtomatik ishga tushish uchun (--restore)
+if [ "$1" == "--restore" ]; then
+    apply_rgb
+    exit 0
+fi
+
+# =============================================================================
+# INTERFEYS (Menyu)
+# =============================================================================
+
+while true; do
+    clear
+    
+    # Hozirgi holatni chiroyli yozuvga o'tkazish
+    disp_mode="$MODE"
+    [[ "$MODE" == "Static" ]] && disp_mode="Statik Rang"
+    [[ "$MODE" == "Breathing" ]] && disp_mode="Nafas olish"
+    [[ "$MODE" == "Flashing" ]] && disp_mode="Miltillash"
+    [[ "$MODE" == "Spectrum Cycle" ]] && disp_mode="Kamalak"
+    
+    # Asosiy menyu (fzf yordamida juda qulay va tushunarli)
+    CHOICE=$(printf "🎨 1. Rangni tanlash\n🌊 2. Effektni tanlash\n💡 3. Yorqinlikni sozlash\n⚙️ 4. Effekt tezligini sozlash\n😎 5. Tayyor rejimlar\n📴 6. O'chirish\n❌ 7. Chiqish" | fzf \
+        --height 15 \
+        --layout=reverse \
+        --border=rounded \
+        --header=" ⚡ ASUS TUF RGB BOSHQARUVI ⚡ 
+ Hozirgi holat: 
+ ▪ Effekt: $disp_mode 
+ ▪ Rang: #$COLOR 
+ ▪ Yorqinlik: $BRIGHTNESS% 
+ ▪ Tezlik: $SPEED " \
+        --prompt="▶ Tanlang: " \
+        --pointer="▶" \
+        --color="border:#bd93f9,header:#8be9fd,prompt:#50fa7b,pointer:#ffb86c")
+
+    case "$CHOICE" in
+        *"1. Rangni"*)
+            COLOR_CHOICE=$(printf "🔴 Qizil (FF0000)\n🟢 Yashil (00FF00)\n🔵 Ko'k (0000FF)\n⚪ Oq (FFFFFF)\n🟡 Sariq (FFFF00)\n🟣 Siyohrang (800080)\n🌊 Havo rang (00FFFF)\n🍊 Olovrang (FF8C00)\n🌸 Pushti (FF1493)\n🌙 Tungi (1A0000)\n🖌️ Maxsus HEX kod kiritish..." | fzf --height 15 --layout=reverse --border=rounded --prompt="▶ Qaysi rangni xohlaysiz?: ")
+            
+            if [[ "$COLOR_CHOICE" == *"Maxsus HEX"* ]]; then
+                echo -e "\e[38;5;51mRang kodini HEX formatida kiriting (masalan, FF0000):\e[0m"
+                read -p "➔ #" hex_input
+                if [[ $hex_input =~ ^[0-9A-Fa-f]{6}$ ]]; then
+                    COLOR="${hex_input^^}"
+                    [[ "$MODE" == "Spectrum Cycle" ]] && MODE="Static" # Kamalakda rang bo'lmaydi, statikka o'tamiz
+                    apply_rgb
+                else
+                    echo -e "\e[31m❌ Xato HEX kod kiritdingiz!\e[0m"
+                    sleep 1
+                fi
+            elif [ -n "$COLOR_CHOICE" ]; then
+                COLOR=$(echo "$COLOR_CHOICE" | grep -o -P '(?<=\().*(?=\))')
+                [[ "$MODE" == "Spectrum Cycle" ]] && MODE="Static"
+                apply_rgb
+            fi
+            ;;
+            
+        *"2. Effektni"*)
+            EFFECT_CHOICE=$(printf "🟢 Statik (Faqat bitta rang doim yonib turadi)\n🌈 Kamalak (O'zi turli ranglarga aylanadi)\n🌬️ Nafas olish (Asta sekin o'chib yonadi)\n⚡ Miltillash (Tez yonib o'chadi)" | fzf --height 10 --layout=reverse --border=rounded --prompt="▶ Qaysi effekt?: ")
+            
+            if [[ "$EFFECT_CHOICE" == *"Statik"* ]]; then MODE="Static"; apply_rgb; fi
+            if [[ "$EFFECT_CHOICE" == *"Kamalak"* ]]; then MODE="Spectrum Cycle"; apply_rgb; fi
+            if [[ "$EFFECT_CHOICE" == *"Nafas"* ]]; then MODE="Breathing"; apply_rgb; fi
+            if [[ "$EFFECT_CHOICE" == *"Miltillash"* ]]; then MODE="Flashing"; apply_rgb; fi
+            ;;
+            
+        *"3. Yorqinlikni"*)
+            BRIGHT_CHOICE=$(printf "🌕 100%% (Juda yorqin)\n🌔 75%% (O'rtacha yorqin)\n🌓 50%% (Normal)\n🌒 25%% (Xira)\n🌑 0%% (O'chiq)" | fzf --height 9 --layout=reverse --border=rounded --prompt="▶ Yorqinlik darajasi: ")
+            if [ -n "$BRIGHT_CHOICE" ]; then
+                # Foiz raqamini ajratib olish
+                BRIGHTNESS=$(echo "$BRIGHT_CHOICE" | grep -o -P '[0-9]+(?=%)')
+                apply_rgb
+            fi
+            ;;
+            
+        *"4. Effekt tezligini"*)
+            SPEED_CHOICE=$(printf "🚀 Tez (90)\n🚶 O'rtacha (50)\n🐌 Sekin (15)" | fzf --height 7 --layout=reverse --border=rounded --prompt="▶ Qanchalik tez ishlasin?: ")
+            if [ -n "$SPEED_CHOICE" ]; then
+                SPEED=$(echo "$SPEED_CHOICE" | grep -o -P '(?<=\().*(?=\))')
+                apply_rgb
+            fi
+            ;;
+            
+        *"5. Tayyor rejimlar"*)
+            PRESET=$(printf "👾 Hacker (Yashil Nafas)\n🩸 Qonli (Qizil Miltillash)\n🥶 Muz (Och ko'k Nafas)\n🦄 Unicorn (Pushti Nafas)" | fzf --height 10 --layout=reverse --border=rounded --prompt="▶ Rejimni tanlang: ")
+            case "$PRESET" in
+                *"Hacker"*) MODE="Breathing"; COLOR="00FF00"; SPEED="30"; BRIGHTNESS="100"; apply_rgb ;;
+                *"Qonli"*) MODE="Flashing"; COLOR="FF0000"; SPEED="80"; BRIGHTNESS="100"; apply_rgb ;;
+                *"Muz"*) MODE="Breathing"; COLOR="00FFFF"; SPEED="20"; BRIGHTNESS="100"; apply_rgb ;;
+                *"Unicorn"*) MODE="Breathing"; COLOR="FF1493"; SPEED="40"; BRIGHTNESS="100"; apply_rgb ;;
+            esac
+            ;;
+            
+        *"6. O'chirish"*)
+            MODE="Static"
+            COLOR="000000"
+            BRIGHTNESS="0"
+            apply_rgb
+            ;;
+            
+        *"7. Chiqish"|"")
+            clear
+            exit 0
+            ;;
+    esac
+done
