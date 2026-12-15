@@ -40,4 +40,41 @@ elif command -v gm >/dev/null 2>&1; then
 else
     ffmpeg -nostdin -loglevel error -y -i "$src" -vf "scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080" -q:v 3 "$tmp"
 fi
-mv -f "$tmp" "$OUT"
+
+# Darken only where text sits: left side (clock, greeting, password) and the bottom status row.
+# The rest of the photo stays sharp. Pure Pillow; without it the plain resized image is used.
+if ! python3 -I - "$tmp" "$OUT" <<'PY'
+import os, sys
+try:
+    from PIL import Image, ImageChops
+except ImportError:
+    sys.exit(1)
+
+src, dst = sys.argv[1], sys.argv[2]
+img = Image.open(src).convert("RGB")
+W, H = img.size
+
+def ramp(stops, n):
+    """piecewise-linear alpha (0..255) over n samples; stops = [(pos 0..1, alpha 0..1)]"""
+    out = []
+    for i in range(n):
+        t = i / max(n - 1, 1)
+        a = stops[-1][1]
+        for (p0, a0), (p1, a1) in zip(stops, stops[1:]):
+            if t <= p1:
+                a = a0 + (a1 - a0) * ((t - p0) / (p1 - p0) if p1 > p0 else 0)
+                break
+        out.append(round(255 * a))
+    return out
+
+row = Image.new("L", (W, 1)); row.putdata(ramp([(0, .58), (.32, .40), (.62, .10), (.80, 0), (1, 0)], W))
+col = Image.new("L", (1, H)); col.putdata(ramp([(0, 0), (.78, 0), (1, .50)], H))
+mask = ImageChops.screen(row.resize((W, H)), col.resize((W, H)))   # 1-(1-a)(1-b)
+out = dst + ".new.jpg"
+Image.composite(Image.new("RGB", (W, H), (0, 0, 0)), img, mask).save(out, "JPEG", quality=90)
+os.replace(out, dst)
+os.remove(src)
+PY
+then
+    mv -f "$tmp" "$OUT"
+fi
