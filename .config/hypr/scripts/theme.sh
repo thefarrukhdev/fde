@@ -142,6 +142,8 @@ case "$cmd" in
         apply_matugen "${2:-}" "${3:-}"
         ;;
     apply-on-wallpaper)
+        # lock-screen background follows the wallpaper in every mode
+        "$HOME/.config/hypr/scripts/lock_bg.sh" "$(resolve_wallpaper "${2:-}")" >/dev/null 2>&1 9>&- &
         if [[ "$(current_mode)" == "matugen" ]]; then
             apply_matugen "${2:-}" "--quiet"
         fi

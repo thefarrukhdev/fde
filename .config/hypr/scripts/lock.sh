@@ -17,6 +17,9 @@ if $wipe; then
     wl-copy --primary --clear 2>/dev/null || true
 fi
 
+# Make sure a wallpaper-based lock background exists (cheap no-op when it does)
+"$HOME/.config/hypr/scripts/lock_bg.sh" --ensure >/dev/null 2>&1 || true
+
 # Reset keyboard layout to English (index 0) so pam_faillock isn't triggered by RU/UZ layout
 hyprctl switchxkblayout all 0 >/dev/null 2>&1 || true
 
