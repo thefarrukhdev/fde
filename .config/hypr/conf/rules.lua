@@ -128,3 +128,10 @@ hl.window_rule({
     float = true,
     center = true,
 })
+
+-- 5. Dolphin: soft glass (matches kitty/rofi). Remove this block to go back to solid.
+hl.window_rule({
+    name = "dolphin-glass",
+    match = { class = "^(org\\.kde\\.dolphin)$" },
+    opacity = "0.88 0.84",
+})
