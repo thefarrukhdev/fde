@@ -4,7 +4,7 @@ Hello AI Assistant! If the user asks you to "set up my system" or "install my do
 
 ## 1. Package Installation (Official Repos)
 Install essential packages via `pacman`:
-`hyprland waybar kitty rofi swaync cliphist grim slurp wl-clipboard hyprlock hypridle hyprsunset hyprpicker brightnessctl playerctl upower jq psmisc eza zoxide bat fzf neovim starship polkit-gnome rtkit xdg-desktop-portal-hyprland xdg-desktop-portal-gtk blueman nm-connection-editor pavucontrol qt5ct qt6ct kvantum adw-gtk-theme nautilus btop fastfetch libnotify wf-recorder tesseract tesseract-data-eng quickshell cava matugen imagemagick ffmpeg zsh zsh-autosuggestions zsh-syntax-highlighting ttf-firacode-nerd ttf-jetbrains-mono-nerd ttf-nerd-fonts-symbols otf-font-awesome git`
+`hyprland waybar kitty rofi swaync cliphist grim slurp wl-clipboard hyprlock hypridle hyprsunset hyprpicker brightnessctl playerctl upower jq psmisc eza zoxide bat fzf neovim starship polkit-gnome rtkit xdg-desktop-portal-hyprland xdg-desktop-portal-gtk blueman nm-connection-editor pavucontrol qt5ct qt6ct kvantum adw-gtk-theme dolphin kio-extras ffmpegthumbs papirus-icon-theme btop fastfetch libnotify wf-recorder tesseract tesseract-data-eng quickshell cava matugen imagemagick graphicsmagick libvips python-pillow openrgb nwg-displays ffmpeg fzf zsh zsh-autosuggestions zsh-syntax-highlighting ttf-firacode-nerd ttf-jetbrains-mono-nerd ttf-nerd-fonts-symbols otf-font-awesome git`
 
 ## 2. AUR Packages (`yay`)
 If `yay` is missing, clone `https://aur.archlinux.org/yay-bin.git` and build it, then install:
@@ -19,7 +19,17 @@ Link dotfiles from this repository into `~/` and `~/.config/`:
 - Note: Update absolute home paths in `qt5ct/qt5ct.conf` and `qt6ct/qt6ct.conf` if deploying for a username other than `farrukh`, and update `waypaper/config.ini` `wallpaper =` on first run if using a different image path.
 - Link `.config/starship.toml` and `.config/code-flags.conf` into `~/.config/`
 - Link `.config/Code/User/settings.json` into `~/.config/Code/User/settings.json`
+- Link `.local/bin/rgb-panel` into `~/.local/bin/` (keyboard backlight controller, used by `hypr/scripts/rgb_restore.sh` and `kbd_sync.py`; uses the `openrgb` package, or an extracted AppImage at `~/.local/share/OpenRGB/squashfs-root/`).
+- **Copy, do not symlink** (KDE apps rewrite these files): `.config/{kdeglobals,dolphinrc,mimeapps.list}` into `~/.config/` and `.local/share/color-schemes/MidnightSlate.colors` into `~/.local/share/color-schemes/`. Dolphin is the file manager (`SUPER+E`, started with `QT_QPA_PLATFORMTHEME=kde`); Qt apps are styled by Kvantum (`widgetStyle=kvantum`, theme `MidnightSlate`).
 - Link `.config/systemd/user/{awww.service,quickshell.service,battery-notify.service,media-notify.service}` and `.config/systemd/user/{waybar,swaync,hypridle}.service.d/*.conf` into `~/.config/systemd/user/`
 
 ## 4. Services & Shell
 Enable system services (`bluetooth`, `NetworkManager`, `rtkit-daemon`, `sddm`) and user services (`awww.service`, `quickshell.service`, `hypridle.service`, `waybar.service`, `swaync.service`, `battery-notify.service`, `media-notify.service`), and set the default shell to `zsh`.
+
+## 5. First run
+- Wallpapers are not stored in git (170 MB): run `scripts/fetch-wallpapers.sh` to re-download the Wallhaven picks into `~/Pictures/Wallpapers/`; put any other images there too. The picker (`SUPER+W`) builds its own thumbnails (`hyprquickpaper/cache.sh`, needs `magick`, `gm`, `vipsthumbnail` or `ffmpeg`).
+- Theme: `~/.config/hypr/scripts/theme.sh preset midnight-slate` (static default; the tracked colour files are already this preset). `SUPER+ALT+T` toggles to wallpaper-driven Matugen colours; `theme.sh` then also recolours Kvantum (`kvantum_sync.py`) and the keyboard backlight (`kbd_sync.py`). Both read pristine bases from `fde-presets/`; never edit `~/.config/Kvantum/MidnightSlate/` by hand, edit `fde-presets/kvantum-base/` instead.
+- Bar: `SUPER+ALT+M` toggles Waybar between the top bar and the Caelestia-style left rail (`waybar/modes/{top,left}`). The rounded screen frame for the left rail is `quickshell/ScreenFrame.qml` (loaded from `shell.qml`; keep its constants in sync with `gaps_out`, `rounding`, `rounding_power` and the Waybar `width`).
+- Keyboard: run `rgb-panel --restore` once to create `~/.config/rgb_last_config`; `kbd_sync.py` only changes the colour of an existing config. Needs the `openrgb` udev rules (shipped by the package).
+- Monitors: `hypr/monitors.lua` is machine-specific (written by `nwg-displays`) and is intentionally not tracked; `hypr/conf/monitors.lua` is the portable default.
+- Not tracked on purpose: generated palette files while Matugen mode is active (`colors.*`, `theme.json`, rofi/swaync/kitty/btop colours), `waypaper/config.ini` wallpaper path, screenshots PNG originals (README uses the `.webp` copies).
