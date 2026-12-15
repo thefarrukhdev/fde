@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Set an image as the desktop wallpaper, the lock screen image, or both (used by the Dolphin menu).
+# Usage: fde-set-wallpaper {desktop|lock|both} <image>
+set -euo pipefail
+
+mode="${1:-}"; img="${2:-}"
+[[ -f "$img" ]] || { echo "fde-set-wallpaper: not a file: $img" >&2; exit 1; }
+img=$(realpath "$img")
+
+lock()    { "$HOME/.config/hypr/scripts/lock_bg.sh" --set "$img"; }
+desktop() { "$HOME/.config/quickshell/hyprquickpaper/commands.sh" "$img" fade 1; }
+
+case "$mode" in
+    desktop) desktop ;;
+    lock)    lock; notify-send -u low -t 3000 "Lock screen" "$(basename "$img")" 2>/dev/null || true ;;
+    both)    lock; desktop ;;   # lock first, so the theme refresh triggered by the wallpaper keeps it
+    *) echo "usage: fde-set-wallpaper {desktop|lock|both} <image>" >&2; exit 2 ;;
+esac

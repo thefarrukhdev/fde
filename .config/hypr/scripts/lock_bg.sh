@@ -3,20 +3,31 @@
 # (a 5K original would make hyprlock slow to start). Usage:
 #   lock_bg.sh <image>     always (re)generate from <image>
 #   lock_bg.sh --ensure    generate only if missing (or the custom image is newer)
+#   lock_bg.sh --set <img> use <img> as the lock image from now on (Dolphin menu does this)
+#   lock_bg.sh --follow    forget the custom image, follow the wallpaper again
 #
-# Custom lock image: drop any jpg/png/webp into ~/Pictures/LockScreen/ (newest file wins) and run
-# `lock_bg.sh`. It then overrides the wallpaper. Empty the folder to follow the wallpaper again.
+# Custom lock image = the newest of: the image chosen with --set, or any jpg/png/webp dropped into
+# ~/Pictures/LockScreen/. It overrides the wallpaper until --follow (and the folder) is emptied.
 set -euo pipefail
 
 OUT="$HOME/.cache/fde/lock-bg.jpg"
 LOCK_DIR="${FDE_LOCK_DIR:-$HOME/Pictures/LockScreen}"
-mkdir -p "$(dirname "$OUT")"
+STATE_DIR="${FDE_STATE_DIR:-$HOME/.local/state/fde}"
+POINTER="$STATE_DIR/lock-image"
+mkdir -p "$(dirname "$OUT")" "$STATE_DIR"
 
-# newest image in the custom folder, or nothing
+# custom image: newest of the --set pointer and the folder; prints nothing when there is none
 custom_image() {
-    [[ -d "$LOCK_DIR" ]] || return 0
-    find "$LOCK_DIR" -maxdepth 1 -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) \
-        -printf '%T@ %p\n' 2>/dev/null | sort -rn | head -n 1 | cut -d' ' -f2- || true
+    {
+        if [[ -s "$POINTER" ]]; then
+            local p; p=$(<"$POINTER")
+            [[ -f "$p" ]] && printf '%s %s\n' "$(stat -c %Y.0 "$POINTER")" "$p"
+        fi
+        if [[ -d "$LOCK_DIR" ]]; then
+            find "$LOCK_DIR" -maxdepth 1 -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) \
+                -printf '%T@ %p\n' 2>/dev/null
+        fi
+    } | sort -rn | head -n 1 | cut -d' ' -f2- || true
 }
 
 current_wallpaper() {
@@ -32,6 +43,15 @@ current_wallpaper() {
     printf '%s\n' "$c"
 }
 
+case "${1:-}" in
+    --set)
+        [[ -f "${2:-}" ]] || { echo "lock_bg: --set needs an image file" >&2; exit 1; }
+        printf '%s\n' "$(realpath "$2")" > "$POINTER"
+        shift; set -- "" ;;
+    --follow)
+        : > "$POINTER"
+        shift; set -- "" ;;
+esac
 custom=$(custom_image)
 case "${1:-}" in
     --ensure)

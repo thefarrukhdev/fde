@@ -1,0 +1,22 @@
+[Desktop Entry]
+Type=Service
+MimeType=image/jpeg;image/png;image/webp;
+Actions=fdeDesktop;fdeLock;fdeBoth;
+X-KDE-Submenu=Set as Wallpaper
+X-KDE-Priority=TopLevel
+Icon=preferences-desktop-wallpaper
+
+[Desktop Action fdeDesktop]
+Name=Desktop
+Icon=video-display
+Exec=fde-set-wallpaper desktop %f
+
+[Desktop Action fdeLock]
+Name=Lock screen
+Icon=system-lock-screen
+Exec=fde-set-wallpaper lock %f
+
+[Desktop Action fdeBoth]
+Name=Both
+Icon=preferences-desktop-wallpaper
+Exec=fde-set-wallpaper both %f
