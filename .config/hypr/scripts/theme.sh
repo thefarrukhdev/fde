@@ -56,7 +56,22 @@ resolve_wallpaper() {
     printf '%s\n' "$candidate"
 }
 
+sync_kvantum() {
+    # Kvantum (Dolphin and every other Qt app) is static SVG: recolour it from the active palette.
+    local sync="${XDG_CONFIG_HOME:-$HOME/.config}/hypr/scripts/kvantum_sync.py"
+    [[ -x "$sync" ]] && "$sync" >/dev/null 2>&1 || true
+}
+
+sync_keyboard() {
+    # Keyboard backlight follows the palette (see kbd_sync.py; opt out: touch ~/.config/fde-presets/kbd-sync.off).
+    # Runs in the background and without our flock fd, so a theme switch never waits for OpenRGB.
+    local sync="${XDG_CONFIG_HOME:-$HOME/.config}/hypr/scripts/kbd_sync.py"
+    [[ -x "$sync" ]] && { "$sync" 9>&- >>"$CACHE_DIR/kbd-sync.log" 2>&1 & } || true
+}
+
 reload_apps() {
+    sync_kvantum
+    sync_keyboard
     command -v hyprctl >/dev/null 2>&1 && hyprctl reload >/dev/null 2>&1 || true
     pkill -SIGUSR1 -x kitty >/dev/null 2>&1 || true
     pkill -SIGUSR2 -x waybar >/dev/null 2>&1 || true
@@ -89,6 +104,7 @@ apply_preset() {
     install -m 644 "$src/quickshell-theme.json"  "$cfg/quickshell/hyprquickpaper/theme.json"
 
     printf 'midnight-slate\n' > "$MODE_FILE"
+    unset FDE_THEME_IMAGE
     reload_apps
     if [[ "${2:-}" != "--quiet" ]]; then
         notify_theme "Theme: Midnight Slate" "Doimiy yuqori-kontrastli qorong'u mavzu yoqildi"
@@ -110,6 +126,7 @@ apply_matugen() {
     fi
 
     printf 'matugen\n' > "$MODE_FILE"
+    export FDE_THEME_IMAGE="$img"   # kbd_sync.py takes the keyboard colour from the picture itself
     reload_apps
     if [[ "$silent" != "--quiet" ]]; then
         notify_theme "Theme: Matugen (Dynamic)" "Ranglar moslashtirildi: $(basename "$img")"
