@@ -1,13 +1,17 @@
 /* =============================================================================
- * WAYBAR CSS - "PREMIUM GLASS CAPSULES"
+ * WAYBAR CSS: glass capsules (original shape), cleaned up.
+ * - one type family, no italics
+ * - no glow / text-shadow / overshoot animations
+ * - fixed module widths so values changing never shift neighbours
+ * Colors come from colors.css (matugen / theme.sh).
  * ============================================================================= */
 
 @import "colors.css";
 
 * {
-    font-family: "JetBrainsMono Nerd Font", "Fira Sans", "Font Awesome 7 Free", sans-serif;
-    font-size: 13px;
-    font-weight: 600;
+    font-family: "Fira Sans", "JetBrainsMono Nerd Font", "Font Awesome 7 Free", sans-serif;
+    font-size: 13.5px;
+    font-weight: 500;
     border: none;
     border-radius: 0;
     min-height: 0;
@@ -19,9 +23,7 @@ window#waybar {
     background: transparent;
 }
 
-/* 
- * THE MAIN CAPSULES (Glassmorphism & Pill Shape)
- */
+/* THE MAIN CAPSULES */
 #leftcapsule, .modules-center, .modules-right {
     background: alpha(@surface, 0.96);
     border: 1px solid alpha(@primary, 0.35);
@@ -32,252 +34,121 @@ window#waybar {
 
 #leftcapsule { margin-left: 4px; }
 .modules-center { margin-left: 10px; margin-right: 10px; }
-.modules-right { margin-right: 0px; }
 
-/* Base pill geometry & anchor shadow for zero-jitter capsule modules */
-#workspaces, #custom-cava, #mpris, #clock, #tray, #idle_inhibitor, #custom-powerprofile, #custom-recorder,
-#cpu, #memory, #language, #bluetooth, #network, #pulseaudio, #backlight, #battery, #custom-power {
-    padding: 2px 7px;
-    margin: 0px 3px;
+/* Base module geometry */
+#workspaces, #mpris, #clock, #tray, #idle_inhibitor, #custom-powerprofile, #custom-recorder,
+#cpu, #memory, #language, #bluetooth, #network, #pulseaudio, #backlight, #battery,
+#custom-more, #custom-power {
+    padding: 2px 9px;
+    margin: 0 2px;
     color: @on_surface;
     border-radius: 14px;
-    box-shadow: 0 0 0 alpha(@primary, 0);
+    transition: background-color 150ms ease, color 150ms ease;
 }
 
-/* Targeted liquid transitions (omit Cava/text modules to prevent 18Hz GTK3 relayout CPU churn) */
-#custom-os, #custom-infinity, #workspaces button, #custom-power {
-    transition: background-color 220ms cubic-bezier(0.34, 1.56, 0.64, 1),
-                border-color 200ms ease,
-                border-radius 260ms cubic-bezier(0.34, 1.56, 0.64, 1),
-                box-shadow 240ms cubic-bezier(0.34, 1.56, 0.64, 1),
-                padding 260ms cubic-bezier(0.34, 1.56, 0.64, 1),
-                margin 260ms cubic-bezier(0.34, 1.56, 0.64, 1),
-                color 180ms ease;
-}
+/* Fixed widths: changing values must not move neighbours */
+#pulseaudio, #backlight { min-width: 58px; }
+#battery { min-width: 58px; }
+#cpu, #memory { min-width: 56px; }
+#language { min-width: 26px; }
 
-#clock, #mpris, #idle_inhibitor, #custom-powerprofile, #custom-recorder,
-#cpu, #memory, #language, #bluetooth, #network, #pulseaudio, #backlight, #battery {
-    transition: background-color 220ms cubic-bezier(0.34, 1.56, 0.64, 1),
-                border-radius 240ms cubic-bezier(0.34, 1.56, 0.64, 1),
-                box-shadow 240ms cubic-bezier(0.34, 1.56, 0.64, 1),
-                color 180ms ease;
-}
-
-#custom-cava {
-    transition: none;
-}
-
-/* Hover highlight without layout shift for status & media pills */
+/* Hover */
 #clock:hover, #mpris:hover, #custom-recorder:not(.idle):hover,
 #idle_inhibitor:hover, #custom-powerprofile:hover, #cpu:hover, #memory:hover,
-#language:hover, #bluetooth:hover, #network:hover, #pulseaudio:hover, #backlight:hover, #battery:hover {
-    background: alpha(@on_surface, 0.15);
-    border-radius: 24px;
-    box-shadow: 0 0 10px alpha(@primary, 0.25);
+#language:hover, #bluetooth:hover, #network:hover, #pulseaudio:hover,
+#backlight:hover, #battery:hover, #custom-more:hover {
+    background: alpha(@on_surface, 0.12);
 }
 
-/* Tactile press squash for clickable status & media pills (omit telemetry-only modules) */
-#clock:active, #mpris:active, #custom-recorder:not(.idle):active,
-#idle_inhibitor:active, #custom-powerprofile:active,
+#clock:active, #mpris:active, #idle_inhibitor:active, #custom-powerprofile:active,
 #language:active, #bluetooth:active, #network:active, #pulseaudio:active, #backlight:active {
-    background: alpha(@primary, 0.26);
-    border-radius: 12px;
-    box-shadow: 0 0 6px alpha(@primary, 0.18);
+    background: alpha(@primary, 0.24);
 }
 
-/* --- STANDALONE OS LOGO (Arch logosi) --- */
+/* OS logo */
 #custom-os {
     background: transparent;
     color: @primary;
     font-size: 22px;
-    padding: 0px 8px 0px 4px;
-    margin: 4px 2px 0px 2px;
+    padding: 0 8px 0 4px;
+    margin: 4px 2px 0 2px;
     border-radius: 16px;
-    box-shadow: 0 0 0 alpha(@primary, 0);
-    text-shadow: 0px 4px 8px rgba(0, 0, 0, 0.7);
+    transition: background-color 150ms ease;
 }
-#custom-os:hover {
-    background: alpha(@primary, 0.14);
-    padding: 0px 10px 0px 6px;
-    margin: 4px 0px 0px 0px;
-    border-radius: 22px;
-    color: @on_primary_container;
-    box-shadow: 0 0 12px alpha(@primary, 0.35);
-    text-shadow: 0px 0px 15px alpha(@primary, 0.9);
-}
-#custom-os:active {
-    background: alpha(@primary, 0.26);
-    padding: 0px 7px 0px 3px;
-    margin: 4px 3px 0px 3px;
-    border-radius: 12px;
-    box-shadow: 0 0 6px alpha(@primary, 0.2);
-}
+#custom-os:hover { background: alpha(@primary, 0.14); }
+#custom-os:active { background: alpha(@primary, 0.26); }
 
-#custom-infinity {
-    font-family: "JetBrainsMono Nerd Font Propo", sans-serif;
-    font-weight: 400;
-    background: alpha(@surface, 0.96);
-    border: 1px solid alpha(@primary, 0.35);
-    border-radius: 20px;
-    color: @primary;
-    font-size: 15px;
-    padding: 1px 13px;
-    margin: 4px 3px 0px 8px;
-    box-shadow: 0 0 0 alpha(@primary, 0);
-    text-shadow: 0px 0px 6px alpha(@primary, 0.3);
-}
-#custom-infinity:hover {
-    background: alpha(@primary, 0.18);
-    border-color: @primary;
-    border-radius: 50px;
-    padding: 1px 16px;
-    margin: 4px 0px 0px 5px;
-    color: @on_primary_container;
-    box-shadow: 0 0 12px alpha(@primary, 0.4);
-    text-shadow: 0px 0px 12px alpha(@primary, 0.85);
-}
-#custom-infinity:active {
-    background: alpha(@primary, 0.28);
-    border-color: @primary;
-    border-radius: 14px;
-    padding: 1px 11px;
-    margin: 4px 5px 0px 10px;
-    box-shadow: 0 0 6px alpha(@primary, 0.25);
-}
-
-/* --- LEFT CAPSULE (Workspaces, Cava & MPRIS) --- */
+/* Workspaces */
+#workspaces { padding: 0 2px; margin: 0; }
 #workspaces button {
     color: alpha(@on_surface, 0.85);
-    padding: 1px 9px;
-    margin: 2px 3px;
+    padding: 1px 10px;
+    margin: 2px 2px;
     border-radius: 12px;
-    box-shadow: 0 0 0 alpha(@primary, 0);
+    transition: background-color 150ms ease, color 150ms ease;
 }
-#workspaces button.empty {
-    color: alpha(@on_surface, 0.35);
-}
+#workspaces button.empty { color: alpha(@on_surface, 0.4); }
 #workspaces button:hover:not(.active) {
-    background: alpha(@on_surface, 0.15);
+    background: alpha(@on_surface, 0.12);
     color: @on_surface;
-    padding: 1px 11px;
-    margin: 2px 1px;
-    border-radius: 20px;
-    box-shadow: 0 0 10px alpha(@primary, 0.25);
-}
-#workspaces button:active:not(.active) {
-    background: alpha(@primary, 0.24);
-    color: @on_surface;
-    padding: 1px 8px;
-    margin: 2px 4px;
-    border-radius: 10px;
-    box-shadow: 0 0 6px alpha(@primary, 0.2);
 }
 #workspaces button.active {
     background: alpha(@primary, 0.22);
     color: @primary;
     font-weight: 700;
-    padding: 1px 14px;
-    border-radius: 20px;
-    box-shadow: 0 0 12px alpha(@primary, 0.3);
-    text-shadow: 0px 0px 8px alpha(@primary, 0.4);
 }
-#workspaces button.active:hover {
-    background: alpha(@primary, 0.3);
-    padding: 1px 16px;
-    margin: 2px 1px;
-    box-shadow: 0 0 14px alpha(@primary, 0.45);
-}
-#workspaces button.active:active {
-    background: alpha(@primary, 0.36);
-    padding: 1px 12px;
-    margin: 2px 5px;
-    border-radius: 13px;
-    box-shadow: 0 0 8px alpha(@primary, 0.3);
-}
-#workspaces button.urgent {
-    color: @error;
-    text-shadow: 0px 0px 6px alpha(@error, 0.5);
-}
+#workspaces button.urgent { color: @error; }
 
-#custom-cava {
-    color: @primary;
-    padding: 2px 6px;
-    font-size: 12px;
-    letter-spacing: 1px;
-    text-shadow: 0px 0px 6px alpha(@primary, 0.35);
-}
-#custom-cava:not(.idle):hover {
-    background: alpha(@primary, 0.14);
-    border-radius: 20px;
-}
-#custom-cava.idle, #custom-recorder.idle {
-    padding: 0;
-    margin: 0;
-    box-shadow: none;
-}
-
+/* Media */
 #mpris {
     color: @secondary;
+    margin-left: 6px;
+    border-left: 1px solid alpha(@outline_variant, 0.9);
+    border-radius: 0 14px 14px 0;
+    padding-left: 14px;
 }
 
-/* --- CENTER CAPSULE --- */
+/* Clock */
 #clock {
     color: @primary;
-    font-weight: 700;
-    font-size: 13.5px;
-    text-shadow: 0px 0px 6px alpha(@primary, 0.3);
-}
-#clock:hover {
-    background: alpha(@primary, 0.16);
-    box-shadow: 0 0 12px alpha(@primary, 0.32);
+    font-weight: 600;
+    font-feature-settings: "tnum";
 }
 
-/* --- RIGHT CAPSULE --- */
-#cpu, #memory { color: @secondary; }
-#idle_inhibitor { color: alpha(@on_surface, 0.65); }
-#idle_inhibitor.activated, #custom-powerprofile.balanced, #network, #backlight, #battery.charging {
+/* Status colours */
+#cpu, #memory, #custom-more, .more-child { color: @secondary; }
+#idle_inhibitor { color: alpha(@on_surface, 0.7); }
+#idle_inhibitor.activated, #custom-powerprofile.balanced, #battery.charging, #bluetooth.connected, #network, #backlight {
     color: @primary;
 }
 #custom-powerprofile.quiet { color: @secondary; }
 #custom-powerprofile.performance { color: @error; }
+#bluetooth.off, #bluetooth.disabled { color: alpha(@on_surface, 0.5); }
+#network.disconnected, #network.disabled { color: @error; }
+#pulseaudio, #battery.warning:not(.charging) { color: @tertiary; }
+#pulseaudio.muted { color: alpha(@on_surface, 0.55); }
+#language { font-weight: 600; }
+#battery.critical:not(.charging) {
+    color: @error;
+    animation: blink 1.2s ease-in-out infinite alternate;
+}
 #custom-recorder.recording {
     color: @error;
     font-weight: 700;
     animation: blink 1s ease-in-out infinite alternate;
 }
-#pulseaudio, #battery.warning { color: @tertiary; }
-#battery.critical:not(.charging) {
-    color: @error;
-    animation: blink 1.2s ease-in-out infinite alternate;
-    text-shadow: 0px 0px 8px alpha(@error, 0.7);
-}
+#custom-recorder.idle { padding: 0; margin: 0; }
 
-/* --- POWER BUTTON --- */
+/* Power */
 #custom-power {
     color: @error;
     font-size: 16px;
-    margin: 0px 2px 0px 6px;
     padding: 2px 10px;
-    border-radius: 14px;
-    box-shadow: 0 0 0 alpha(@error, 0);
+    margin: 0 2px 0 6px;
 }
-#custom-power:hover {
-    background: alpha(@error, 0.2);
-    padding: 2px 12px;
-    margin: 0px 0px 0px 4px;
-    border-radius: 24px;
-    box-shadow: 0 0 12px alpha(@error, 0.38);
-    text-shadow: 0px 0px 10px alpha(@error, 0.85);
-}
-#custom-power:active {
-    background: alpha(@error, 0.32);
-    padding: 2px 9px;
-    margin: 0px 3px 0px 7px;
-    border-radius: 12px;
-    box-shadow: 0 0 6px alpha(@error, 0.25);
-}
+#custom-power:hover { background: alpha(@error, 0.20); }
+#custom-power:active { background: alpha(@error, 0.32); }
 
-/* --- ANIMATSIYALAR --- */
 @keyframes blink {
     to {
         background-color: alpha(@error, 0.25);
@@ -285,25 +156,20 @@ window#waybar {
     }
 }
 
-/* --- TOOLTIPS (Modern Glassmorphism & High-Def Typography) --- */
+/* Tooltips */
 tooltip, tooltip.background {
     background: alpha(@surface, 0.98);
     border: 1px solid alpha(@primary, 0.4);
     border-radius: 14px;
     box-shadow: none;
 }
-
-tooltip {
-    padding: 2px;
-}
-
+tooltip { padding: 2px; }
 tooltip decoration {
     background: transparent;
     border: none;
     box-shadow: none;
     border-radius: 14px;
 }
-
 tooltip label {
     font-family: "JetBrainsMono Nerd Font", "FiraCode Nerd Font", monospace;
     font-size: 13px;
@@ -311,3 +177,15 @@ tooltip label {
     color: @on_surface;
     padding: 8px 14px;
 }
+
+/* Live download speed (MB/s): fixed width so changing digits never shift neighbours */
+#custom-netspeed {
+    padding: 2px 9px;
+    margin: 0 2px;
+    min-width: 104px;
+    color: @on_surface;
+    border-radius: 14px;
+    font-feature-settings: "tnum";
+    transition: background-color 150ms ease;
+}
+#custom-netspeed:hover { background: alpha(@on_surface, 0.12); }

@@ -1,0 +1,295 @@
+{
+  "layer": "top",
+  "position": "left",
+  "margin-top": 0,
+  "margin-left": 0,
+  "margin-right": 0,
+  "margin-bottom": 0,
+  "spacing": 0,
+  "modules-left": [
+    "custom/os",
+    "hyprland/workspaces"
+  ],
+  "modules-center": [
+    "hyprland/window"
+  ],
+  "modules-right": [
+    "custom/recorder",
+    "tray",
+    "group/more",
+    "group/datetime",
+    "group/status",
+    "custom/power"
+  ],
+  "group/more": {
+    "orientation": "vertical",
+    "drawer": {
+      "transition-duration": 250,
+      "children-class": "more-child",
+      "transition-left-to-right": false,
+      "click-to-reveal": false
+    },
+    "modules": [
+      "custom/more",
+      "custom/netspeed",
+      "cpu",
+      "memory",
+      "mpris",
+      "custom/powerprofile",
+      "idle_inhibitor",
+      "backlight"
+    ]
+  },
+  "custom/more": {
+    "format": "<span size='130%'>󰇙</span>",
+    "tooltip": true,
+    "align": 0.5,
+    "justify": "center",
+    "tooltip-format": "Qo'shimcha: CPU, RAM, tezlik, musiqa, yorqinlik"
+  },
+  "custom/os": {
+    "format": "",
+    "tooltip": false,
+    "on-click": "pkill -x rofi || rofi -show drun",
+    "align": 0.5,
+    "justify": "center"
+  },
+  "custom/recorder": {
+    "exec": "~/.config/hypr/scripts/record.sh --status",
+    "return-type": "json",
+    "signal": 8,
+    "on-click": "~/.config/hypr/scripts/record.sh"
+  },
+  "idle_inhibitor": {
+    "format": "{icon}",
+    "format-icons": {
+      "activated": "󰅶",
+      "deactivated": "󰾪"
+    },
+    "tooltip-format-activated": "Uyqu bloklangan (Idle Inhibitor: ON)",
+    "tooltip-format-deactivated": "Oddiy rejim (Idle Inhibitor: OFF)"
+  },
+  "custom/powerprofile": {
+    "exec": "~/.config/hypr/scripts/power_profile.sh --status",
+    "return-type": "json",
+    "interval": 15,
+    "signal": 9,
+    "on-click": "~/.config/hypr/scripts/power_profile.sh next"
+  },
+  "hyprland/workspaces": {
+    "on-click": "activate",
+    "on-scroll-up": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e+1\" })'",
+    "on-scroll-down": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e-1\" })'",
+    "disable-scroll": false,
+    "all-outputs": true,
+    "format": "{icon}",
+    "persistent-workspaces": {
+      "1": [],
+      "2": [],
+      "3": [],
+      "4": [],
+      "5": []
+    },
+    "format-icons": {
+      "default": "",
+      "empty": "",
+      "active": "",
+      "urgent": ""
+    }
+  },
+  "cpu": {
+    "interval": 5,
+    "format": "<span size='130%'></span>\n<span size='95%'>{usage}</span>",
+    "tooltip": true,
+    "tooltip-format": "  Protsessor (CPU)\n───────────────────────\n• Yuklama:       {usage}%\n• Chastota:      {avg_frequency} GHz",
+    "on-click": "kitty --class floating-btop -e btop",
+    "on-click-right": "gnome-system-monitor"
+  },
+  "memory": {
+    "interval": 5,
+    "format": "<span size='130%'>󰍛</span>\n<span size='95%'>{percentage}</span>",
+    "tooltip-format": "󰍛  Tezkor Xotira (RAM)\n───────────────────────\n• Band xotira:   {used:0.1f} GB\n• Jami hajm:     {total:0.1f} GB\n• Bandlik:       {percentage}%",
+    "on-click": "kitty --class floating-btop -e btop",
+    "on-click-right": "gnome-system-monitor"
+  },
+  "tray": {
+    "icon-size": 18,
+    "spacing": 8,
+    "ignore-list": [
+      "nm-applet",
+      "blueman",
+      "Network"
+    ]
+  },
+  "hyprland/language": {
+    "format": "{}",
+    "format-en": "EN",
+    "format-ru": "RU",
+    "format-uz": "UZ",
+    "tooltip-format": "  Klaviatura Tili\n───────────────────────\n• Joriy tartib:  {}",
+    "on-click": "hyprctl switchxkblayout current next"
+  },
+  "bluetooth": {
+    "format": "<span size='130%'>󰂯</span>",
+    "format-off": "<span size='130%'>󰂲</span>",
+    "format-disabled": "<span size='130%'>󰂲</span>",
+    "format-connected": "<span size='130%'>󰂱</span>",
+    "tooltip-format": "  Bluetooth\n───────────────────────\n• Qurilma:  {controller_alias}\n• Manzil:   {controller_address}",
+    "tooltip-format-connected": "  Bluetooth ({num_connections} ta)\n───────────────────────\n{device_enumerate}",
+    "tooltip-format-enumerate-connected": "• {device_alias}\t({device_address})",
+    "tooltip-format-enumerate-connected-battery": "• {device_alias}\t󰥉 {device_battery_percentage}%",
+    "on-click": "~/.config/hypr/scripts/bluetooth_menu.sh",
+    "on-click-right": "blueman-manager"
+  },
+  "custom/netspeed": {
+    "exec": "~/.config/hypr/scripts/netspeed.sh --vertical",
+    "return-type": "json",
+    "format": "{}",
+    "tooltip": true,
+    "on-click": "kitty --class floating-btop -e btop"
+  },
+  "network": {
+    "format-wifi": "<span size='130%'>󰤨</span>",
+    "format-ethernet": "<span size='130%'>󰈀</span>",
+    "format-disconnected": "󰤭",
+    "format-disabled": "󰤭",
+    "interval": 5,
+    "tooltip-format-wifi": "󰤨  {essid}\n───────────────────────\n• Signal:       {signalStrength}%\n• IP manzil:    {ipaddr}\n• Yuklash (⬇):  {bandwidthDownBytes}\n• Jo'natish (⬆): {bandwidthUpBytes}\n• Chap tugma:   Tarmoqlar menyusi\n• O'ng tugma:   Wi-Fi yoqish / o'chirish",
+    "tooltip-format-ethernet": "󰈀  {ifname}\n───────────────────────\n• IP manzil:    {ipaddr}\n• Yuklash (⬇):  {bandwidthDownBytes}\n• Jo'natish (⬆): {bandwidthUpBytes}\n• Chap tugma:   Tarmoqlar menyusi\n• O'ng tugma:   Wi-Fi yoqish / o'chirish",
+    "tooltip-format-disconnected": "󰤭  Tarmoqqa ulanmagan\n───────────────────────\n• Chap tugma:   Tarmoqlar menyusi\n• O'ng tugma:   Wi-Fi yoqish / o'chirish",
+    "tooltip-format-disabled": "󰤭  Wi-Fi o'chirilgan\n───────────────────────\n• Chap tugma:   Tarmoqlar menyusi\n• O'ng tugma:   Wi-Fi yoqish / o'chirish",
+    "on-click": "/usr/bin/networkmanager_dmenu",
+    "on-click-right": "~/.config/hypr/scripts/wifi_toggle.sh"
+  },
+  "pulseaudio": {
+    "format": "<span size='130%'>{icon}</span>\n<span size='95%'>{volume}</span>",
+    "format-muted": "<span size='130%'>󰝟</span>\n<span size='95%'>Mute</span>",
+    "tooltip-format": "{icon}  Ovoz Boshqaruvi\n───────────────────────\n• Balandlik:    {volume}%\n• Chiqish:      {desc}",
+    "tooltip-format-muted": "󰝟  Ovoz O'chirilgan\n───────────────────────\n• Chiqish:      {desc}",
+    "format-icons": {
+      "default": [
+        "󰕿",
+        "󰖀",
+        "󰕾"
+      ]
+    },
+    "on-click": "pavucontrol",
+    "on-scroll-up": "wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+",
+    "on-scroll-down": "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"
+  },
+  "backlight": {
+    "device": "intel_backlight",
+    "format": "<span size='130%'>{icon}</span>\n<span size='95%'>{percent}</span>",
+    "tooltip-format": "{icon}  Ekran Yorug'ligi\n───────────────────────\n• Daraja:       {percent}%",
+    "format-icons": [
+      "󰃞",
+      "󰃟",
+      "󰃠"
+    ],
+    "on-scroll-up": "brightnessctl set +5%",
+    "on-scroll-down": "brightnessctl set 5%-"
+  },
+  "battery": {
+    "bat": "BAT1",
+    "adapter": "ACAD",
+    "interval": 10,
+    "states": {
+      "warning": 30,
+      "critical": 15
+    },
+    "format": "<span size='130%'>{icon}</span>\n<span size='95%'>{capacity}</span>",
+    "format-charging": "<span size='130%'>󰂄</span>\n<span size='95%'>{capacity}</span>",
+    "format-plugged": "<span size='130%'>󰚥</span>\n<span size='95%'>{capacity}</span>",
+    "format-icons": [
+      "󰂎",
+      "󰁺",
+      "󰁼",
+      "󰁾",
+      "󰂀",
+      "󰁹"
+    ],
+    "tooltip-format": "󰁹  Batareya\n───────────────────────\n• Zaryad:       {capacity}%\n• Qolgan vaqt:  {time}",
+    "tooltip-format-charging": "󰂄  Quvvatlanmoqda\n───────────────────────\n• Zaryad:       {capacity}%\n• To'lish vaqti: {time}",
+    "tooltip-format-plugged": "󰚥  Tarmoqqa Ulangan\n───────────────────────\n• Zaryad:       {capacity}%"
+  },
+  "custom/power": {
+    "format": "<span size='130%'>󰐥</span>",
+    "tooltip": false,
+    "on-click": "qs ipc call powermenu toggle || pkill -x wlogout || wlogout",
+    "align": 0.5,
+    "justify": "center"
+  },
+  "width": 58,
+  "mpris": {
+    "format": "<span size='130%'>{status_icon}</span>",
+    "format-paused": "<span size='130%'>{status_icon}</span>",
+    "tooltip-format": "  Musiqa Pleyeri\n───────────────────────\n• Ijrochi:  {artist}\n• Nomi:     {title}\n• Albom:    {album}",
+    "status-icons": {
+      "playing": "󰐊",
+      "paused": "󰏤"
+    },
+    "dynamic-len": 60,
+    "dynamic-order": [
+      "artist",
+      "title"
+    ],
+    "on-click": "playerctl play-pause",
+    "on-click-right": "playerctl next"
+  },
+  "group/datetime": {
+    "orientation": "vertical",
+    "modules": [
+      "clock#date",
+      "clock#time"
+    ]
+  },
+  "group/status": {
+    "orientation": "vertical",
+    "modules": [
+      "network",
+      "bluetooth",
+      "hyprland/language",
+      "pulseaudio",
+      "battery"
+    ]
+  },
+  "hyprland/window": {
+    "format": "{class}",
+    "rotate": 90,
+    "max-length": 22,
+    "separate-outputs": true,
+    "icon": false,
+    "rewrite": {
+      "^$": "󰍹  Desktop",
+      "^google-chrome.*": "Chrome",
+      "^kitty.*": "Kitty",
+      "^org\\.telegram\\.desktop": "Telegram",
+      "^code.*": "VS Code",
+      "^org\\.gnome\\.(.*)": "$1"
+    },
+    "tooltip": false,
+    "align": 0.5,
+    "justify": "center"
+  },
+  "clock#date": {
+    "format": "{:%a\n%d}",
+    "tooltip-format": "<tt><small>{calendar}</small></tt>",
+    "on-click": "qs ipc call calendar toggle || gnome-calendar",
+    "calendar": {
+      "mode": "month",
+      "mode-mon-col": 3,
+      "on-scroll": 1,
+      "format": {
+        "months": "<span color='#adc6ff'><b>{}</b></span>",
+        "days": "<span color='#e2e2e9'><b>{}</b></span>",
+        "weeks": "<span color='#bfc6dc'><b>W{}</b></span>",
+        "weekdays": "<span color='#debcdf'><b>{}</b></span>",
+        "today": "<span color='#ffb4ab'><b><u>{}</u></b></span>"
+      }
+    }
+  },
+  "clock#time": {
+    "format": "{:%H\n%M}",
+    "tooltip-format": "{:%A, %d %B %Y}"
+  }
+}

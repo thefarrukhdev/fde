@@ -1,0 +1,182 @@
+/* =============================================================================
+ * WAYBAR (LEFT MODE): slim vertical rail, modelled on the Caelestia shell bar.
+ *   top    : logo, workspaces (dots + filled active circle)
+ *   middle : active window title, rotated 90 degrees
+ *   bottom : tray, clock (date / time), status pill (wifi, bt, lang, volume, battery), power
+ * Hover drawer (the "..." tile) keeps cpu / ram / netspeed / media / power profile / idle / brightness.
+ * All colours come from colors.css (matugen), so the rail follows the wallpaper.
+ * Edit this file, not ~/.config/waybar/style.css (bar_mode.sh copies the chosen mode folder into place).
+ * Previous design: modes/left-classic/.
+ * ============================================================================= */
+
+@import "colors.css";
+
+* {
+    font-family: "Fira Sans", "JetBrainsMono Nerd Font", "Font Awesome 7 Free", sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    border: none;
+    border-radius: 0;
+    min-height: 0;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+}
+
+/* Solid, same colour as the screen frame drawn by ~/.config/quickshell/ScreenFrame.qml */
+window#waybar {
+    background: @surface;
+}
+
+.modules-left   { padding: 8px 0 0 0; }
+.modules-center { padding: 0; }
+.modules-right  { padding: 0 0 8px 0; }
+
+/* ---------- Pills ---------- */
+#workspaces, #datetime, #status, #tray, #more {
+    background: alpha(@surface_container_high, 0.85);
+    border: 1px solid alpha(@outline_variant, 0.55);
+    border-radius: 21px;
+    margin: 4px 8px;
+    padding: 4px 0;
+}
+
+/* ---------- Tiles ---------- */
+#network, #bluetooth, #language, #pulseaudio, #battery,
+#mpris, #custom-netspeed, #cpu, #memory, #idle_inhibitor, #custom-powerprofile, #backlight,
+#custom-more, #custom-recorder {
+    padding: 6px 0;
+    margin: 0 4px;
+    color: @on_surface_variant;
+    border-radius: 10px;
+    transition: background-color 150ms ease, color 150ms ease;
+}
+
+#network:hover, #bluetooth:hover, #language:hover, #pulseaudio:hover, #battery:hover,
+#mpris:hover, #custom-netspeed:hover, #cpu:hover, #memory:hover, #idle_inhibitor:hover,
+#custom-powerprofile:hover, #backlight:hover, #custom-more:hover {
+    background: alpha(@on_surface, 0.10);
+    color: @on_surface;
+}
+
+#network, #bluetooth, #pulseaudio, #battery { font-size: 14px; font-weight: 600; }
+#custom-netspeed { font-size: 12px; font-feature-settings: "tnum"; }
+#language { font-weight: 700; font-size: 12px; letter-spacing: 0.4px; }
+
+/* ---------- Logo ---------- */
+#custom-os {
+    color: @primary;
+    font-size: 22px;
+    padding: 8px 0;
+    margin: 0 8px;
+    min-width: 42px;
+    border-radius: 14px;
+    transition: background-color 150ms ease;
+}
+#custom-os:hover { background: alpha(@primary, 0.14); }
+
+/* ---------- Workspaces: dots, with a filled circle for the active one ---------- */
+#workspaces button {
+    color: @on_surface_variant;
+    min-width: 24px;
+    min-height: 24px;
+    padding: 0;
+    margin: 3px 9px;
+    border-radius: 99px;
+    font-size: 9px;
+    transition: background-color 150ms ease, color 150ms ease;
+}
+#workspaces button.empty { color: alpha(@on_surface_variant, 0.65); font-size: 6px; }
+#workspaces button:hover:not(.active) {
+    background: alpha(@on_surface, 0.12);
+    color: @on_surface;
+}
+#workspaces button.active {
+    background: @primary;
+    color: @on_primary;
+    font-size: 9px;
+}
+#workspaces button.urgent { background: alpha(@error, 0.9); color: @on_error; }
+
+/* ---------- Active window (rotated title) ---------- */
+#window {
+    color: alpha(@on_surface_variant, 0.9);
+    font-size: 13px;
+    padding: 0 8px;
+}
+window#waybar.empty #window { color: alpha(@on_surface_variant, 0.7); }
+
+/* ---------- Clock: date over time, with a hairline between ---------- */
+#clock {
+    color: @on_surface;
+    font-weight: 600;
+    font-feature-settings: "tnum";
+    padding: 4px 0;
+}
+#clock.date { font-size: 13px; color: @on_surface_variant; }
+#clock.time {
+    font-size: 15px;
+    margin: 2px 8px 0 8px;
+    padding-top: 6px;
+    border-top: 1px solid alpha(@outline_variant, 0.7);
+}
+
+/* ---------- Accent = state only ---------- */
+#mpris.playing, #bluetooth.connected, #idle_inhibitor.activated,
+#custom-powerprofile.balanced { color: @primary; }
+#custom-powerprofile.performance, #network.disconnected, #network.disabled { color: @error; }
+#bluetooth.off, #bluetooth.disabled, #pulseaudio.muted { color: alpha(@on_surface_variant, 0.7); }
+#battery.charging, #battery.plugged { color: #7bd88f; }
+#battery.warning:not(.charging) { color: #f2b84b; }
+#battery.critical:not(.charging) {
+    color: @error;
+    animation: blink 1.2s ease-in-out infinite alternate;
+}
+#custom-recorder.recording {
+    color: @error;
+    font-weight: 700;
+    animation: blink 1s ease-in-out infinite alternate;
+}
+#custom-recorder.idle { padding: 0; margin: 0; }
+
+/* ---------- Drawer toggle + power ---------- */
+#custom-more { padding: 6px 0; margin: 0 4px; min-width: 32px; }
+.more-child { color: @on_surface_variant; }
+#custom-power {
+    color: @error;
+    padding: 9px 0;
+    margin: 4px 8px 0 8px;
+    min-width: 42px;
+    border-radius: 14px;
+    transition: background-color 150ms ease;
+}
+#custom-power:hover { background: alpha(@error, 0.18); }
+
+@keyframes blink {
+    to {
+        background-color: alpha(@error, 0.25);
+        color: @error;
+    }
+}
+
+/* ---------- Tooltips ---------- */
+tooltip, tooltip.background {
+    background: alpha(@surface, 0.98);
+    border: 1px solid alpha(@primary, 0.4);
+    border-radius: 14px;
+    box-shadow: none;
+}
+tooltip { padding: 2px; }
+tooltip decoration {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    border-radius: 14px;
+}
+tooltip label {
+    font-family: "JetBrainsMono Nerd Font", "FiraCode Nerd Font", monospace;
+    font-size: 13px;
+    font-weight: 500;
+    color: @on_surface;
+    padding: 8px 14px;
+}
