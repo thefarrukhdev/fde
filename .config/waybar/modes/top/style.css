@@ -65,15 +65,21 @@ window#waybar {
     background: alpha(@primary, 0.24);
 }
 
-/* OS logo */
+/* OS logo: no background; a soft dark halo keeps the glyph readable on any wallpaper.
+   os_glint.sh adds .glint for ~1.6 s every ~20 s: near-white + bloom, like the boot splash. */
 #custom-os {
     background: transparent;
     color: @primary;
     font-size: 22px;
-    padding: 0 8px 0 4px;
+    padding: 0 6px;
     margin: 4px 2px 0 2px;
     border-radius: 16px;
-    transition: background-color 150ms ease;
+    text-shadow: 0 0 4px alpha(@surface, 0.95), 0 1px 2px alpha(@surface, 0.9);
+    transition: background-color 150ms ease, color 900ms ease, text-shadow 900ms ease;
+}
+#custom-os.glint {
+    color: mix(@primary, #ffffff, 0.88);
+    text-shadow: 0 0 6px alpha(@primary, 0.85), 0 0 3px alpha(@primary, 0.8), 0 1px 2px alpha(@surface, 0.9);
 }
 #custom-os:hover { background: alpha(@primary, 0.14); }
 #custom-os:active { background: alpha(@primary, 0.26); }

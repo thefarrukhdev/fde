@@ -61,7 +61,9 @@
   },
 
   "custom/os": {
-    "format": "",
+    "exec": "~/.config/hypr/scripts/os_glint.sh",
+    "return-type": "json",
+    "format": "{}",
     "tooltip": false,
     "on-click": "pkill -x rofi || rofi -show drun"
   },
