@@ -8,7 +8,7 @@
         },
         "padding": {
             "top": 0,
-            "right": 5,
+            "right": 3,
             "left": 2
         }
     },
@@ -24,6 +24,8 @@
         "disableLinewrap": true
     },
     "modules": [
+        "break",
+        "break",
         "break",
         {
             "type": "title",

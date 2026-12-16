@@ -15,9 +15,27 @@ export PATH="$BUN_INSTALL/bin:$PATH"
 # Go initialization
 export PATH="$PATH:/usr/local/go/bin:$HOME/.go/bin"
 
-# FNM (Fast Node Manager - Node.js version manager)
+# FNM (Fast Node Manager) - lazy: `fnm env` costs ~50 ms, so the default Node is put
+# on PATH directly and the full init (per-directory version switching) runs only when
+# needed: first `fnm` call, or a cd into a dir with .node-version / .nvmrc / package.json.
 if command -v fnm >/dev/null 2>&1; then
-    eval "$(fnm env --use-on-cd)"
+    _fnm_default_bin="${FNM_DIR:-$HOME/.local/share/fnm}/aliases/default/bin"
+    [[ -d $_fnm_default_bin ]] && path=("$_fnm_default_bin" $path)
+    unset _fnm_default_bin
+
+    _fnm_lazy_init() {
+        add-zsh-hook -d chpwd _fnm_lazy_hook 2>/dev/null
+        unfunction _fnm_lazy_hook fnm 2>/dev/null
+        eval "$(command fnm env --use-on-cd)"
+    }
+    _fnm_lazy_hook() {
+        [[ -f .node-version || -f .nvmrc || -f package.json ]] && _fnm_lazy_init
+    }
+    fnm() { _fnm_lazy_init; command fnm "$@" }
+
+    autoload -U add-zsh-hook
+    add-zsh-hook chpwd _fnm_lazy_hook
+    _fnm_lazy_hook      # shell opened inside a Node project
 fi
 
 # Direnv (Auto load .envrc / .env per directory)

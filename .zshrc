@@ -4,14 +4,47 @@
 
 # History Config
 HISTFILE=~/.zsh_history
-HISTSIZE=10000
-SAVEHIST=10000
+HISTSIZE=50000
+SAVEHIST=50000
 setopt appendhistory
 setopt sharehistory
 setopt hist_ignore_all_dups
+setopt hist_ignore_space      # commands starting with a space are not saved
+setopt hist_reduce_blanks
 
 # Emacs bindings
 bindkey -e
+
+# Home / End / Delete / Ctrl+arrows (kitty sends xterm sequences; emacs mode lacks them)
+bindkey '^[[H'    beginning-of-line
+bindkey '^[[F'    end-of-line
+bindkey '^[[1~'   beginning-of-line
+bindkey '^[[4~'   end-of-line
+bindkey '^[[3~'   delete-char
+bindkey '^[[1;5C' forward-word
+bindkey '^[[1;5D' backward-word
+bindkey '^[[1;3C' forward-word
+bindkey '^[[1;3D' backward-word
+bindkey '^H'      backward-kill-word          # Ctrl+Backspace
+bindkey '^[[3;5~' kill-word                   # Ctrl+Delete
+
+# Completion: cached dump (full rebuild at most once a day), menu, case-insensitive
+autoload -Uz compinit
+() {
+    local dump="${XDG_CACHE_HOME:-$HOME/.cache}/zsh/zcompdump"
+    [[ -d ${dump:h} ]] || mkdir -p "${dump:h}"
+    setopt local_options extended_glob
+    if [[ -n $dump(#qN.mh+24) ]]; then
+        compinit -d "$dump"
+    else
+        compinit -C -d "$dump"
+    fi
+}
+zstyle ':completion:*' menu select
+zstyle ':completion:*' matcher-list 'm:{a-z}={A-Z}' 'r:|[._-]=* r:|=*'
+zstyle ':completion:*' list-colors ${(s.:.)LS_COLORS}
+zstyle ':completion:*' use-cache yes
+zstyle ':completion:*' cache-path "${XDG_CACHE_HOME:-$HOME/.cache}/zsh/zcompcache"
 
 # =============================================================================
 # ALIASLAR (Super Developer Commands)
@@ -54,6 +87,12 @@ eval "$(zoxide init zsh)"
 
 # Initialize Starship (Cross-shell prompt)
 eval "$(starship init zsh)"
+
+# Blank line between prompts, but not above the first one (starship add_newline would add it there too)
+_fde_first_prompt=1
+_fde_prompt_gap() { if (( _fde_first_prompt )); then _fde_first_prompt=0; else print; fi }
+autoload -Uz add-zsh-hook
+add-zsh-hook precmd _fde_prompt_gap
 
 # Terminal ochilganda Arch logotipi bilan tizim ma'lumotlarini chiqarish
 # fastfetch # commented out for cleaner terminal startup
@@ -101,10 +140,10 @@ agy-rotate() {
 }
 
 
-# Antigravity: Auto-load active API key
-OUTPUT=$(python3 ~/.local/bin/agy-rotate-helper.py --current 2>/dev/null)
-if [[ $OUTPUT == *"ECHO_KEY:"* ]]; then
-    export GEMINI_API_KEY=$(echo "$OUTPUT" | grep "ECHO_KEY:" | cut -d":" -f2-)
+# Antigravity: Auto-load active API key (jq instead of python3: saves ~45 ms per shell)
+if command -v jq >/dev/null 2>&1 && [[ -r ~/.gemini/api_keys.json ]]; then
+    GEMINI_API_KEY=$(jq -r '.keys[(.current_index // 0)].key // empty' ~/.gemini/api_keys.json 2>/dev/null)
+    [[ -n $GEMINI_API_KEY ]] && export GEMINI_API_KEY || unset GEMINI_API_KEY
 fi
 
 alias chats="agy-sessions"

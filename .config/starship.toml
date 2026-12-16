@@ -3,7 +3,7 @@
 # Automatically follows Kitty's Midnight Slate & Matugen ANSI colors
 # =============================================================================
 
-add_newline = true
+add_newline = false  # blank line between prompts comes from _fde_prompt_gap (.zshrc): none above the very first prompt
 scan_timeout = 1000
 
 format = """
