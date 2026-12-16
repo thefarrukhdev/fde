@@ -39,3 +39,17 @@ color14               {{ "#a4daff" | to_color | harmonize: {{colors.primary.defa
 # white
 color7                {{colors.on_surface_variant.default.hex}}
 color15               {{colors.on_surface.default.hex}}
+
+# Tab bar and window borders follow the wallpaper too
+tab_bar_background          {{colors.surface_container_lowest.default.hex}}
+active_tab_foreground       {{colors.on_primary_container.default.hex}}
+active_tab_background       {{colors.primary_container.default.hex}}
+inactive_tab_foreground     {{colors.on_surface_variant.default.hex}}
+inactive_tab_background     {{colors.surface_container.default.hex}}
+active_border_color         {{colors.primary.default.hex}}
+inactive_border_color       {{colors.outline_variant.default.hex}}
+bell_border_color           {{colors.tertiary.default.hex}}
+mark1_foreground            {{colors.surface.default.hex}}
+mark1_background            {{colors.primary.default.hex}}
+mark2_foreground            {{colors.surface.default.hex}}
+mark2_background            {{colors.tertiary.default.hex}}
