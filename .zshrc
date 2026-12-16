@@ -3,6 +3,9 @@
 # =============================================================================
 
 # History Config
+# PATH without duplicates (nested shells, repeated exports)
+typeset -U path PATH
+
 HISTFILE=~/.zsh_history
 HISTSIZE=50000
 SAVEHIST=50000
@@ -80,6 +83,23 @@ alias gp="git push"
 # =============================================================================
 # Plugins & Initialization
 # =============================================================================
+# Autosuggestions: history first, then completion; Ctrl+Space accepts. Skip long pastes.
+ZSH_AUTOSUGGEST_STRATEGY=(history completion)
+ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE=200
+ZSH_HIGHLIGHT_MAXLENGTH=300
+bindkey '^ ' autosuggest-accept
+
+# fzf: fd instead of find (fast, honours .gitignore); same palette as the terminal
+_fde_fd_ex="--exclude .git --exclude node_modules --exclude .cache --exclude .npm --exclude .cargo/registry --exclude .rustup --exclude .local/share/Trash"
+export FZF_DEFAULT_COMMAND="fd --type f --hidden --follow $_fde_fd_ex"
+export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
+export FZF_ALT_C_COMMAND="fd --type d --hidden --follow $_fde_fd_ex"
+unset _fde_fd_ex
+export FZF_DEFAULT_OPTS='--height=40% --layout=reverse --border=sharp --info=inline --color=16'
+
+# kitty: make ssh carry terminfo/shell integration so remote hosts do not choke on xterm-kitty
+[[ $TERM == xterm-kitty ]] && alias ssh='kitten ssh'
+
 [ -f /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh ] && source /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
 
 # Initialize Zoxide (Smarter cd)
@@ -153,3 +173,6 @@ alias chats="agy-sessions"
 
 # opencode
 export PATH=/home/farrukh/.opencode/bin:$PATH
+
+# Personal coach (separate folder, own CLAUDE.md and memory)
+alias coach='cd ~/Coach && claude'
