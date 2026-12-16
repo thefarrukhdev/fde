@@ -17,7 +17,7 @@ Link dotfiles from this repository into `~/` and `~/.config/`:
 - Link `.zshrc`, `.zshrc_custom`, `.bashrc`, `.gtkrc-2.0`, `.Xresources` into `~/`
 - Link `.config/{hypr,waybar,swaync,rofi,wlogout,kitty,quickshell,cava,fde-presets,matugen,mpv,qt5ct,qt6ct,Kvantum,btop,fastfetch,gtk-3.0,gtk-4.0,waypaper,environment.d,networkmanager-dmenu,xdg-desktop-portal}` into `~/.config/`
 - Note: Update absolute home paths in `qt5ct/qt5ct.conf` and `qt6ct/qt6ct.conf` if deploying for a username other than `farrukh`, and update `waypaper/config.ini` `wallpaper =` on first run if using a different image path.
-- Link `.config/starship.toml` and `.config/code-flags.conf` into `~/.config/`
+- Link `.config/starship.toml`, `.config/code-flags.conf` and `.config/chrome-flags.conf` into `~/.config/` (the google-chrome launcher reads the last one)
 - Link `.config/Code/User/settings.json` into `~/.config/Code/User/settings.json`
 - Link `.local/bin/rgb-panel` into `~/.local/bin/` (keyboard backlight controller, used by `hypr/scripts/rgb_restore.sh` and `kbd_sync.py`; uses the `openrgb` package, or an extracted AppImage at `~/.local/share/OpenRGB/squashfs-root/`).
 - Link `.local/bin/fde-set-wallpaper` into `~/.local/bin/` and `.local/share/kio/servicemenus/fde-wallpaper.desktop` into `~/.local/share/kio/servicemenus/` (Dolphin right-click > Set as Wallpaper > Desktop / Lock screen / Both). Hide Plasma's own, non-working entry: `kwriteconfig6 --file kservicemenurc --group Show --key wallpaperfileitemaction false`, then restart Dolphin.
