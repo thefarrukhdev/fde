@@ -13,6 +13,8 @@ LIST=(
   "wanderer-cumulus-meadow.jpg|3q3j6y|jpg"
   "autumn-forest-path.jpg|3q5mx9|jpg"
   "fuji-sakura-sunrise.jpg|5ymyz7|jpg"
+  "matterhorn-triangle-mono-lake.jpg|42pzk6|jpg"
+  "matterhorn-triangle-blue-valley.png|0je7o5|png"
   "fuji-city-lights-night.jpg|9ogmjw|jpg"
   "anime-clouds-white-building.jpg|gwdyl7|jpg"
   "snowy-lake-cabin.jpg|gwmo13|jpg"
