@@ -105,6 +105,22 @@ window#waybar {
 }
 #workspaces button.urgent { color: @error; }
 
+/* Running apps (wlr/taskbar): icons only, active window tinted; hidden when nothing is open */
+#taskbar {
+    margin-left: 6px;
+    padding: 0 0 0 8px;
+    border-left: 1px solid alpha(@outline_variant, 0.9);
+}
+#taskbar.empty { margin: 0; padding: 0; border: none; }
+#taskbar button {
+    padding: 1px 7px;
+    margin: 2px 1px;
+    border-radius: 12px;
+    transition: background-color 150ms ease;
+}
+#taskbar button:hover { background: alpha(@on_surface, 0.12); }
+#taskbar button.active { background: alpha(@primary, 0.22); }
+
 /* Media */
 #mpris {
     color: @secondary;

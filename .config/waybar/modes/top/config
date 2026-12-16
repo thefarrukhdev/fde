@@ -33,6 +33,7 @@
     "orientation": "horizontal",
     "modules": [
       "hyprland/workspaces",
+      "wlr/taskbar",
       "mpris"
     ]
   },
@@ -120,6 +121,16 @@
     "tooltip-format": "󰍛  Tezkor Xotira (RAM)\n───────────────────────\n• Band xotira:   {used:0.1f} GB\n• Jami hajm:     {total:0.1f} GB\n• Bandlik:       {percentage}%",
     "on-click": "kitty --class floating-btop -e btop",
     "on-click-right": "gnome-system-monitor"
+  },
+
+  "wlr/taskbar": {
+    "format": "{icon}",
+    "icon-size": 18,
+    "icon-theme": "Papirus-Dark",
+    "tooltip-format": "{title}",
+    "on-click": "activate",
+    "on-click-middle": "close",
+    "all-outputs": true
   },
 
   "mpris": {
