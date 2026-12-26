@@ -4,7 +4,7 @@ set -euo pipefail
 source "$(dirname "$0")/notify/lib.sh"
 
 get_profile() {
-    asusctl profile get 2>/dev/null | awk -F': ' '/Active profile:/ { print $2; exit }'
+    asusctl profile get 2>/dev/null | awk -F': ' '/Active profile:/ { print $2 }'
 }
 
 if [[ "${1:-}" == "--status" ]]; then

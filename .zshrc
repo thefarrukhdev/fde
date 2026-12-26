@@ -53,10 +53,10 @@ zstyle ':completion:*' cache-path "${XDG_CACHE_HOME:-$HOME/.cache}/zsh/zcompcach
 # ALIASLAR (Super Developer Commands)
 # =============================================================================
 # Eza (ls o'rniga zamonaviy va chiroyli ikonkalik ro'yxat)
-alias ls="eza -a --icons --group-directories-first"
-alias ll="eza -la --icons --group-directories-first"
-alias l="eza -l --icons --group-directories-first"
-alias tree="eza --tree --icons"
+alias ls="eza -a --icons=auto --group-directories-first"
+alias ll="eza -la --icons=auto --group-directories-first"
+alias l="eza -l --icons=auto --group-directories-first"
+alias tree="eza --tree --icons=auto"
 
 # Tezkor harakatlanish
 alias ..="cd .."
