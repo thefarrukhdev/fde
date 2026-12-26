@@ -6,4 +6,5 @@ ShellRoot {
     PowerMenu {}
     CalendarWeatherPopup {}
     ScreenFrame {}
+    WaybarWeather {}
 }

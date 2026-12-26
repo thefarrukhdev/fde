@@ -29,6 +29,13 @@ hl.bind(mainMod .. " + C", hl.dsp.exec_cmd("hyprpicker -a"))
 hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("swaync-client -t -sw"))
 hl.bind(mainMod .. "+SHIFT+N", hl.dsp.exec_cmd("~/.config/hypr/scripts/nightlight.sh"))
 
+-- Waybar Weather Toggles (~/.config/quickshell/WaybarWeather.qml); A follows the weather outside
+hl.bind(mainMod .. "+ALT+N", hl.dsp.exec_cmd("qs ipc call weather snow"))
+hl.bind(mainMod .. "+ALT+R", hl.dsp.exec_cmd("qs ipc call weather rain"))
+hl.bind(mainMod .. "+ALT+Y", hl.dsp.exec_cmd("qs ipc call weather stars"))
+hl.bind(mainMod .. "+ALT+U", hl.dsp.exec_cmd("qs ipc call weather aurora"))
+hl.bind(mainMod .. "+ALT+A", hl.dsp.exec_cmd("qs ipc call weather auto"))
+
 -- 2. Window Management (Close, Fullscreen, Float, Pin, Focus, Move, Swap, Resize)
 hl.bind(mainMod .. " + Q", hl.dsp.window.close())
 hl.bind(mainMod .. "+SHIFT+Q", hl.dsp.window.kill())
