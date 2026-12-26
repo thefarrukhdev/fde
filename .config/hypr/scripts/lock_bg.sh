@@ -68,7 +68,7 @@ case "${src,,}" in *.mp4|*.mkv|*.webm|*.mov|*.gif) echo "lock_bg: unsupported so
 
 tmp="$OUT.tmp.jpg"
 if command -v vipsthumbnail >/dev/null 2>&1; then
-    vipsthumbnail "$src" --size 1920x1080 --smartcrop attention -o "$tmp[Q=88,strip]" 2>/dev/null
+    vipsthumbnail "$src" --size 1920x1080 --smartcrop attention -o "${tmp}[Q=88,strip]" 2>/dev/null
 elif command -v magick >/dev/null 2>&1; then
     magick "$src" -resize 1920x1080^ -gravity center -extent 1920x1080 -strip -quality 88 "$tmp"
 elif command -v gm >/dev/null 2>&1; then
