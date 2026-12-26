@@ -1,5 +1,5 @@
 /*
- * Wi-Fi menu (networkmanager-dmenu): dropdown under the bar, top-right.
+ * Wi-Fi (wifi_menu.py) and Bluetooth menus: dropdown under the bar, top-right.
  * Colors come from colors.rasi (matugen / theme.sh).
  */
 @theme "~/.config/rofi/colors.rasi"
@@ -26,7 +26,7 @@ window {
 
 mainbox {
     spacing:            0.5em;
-    children:           [ "inputbar", "listview" ];
+    children:           [ "inputbar", "message", "listview" ];
 }
 
 inputbar {
@@ -37,8 +37,17 @@ inputbar {
     children:           [ "textbox-wifi", "entry" ];
 }
 
+message {
+    padding:            0.3em 0.85em;
+}
+
+textbox {
+    text-color:         @on-surface;
+}
+
 textbox-wifi {
     expand:             false;
+    width:              1.6em;
     str:                "󰤨";
     font:               "JetBrainsMono Nerd Font 13";
     text-color:         @primary;
@@ -56,7 +65,7 @@ entry {
 }
 
 listview {
-    lines:              9;
+    lines:              12;
     spacing:            0.2em;
     scrollbar:          false;
     dynamic:            true;
@@ -75,7 +84,14 @@ element alternate.normal {
     text-color:         @on-surface;
 }
 
-element selected.normal {
+element normal.active,
+element alternate.active {
+    background-color:   transparent;
+    text-color:         @primary;
+}
+
+element selected.normal,
+element selected.active {
     background-color:   @primary-container;
     text-color:         @on-primary-container;
 }
