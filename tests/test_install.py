@@ -48,6 +48,23 @@ class InstallTest(unittest.TestCase):
         missing = [path for path in tracked_home_files() if not (self.home / path).exists()]
         self.assertEqual(missing, [], "add these to the lists in scripts/install.sh")
 
+    def test_tracked_links_stay_inside_the_repository(self) -> None:
+        # A link into somebody's home directory works on their machine and nowhere else.
+        def git(*args: str) -> str:
+            return subprocess.run(
+                ["git", "-C", str(REPO), *args], capture_output=True, text=True, check=True
+            ).stdout
+
+        for entry in git("ls-files", "-s", "-z").split("\0"):
+            if not entry.startswith("120000 "):
+                continue
+            path = entry.split("\t", 1)[1]
+            target = git("cat-file", "-p", f":{path}")
+            with self.subTest(path=path):
+                self.assertFalse(os.path.isabs(target), target)
+                resolved = os.path.normpath(os.path.join(os.path.dirname(path), target))
+                self.assertFalse(resolved.startswith(".."), target)
+
     def test_existing_files_are_kept_in_a_backup(self) -> None:
         (self.home / ".zshrc").write_text("mine\n")
         (self.home / ".config" / "hypr").mkdir(parents=True)
