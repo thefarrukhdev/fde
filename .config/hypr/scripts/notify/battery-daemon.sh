@@ -16,9 +16,10 @@ detect_battery_device() {
 
 readonly BATTERY_DEVICE="$(detect_battery_device)"
 readonly POLL_INTERVAL_SEC=60
+readonly ALERT_SOUND="/usr/share/sounds/freedesktop/stereo/dialog-warning.oga"
 
 # Alert thresholds (in %). Sorted ascending so lowest threshold wins on startup/resume.
-declare -ra THRESHOLDS=(5 10 20)
+declare -ra THRESHOLDS=(5 10 20 30)
 last_notified_threshold=100
 
 fire_alert() {
@@ -33,11 +34,20 @@ fire_alert() {
             "🟠  Batareya kam: ${pct}%" \
             "Tez orada zaryadga ulang!" \
             "critical" 8000 "$NOTIFY_TAG_BATTERY"
-    else
+    elif (( pct <= 20 )); then
         notify_alert "battery-caution" \
             "🟡  Batareya: ${pct}%" \
             "Zaryadga ulashni o'ylang." \
             "normal" 5000 "$NOTIFY_TAG_BATTERY"
+    else
+        # 30%: plug-in reminder. Stays on screen and chimes so it is not missed.
+        notify_alert "battery-caution" \
+            "🔌  Batareya: ${pct}%" \
+            "Zaryadkani ulang." \
+            "critical" 0 "$NOTIFY_TAG_BATTERY"
+        # Yellow wave over Waybar (quickshell/WaybarWeather.qml), if the shell runs.
+        timeout 3 qs ipc call weather pulse low >/dev/null 2>&1 || true
+        timeout 5 paplay "$ALERT_SOUND" >/dev/null 2>&1 || true
     fi
 }
 
@@ -53,6 +63,12 @@ while true; do
 
     # Reset state when charging or charged above threshold hysteresis (+2%)
     if [[ "$state" == "charging" || "$state" == "fully-charged" ]]; then
+        # Replace a still-visible low-battery alert (same tag) once the charger is in.
+        if (( last_notified_threshold < 100 )); then
+            notify_alert "battery-good-charging" \
+                "⚡  Zaryadlanmoqda: ${pct}%" "" \
+                "low" 3000 "$NOTIFY_TAG_BATTERY"
+        fi
         last_notified_threshold=100
         sleep "$POLL_INTERVAL_SEC"
         continue
