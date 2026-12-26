@@ -1,0 +1,39 @@
+name: check
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+
+      - name: Unit tests (menus, configs, installer)
+        run: python -m unittest discover -s tests -v
+
+      - name: Weather code mapping
+        run: node tests/weather_codes.test.js
+
+      - name: Python syntax
+        run: python -m compileall -q .config/hypr/scripts
+
+      - name: Shell scripts
+        run: |
+          git ls-files '*.sh' .local/bin .config/hypr/scripts/dropdown/rofi \
+            | xargs shellcheck --severity=error
+
+      - name: Lua syntax
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq lua5.4
+          git ls-files '*.lua' | xargs -n1 luac5.4 -p
