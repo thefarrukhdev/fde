@@ -12,7 +12,7 @@ for arg in "$@"; do
 done
 
 if $wipe; then
-    cliphist wipe 2>/dev/null || true
+    "$HOME/.config/hypr/scripts/clipboard.py" wipe 2>/dev/null || cliphist wipe 2>/dev/null || true
     wl-copy --clear 2>/dev/null || true
     wl-copy --primary --clear 2>/dev/null || true
 fi

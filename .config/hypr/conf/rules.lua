@@ -20,6 +20,7 @@ local matte_layers = {
     { name = "qs_powermenu",               ns = "powermenu",                  animation = "fade" },
     { name = "qs_powermenu_settings",      ns = "powermenu-settings",         animation = "fade" },
     { name = "qs_calendar",                ns = "calendar",                   animation = "fade" },
+    { name = "qs_clipboard",               ns = "clipboard",                  animation = "fade" },
 }
 for _, layer in ipairs(matte_layers) do
     local rule = {

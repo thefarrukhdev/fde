@@ -8,4 +8,5 @@ ShellRoot {
     ScreenFrame {}
     WaybarWeather {}
     TouchpadMap {}
+    ClipboardPanel {}
 }
