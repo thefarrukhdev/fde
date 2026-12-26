@@ -7,4 +7,5 @@ ShellRoot {
     CalendarWeatherPopup {}
     ScreenFrame {}
     WaybarWeather {}
+    TouchpadMap {}
 }

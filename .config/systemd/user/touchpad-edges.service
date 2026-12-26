@@ -1,0 +1,15 @@
+[Unit]
+Description=Touchpad edge slides (left: volume, right: brightness)
+PartOf=graphical-session.target
+After=graphical-session.target
+ConditionEnvironment=WAYLAND_DISPLAY
+ConditionEnvironment=!XDG_CURRENT_DESKTOP=GNOME
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 %h/.config/hypr/scripts/touchpad-edges.py
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=graphical-session.target

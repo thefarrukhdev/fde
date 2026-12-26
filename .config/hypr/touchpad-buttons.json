@@ -1,0 +1,4 @@
+[
+  {"label": "Pleyer", "icon": "󰐎", "command": ["playerctl", "play-pause"], "whenLocked": true},
+  {"label": "Qulflash", "icon": "󰌾", "command": ["~/.config/hypr/scripts/lock.sh"], "whenLocked": false}
+]

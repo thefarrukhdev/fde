@@ -102,3 +102,27 @@ hl.gesture({
 })
 
 
+
+-- 6. Pinch OUT (3 fingers) -> Toggle fullscreen
+hl.gesture({ fingers = 3, direction = "pinchout", action = "fullscreen" })
+
+-- 7. Pinch IN (3 fingers) -> Toggle floating
+hl.gesture({ fingers = 3, direction = "pinchin", action = "float" })
+
+-- ==============================================================================
+-- SWIPE FEEL & TOUCHPAD-ONLY POINTER SPEED
+-- ==============================================================================
+
+hl.config({
+    gestures = {
+        workspace_swipe_distance = 220,          -- default 300: shorter finger travel
+        workspace_swipe_cancel_ratio = 0.3,      -- default 0.5: switch after 30% of the swipe
+        workspace_swipe_min_speed_to_force = 15, -- default 30: light flicks switch too
+    },
+})
+
+-- Per-device, so an external mouse keeps sensitivity 0
+hl.device({
+    name = "elan1203:00-04f3:307a-touchpad",
+    sensitivity = 0.2,
+})

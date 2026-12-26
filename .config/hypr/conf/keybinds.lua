@@ -142,3 +142,18 @@ hl.bind("XF86AudioPrev",  hl.dsp.exec_cmd("playerctl previous"),   { locked = tr
 -- Alt-Tab (Cycle Windows)
 hl.bind("ALT + Tab", hl.dsp.window.cycle_next())
 hl.bind("ALT + SHIFT + Tab", hl.dsp.window.cycle_next({ next = false }))
+
+-- Touchpad map while Super is held (~/.config/quickshell/TouchpadMap.qml)
+hl.bind("SUPER_L", hl.dsp.global("quickshell:touchpadPanel"), { non_consuming = true })
+
+-- ...but not when Super turns out to be part of a shortcut (Super + another key)
+local superAlone = false
+hl.on("input.keyboard.key", function(keycode, _, state)
+    if state ~= 1 then return end
+    if keycode == 133 then -- Super_L
+        superAlone = true
+    elseif superAlone then
+        superAlone = false
+        hl.dispatch(hl.dsp.global("quickshell:touchpadPanelCancel"))
+    end
+end)
