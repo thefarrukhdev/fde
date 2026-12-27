@@ -24,6 +24,7 @@ gnome-system-monitor
 graphicsmagick
 grim
 gst-plugin-pipewire
+gvfs
 hypridle
 hyprland
 hyprlock
@@ -32,6 +33,7 @@ hyprsunset
 imagemagick
 iwd
 jq
+kde-cli-tools
 kdegraphics-thumbnailers
 kio-extras
 kitty
@@ -40,6 +42,7 @@ libnotify
 libpulse
 libvips
 loupe
+mailcap
 matugen
 mpv
 neovim
@@ -58,6 +61,7 @@ pipewire
 pipewire-alsa
 pipewire-jack
 pipewire-pulse
+plasma-integration
 playerctl
 plymouth
 polkit-gnome
@@ -67,6 +71,7 @@ python-pillow
 qrencode
 qt5-wayland
 qt5ct
+qt6-imageformats
 qt6-wayland
 qt6ct
 quickshell
