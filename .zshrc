@@ -172,7 +172,7 @@ alias chats="agy-sessions"
 [ -f /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ] && source /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
 
 # opencode
-export PATH=/home/farrukh/.opencode/bin:$PATH
+export PATH=$HOME/.opencode/bin:$PATH
 
 # Personal coach (separate folder, own CLAUDE.md and memory)
 alias coach='cd ~/Coach && claude'

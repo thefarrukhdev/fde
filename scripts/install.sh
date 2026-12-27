@@ -36,18 +36,20 @@ moved=0
 
 home_files=(.zshrc .zshrc_custom .bashrc .gtkrc-2.0 .Xresources)
 config_entries=(
-    btop cava chrome-flags.conf code-flags.conf environment.d fastfetch fde-presets
-    gtk-3.0 gtk-4.0 hypr kitty Kvantum matugen mpv networkmanager-dmenu qt5ct
+    btop cava chrome-flags.conf code-flags.conf electron-flags.conf environment.d fastfetch fde-presets
+    gtk-3.0 gtk-4.0 hypr kitty Kvantum matugen mpv networkmanager-dmenu nvim qt5ct
     qt6ct quickshell rofi starship.toml swaync waybar waypaper wlogout wofi
     xdg-desktop-portal
 )
 # Linked one by one: their folders also hold files that are not ours.
 single_files=(
     .config/Code/User/settings.json
+    .config/fontconfig/fonts.conf
     .local/bin/rgb-panel
     .local/bin/fde-set-wallpaper
     .local/share/kio/servicemenus/fde-wallpaper.desktop
     .local/share/applications/kitty.desktop
+    .local/share/applications/org.kde.dolphin.desktop
     .local/share/icons/hicolor/scalable/apps/fde-terminal.svg
 )
 # Applications rewrite these, so they are copied once and then left alone.

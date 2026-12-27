@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Dolphin
+GenericName=File Manager
+Comment=Dolphin with the KDE platform theme, so it follows the Qt colours
+Exec=env QT_QPA_PLATFORMTHEME=kde dolphin %u
+Icon=org.kde.dolphin
+Categories=Qt;KDE;System;FileTools;FileManager;
+MimeType=inode/directory;
+InitialPreference=10
+StartupWMClass=dolphin
+X-DBUS-ServiceName=org.kde.dolphin
