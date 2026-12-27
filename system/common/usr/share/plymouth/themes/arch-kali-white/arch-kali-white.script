@@ -1,0 +1,235 @@
+# Arch Kali White — Official Kali 4-sprite architecture @ 72Hz monotonic sync
+
+Window.SetBackgroundTopColor(0.0, 0.0, 0.0);
+Window.SetBackgroundBottomColor(0.0, 0.0, 0.0);
+
+Plymouth.SetRefreshRate(72);
+
+CX = Window.GetX() + Window.GetWidth() / 2;
+CY = Window.GetY() + Window.GetHeight() / 2;
+
+outline.image   = Image("outline-diag.png");
+container.image = Image("arch-logo-container.png");
+fade.image      = Image("arch-logo-fade.png");
+logo.image      = Image("arch-logo.png");
+
+outline.w_half   = outline.image.GetWidth() / 2;
+outline.h_half   = outline.image.GetHeight() / 2;
+container.w_half = container.image.GetWidth() / 2;
+container.h_half = container.image.GetHeight() / 2;
+fade.w_half      = fade.image.GetWidth() / 2;
+fade.h_half      = fade.image.GetHeight() / 2;
+logo.w_half      = logo.image.GetWidth() / 2;
+logo.h_half      = logo.image.GetHeight() / 2;
+
+outline.sprite = Sprite(outline.image);
+outline.sprite.SetPosition(CX - outline.w_half, CY - outline.h_half, 1);
+outline.sprite.SetOpacity(0);
+
+container.sprite = Sprite(container.image);
+container.sprite.SetPosition(CX - container.w_half, CY - container.h_half, 2);
+container.sprite.SetOpacity(1);
+
+fade.sprite = Sprite(fade.image);
+fade.sprite.SetPosition(CX - fade.w_half, CY - fade.h_half, 3);
+fade.sprite.SetOpacity(0);
+
+logo.sprite = Sprite(logo.image);
+logo.sprite.SetPosition(CX - logo.w_half, CY - logo.h_half, 4);
+logo.sprite.SetOpacity(0);
+
+# Diagonal sweep parameters (-40 deg: bottom-right +185 -> top-left -145)
+SIN40 = 0.64278761;
+COS40 = 0.76604444;
+CUR_Y_START = 185.0;
+CUR_Y_RANGE = -330.0;
+
+global.is_boot = (Plymouth.GetMode() == "boot");
+if (global.is_boot)
+    global.sweep_dur = 3.90;
+else
+    global.sweep_dur = 1.55;
+
+global.t_anim = 0.0;
+global.real_duration = 0.0;
+global.has_progress = 0;
+global.status = "normal";
+global.quitting = 0;
+global.settled = 0;
+
+fun boot_progress_callback(duration, progress) {
+    global.real_duration = duration;
+    global.has_progress = 1;
+}
+
+Plymouth.SetBootProgressFunction(boot_progress_callback);
+
+fun refresh_callback() {
+    if (global.quitting == 1)
+        return;
+
+    # Smooth 72Hz step + continuous proportional catch-up after kernel/DRM stalls (no threshold jump)
+    global.t_anim += 1.0 / 72.0;
+    if (global.has_progress == 1) {
+        err = global.real_duration - global.t_anim;
+        if (err > 0.0)
+            global.t_anim += Math.Min(err * 0.12, 0.05);
+    }
+
+    s = global.t_anim / global.sweep_dur;
+
+    if (global.settled == 1 && global.status == "normal")
+        return;
+
+    # 1. Diagonal cyan-blue contour sweep (0.00 <= s < 1.00)
+    if (s < 1.00) {
+        cur_y = CUR_Y_START + CUR_Y_RANGE * s;
+        outline.sprite.SetPosition(
+            CX + cur_y * SIN40 - outline.w_half,
+            CY + cur_y * COS40 - outline.h_half,
+            1
+        );
+        outline.sprite.SetOpacity(1);
+    } else {
+        outline.sprite.SetOpacity(0);
+    }
+
+    # 2. Pure #ffffff Arch emblem reveal (smoothstep)
+    if (global.is_boot) {
+        u = Math.Clamp((s - 0.30) / 0.35, 0.0, 1.0);
+        logo_op = u * u * (3.0 - 2.0 * u);
+    } else {
+        u = Math.Clamp(global.t_anim / 0.25, 0.0, 1.0);
+        logo_op = u * u * (3.0 - 2.0 * u);
+    }
+
+    # 3. Soft white Kali-style outer halo bloom right at sweep apex (s = 0.86..1.12)
+    if (s > 0.86 && s < 0.96) {
+        fu = (s - 0.86) / 0.10;
+        fade_op = fu * fu * (3.0 - 2.0 * fu);
+    } else if (s >= 0.96 && s < 1.12) {
+        fu = (s - 0.96) / 0.16;
+        fade_op = 1.0 - fu * fu * (3.0 - 2.0 * fu);
+    } else {
+        fade_op = 0.0;
+    }
+
+    if (global.status == "normal") {
+        fade.sprite.SetOpacity(fade_op);
+        logo.sprite.SetOpacity(logo_op);
+    } else {
+        fade.sprite.SetOpacity(0);
+        logo.sprite.SetOpacity(0.35 * logo_op);
+    }
+
+    if (s >= 1.12 && logo_op >= 1.0 && global.status == "normal") {
+        global.settled = 1;
+    }
+}
+
+Plymouth.SetRefreshFunction(refresh_callback);
+
+# ---------------------------------- Password Dialog ----------------------------------
+fun dialog_setup() {
+    local.box;
+    local.lock;
+    local.entry;
+
+    box.image = Image("box.png");
+    lock.image = Image("lock.png");
+    entry.image = Image("entry.png");
+
+    box.sprite = Sprite(box.image);
+    box.x = Window.GetX() + Window.GetWidth() / 2 - box.image.GetWidth() / 2;
+    box.y = Window.GetY() + Window.GetHeight() * 0.72 - box.image.GetHeight() / 2;
+    box.z = 10000;
+    box.sprite.SetPosition(box.x, box.y, box.z);
+
+    lock.sprite = Sprite(lock.image);
+    lock.x = box.x + box.image.GetWidth() / 2 - (lock.image.GetWidth() + entry.image.GetWidth() + 8) / 2;
+    lock.y = box.y + box.image.GetHeight() / 2 - lock.image.GetHeight() / 2;
+    lock.z = box.z + 1;
+    lock.sprite.SetPosition(lock.x, lock.y, lock.z);
+
+    entry.sprite = Sprite(entry.image);
+    entry.x = lock.x + lock.image.GetWidth() + 8;
+    entry.y = box.y + box.image.GetHeight() / 2 - entry.image.GetHeight() / 2;
+    entry.z = box.z + 1;
+    entry.sprite.SetPosition(entry.x, entry.y, entry.z);
+
+    global.dialog.box = box;
+    global.dialog.lock = lock;
+    global.dialog.entry = entry;
+    global.dialog.bullet_image = Image("bullet.png");
+    dialog_opacity(1);
+}
+
+fun dialog_opacity(opacity) {
+    dialog.box.sprite.SetOpacity(opacity);
+    dialog.lock.sprite.SetOpacity(opacity);
+    dialog.entry.sprite.SetOpacity(opacity);
+    for (index = 0; dialog.bullet[index]; index++) {
+        dialog.bullet[index].sprite.SetOpacity(opacity);
+    }
+}
+
+fun display_normal_callback() {
+    global.status = "normal";
+    global.settled = 0;
+    if (global.dialog)
+        dialog_opacity(0);
+}
+
+fun display_password_callback(prompt, bullets) {
+    global.status = "password";
+    global.settled = 0;
+    if (!global.dialog)
+        dialog_setup();
+    else
+        dialog_opacity(1);
+
+    for (index = 0; dialog.bullet[index] || index < bullets; index++) {
+        if (!dialog.bullet[index]) {
+            dialog.bullet[index].sprite = Sprite(dialog.bullet_image);
+            dialog.bullet[index].x = dialog.entry.x + 12 + index * (dialog.bullet_image.GetWidth() + 4);
+            dialog.bullet[index].y = dialog.entry.y + dialog.entry.image.GetHeight() / 2 - dialog.bullet_image.GetHeight() / 2;
+            dialog.bullet[index].z = dialog.entry.z + 1;
+            dialog.bullet[index].sprite.SetPosition(dialog.bullet[index].x, dialog.bullet[index].y, dialog.bullet[index].z);
+        }
+        if (index < bullets)
+            dialog.bullet[index].sprite.SetOpacity(1);
+        else
+            dialog.bullet[index].sprite.SetOpacity(0);
+    }
+}
+
+Plymouth.SetDisplayNormalFunction(display_normal_callback);
+Plymouth.SetDisplayPasswordFunction(display_password_callback);
+
+# ---------------------------------- Messages & Quit ----------------------------------
+message_sprite = Sprite();
+
+fun display_message_callback(text) {
+    my_image = Image.Text(text, 0.75, 0.85, 1.0);
+    message_sprite.SetImage(my_image);
+    message_sprite.SetPosition(
+        Window.GetX() + Window.GetWidth() / 2 - my_image.GetWidth() / 2,
+        Window.GetY() + Window.GetHeight() * 0.82,
+        10000
+    );
+}
+
+fun hide_message_callback(text) {
+    message_sprite = Sprite();
+}
+
+fun quit_callback() {
+    global.quitting = 1;
+    outline.sprite.SetOpacity(0);
+    fade.sprite.SetOpacity(0);
+    logo.sprite.SetOpacity(0);
+}
+
+Plymouth.SetDisplayMessageFunction(display_message_callback);
+Plymouth.SetHideMessageFunction(hide_message_callback);
+Plymouth.SetQuitFunction(quit_callback);

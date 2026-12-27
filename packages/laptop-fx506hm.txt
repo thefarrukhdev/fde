@@ -1,0 +1,12 @@
+asusctl
+intel-media-driver
+intel-ucode
+linux-lts
+linux-lts-headers
+nvidia-open-dkms
+nvidia-prime
+nvidia-settings
+nvidia-utils
+supergfxctl
+thermald
+vulkan-intel

@@ -1,0 +1,7 @@
+bibata-cursor-theme-bin
+google-chrome
+kora-icon-theme
+networkmanager-dmenu-git
+visual-studio-code-bin
+waypaper
+wlogout

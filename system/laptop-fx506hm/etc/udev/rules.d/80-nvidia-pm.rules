@@ -1,0 +1,14 @@
+# Enable runtime PM for PCIe Root Port controlling NVIDIA GPU (0000:00:01.0)
+ACTION=="add|bind", SUBSYSTEM=="pci", KERNEL=="0000:00:01.0", TEST=="power/control", ATTR{power/control}="auto"
+
+# Enable runtime PM for NVIDIA GPU (0000:01:00.0)
+ACTION=="add|bind", SUBSYSTEM=="pci", KERNEL=="0000:01:00.0", TEST=="power/control", ATTR{power/control}="auto"
+
+# NVIDIA VGA/3D controller devices
+ACTION=="add|bind", SUBSYSTEM=="pci", DRIVERS=="nvidia", ATTR{vendor}=="0x10de", ATTR{class}=="0x03[0-9]*", TEST=="power/control", ATTR{power/control}="auto"
+
+# NVIDIA audio controller
+ACTION=="add|bind", SUBSYSTEM=="pci", DRIVERS=="snd_hda_intel", ATTR{vendor}=="0x10de", ATTR{class}=="0x0403*", TEST=="power/control", ATTR{power/control}="auto"
+
+# Disable runtime PM on unbind
+ACTION=="unbind", SUBSYSTEM=="pci", DRIVERS=="nvidia", ATTR{vendor}=="0x10de", ATTR{class}=="0x03[0-9]*", TEST=="power/control", ATTR{power/control}="on"
