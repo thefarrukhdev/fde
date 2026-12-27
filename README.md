@@ -252,7 +252,13 @@ sudo usermod -aG input "$USER"      # log in again afterwards
 systemctl --user enable touchpad-edges
 ```
 
-**On the same laptop** (ASUS TUF F15 FX506HM) also install `packages/laptop-fx506hm.txt` with `yay`, run `sudo scripts/install-system.sh --apply --laptop` and enable `asusd`, `supergfxd` and `thermald`. [`scripts/optimize-system-root.sh`](scripts/optimize-system-root.sh) is further root tuning for that hardware: read it first. **On other hardware** leave those out; `hypr/conf/monitors.lua` is a portable monitor default. If your user is not `farrukh`, change the home paths in `qt5ct.conf` and `qt6ct.conf`.
+**On the same laptop** (ASUS TUF F15 FX506HM) also install `packages/laptop-fx506hm.txt` with `yay`, run `sudo scripts/install-system.sh --apply --laptop` and enable `asusd`, `supergfxd` and `thermald`. [`scripts/optimize-system-root.sh`](scripts/optimize-system-root.sh) is further root tuning for that hardware: read it first. **On other hardware** leave those out; `hypr/conf/monitors.lua` is a portable monitor default. 
+
+**If your user is not `farrukh`**, some configs need your home path (the Wi-Fi menu and Qt colours would break without it). Run this once in `~/fde`:
+
+```bash
+git grep -lz /home/farrukh -- .config .gtkrc-2.0 | xargs -0 sed -i "s|/home/farrukh|$HOME|g"
+```
 
 ### Not in this repository
 
