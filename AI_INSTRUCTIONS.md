@@ -2,21 +2,22 @@
 
 Hello AI Assistant! If the user asks you to "set up my system" or "install my dotfiles", execute these steps autonomously.
 
-## 1. Package Installation (Official Repos)
-Install essential packages via `pacman`:
-`hyprland waybar kitty rofi swaync cliphist grim slurp wl-clipboard qrencode hyprlock hypridle hyprsunset hyprpicker brightnessctl playerctl upower jq psmisc eza zoxide bat fzf neovim starship polkit-gnome rtkit xdg-desktop-portal-hyprland xdg-desktop-portal-gtk blueman nm-connection-editor pavucontrol qt5ct qt6ct kvantum adw-gtk-theme dolphin kio-extras ffmpegthumbs papirus-icon-theme btop fastfetch libnotify wf-recorder tesseract tesseract-data-eng quickshell cava matugen imagemagick graphicsmagick libvips python-pillow openrgb nwg-displays ffmpeg mpv yt-dlp fzf zsh zsh-autosuggestions zsh-syntax-highlighting ttf-firacode-nerd ttf-jetbrains-mono-nerd ttf-nerd-fonts-symbols loupe otf-font-awesome git networkmanager bluez bluez-utils wireplumber libpulse sound-theme-freedesktop python-evdev`
+## 1. Packages
+The lists in `packages/` are the source of truth, one name per line:
+- `sudo pacman -S --needed - < packages/desktop.txt`
+- If `yay` is missing, clone `https://aur.archlinux.org/yay-bin.git` and build it, then `yay -S --needed - < packages/aur.txt`.
+- Only on an ASUS TUF FX506HM: `yay -S --needed - < packages/laptop-fx506hm.txt`.
+- VS Code extensions: `xargs -L1 code --install-extension < packages/vscode-extensions.txt`.
 
-## 2. AUR Packages (`yay`)
-If `yay` is missing, clone `https://aur.archlinux.org/yay-bin.git` and build it, then install:
-`google-chrome visual-studio-code-bin waypaper awww wlogout networkmanager-dmenu-git sddm asusctl`
-
-Note: Custom local assets (`Fira Sans` under `/usr/share/fonts/Fira_Sans/`, `Bibata-Modern-Ice` and `kora` under `~/.local/share/icons/`) are installed separately if not packaged via AUR. For optional workspace overview (`plugins.lua`), build `sandwichfarm/hyprexpo` matching the active Hyprland ABI into `~/.local/share/hyprload/hyprexpo.so` and load it at runtime (`hyprctl plugin load ~/.local/share/hyprload/hyprexpo.so`) after session start rather than synchronously during compositor startup. All Quickshell `Jelly.qml` springs and GTK3 overshoot styles require no extra dependencies.
+## 2. Extras
+For the optional workspace overview (`plugins.lua`), build `sandwichfarm/hyprexpo` matching the active Hyprland ABI into `~/.local/share/hyprload/hyprexpo.so` and load it at runtime (`hyprctl plugin load ~/.local/share/hyprload/hyprexpo.so`) after session start rather than synchronously during compositor startup.
 
 ## 3. Configuration Deployment (Symlinks)
 Run `scripts/install.sh` to preview and `scripts/install.sh --apply` to place the files listed below; existing files are moved to a backup, nothing is deleted. It does not enable services, edit home paths or run `kwriteconfig6`: do those notes by hand. What it places:
 - Link `.zshrc`, `.zshrc_custom`, `.bashrc`, `.gtkrc-2.0`, `.Xresources` into `~/`
-- Link `.config/{hypr,waybar,swaync,rofi,wlogout,kitty,quickshell,cava,fde-presets,matugen,mpv,qt5ct,qt6ct,Kvantum,btop,fastfetch,gtk-3.0,gtk-4.0,waypaper,environment.d,networkmanager-dmenu,xdg-desktop-portal,wofi}` into `~/.config/`
+- Link `.config/{hypr,waybar,swaync,rofi,wlogout,kitty,quickshell,cava,fde-presets,matugen,mpv,qt5ct,qt6ct,Kvantum,btop,fastfetch,gtk-3.0,gtk-4.0,waypaper,environment.d,networkmanager-dmenu,xdg-desktop-portal,wofi,nvim}` into `~/.config/`
 - Note: Update absolute home paths in `qt5ct/qt5ct.conf` and `qt6ct/qt6ct.conf` if deploying for a username other than `farrukh`, and update `waypaper/config.ini` `wallpaper =` on first run if using a different image path.
+- Link `.config/fontconfig/fonts.conf`, `.local/share/applications/org.kde.dolphin.desktop` and `.config/electron-flags.conf` into the same places under `~`
 - Link `.config/starship.toml`, `.config/code-flags.conf` and `.config/chrome-flags.conf` into `~/.config/` (the google-chrome launcher reads the last one)
 - Link `.config/Code/User/settings.json` into `~/.config/Code/User/settings.json`
 - Link `.local/bin/rgb-panel` into `~/.local/bin/` (keyboard backlight controller, used by `hypr/scripts/rgb_restore.sh` and `kbd_sync.py`; uses the `openrgb` package, or an extracted AppImage at `~/.local/share/OpenRGB/squashfs-root/`).
@@ -26,6 +27,8 @@ Run `scripts/install.sh` to preview and `scripts/install.sh --apply` to place th
 - Link `.config/systemd/user/{awww.service,quickshell.service,battery-notify.service,media-notify.service,touchpad-edges.service}` and `.config/systemd/user/{waybar,swaync,hypridle}.service.d/*.conf` into `~/.config/systemd/user/`
 
 ## 4. Services & Shell
+After linking, run `scripts/desktop-settings.sh --apply` (GTK theme, icons, cursor and fonts live in dconf). Ask the user before `sudo scripts/install-system.sh --apply` (login screen, boot splash, sysctl and NetworkManager files from `system/common`; `--laptop` only on an FX506HM, where `asusd`, `supergfxd` and `thermald` are also enabled).
+
 Enable system services (`bluetooth`, `NetworkManager`, `rtkit-daemon`, `sddm`) and user services (`awww.service`, `quickshell.service`, `hypridle.service`, `waybar.service`, `swaync.service`, `battery-notify.service`, `media-notify.service`), and set the default shell to `zsh`.
 
 Optional, ask the user first: `touchpad-edges.service` needs `sudo usermod -aG input "$USER"`, which also lets any program of that user read the keyboard and mouse.

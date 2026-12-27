@@ -222,19 +222,28 @@ Switching modes updates Hyprland borders/colors, Waybar, SwayNC, Rofi, Kitty, Qu
 
 ## 🚀 Setup & Deployment
 
+On a fresh Arch Linux install with [`yay`](https://aur.archlinux.org/yay-bin.git):
+
 ```bash
 git clone https://github.com/thefarrukhdev/fde.git ~/fde
 cd ~/fde
-scripts/install.sh            # preview, touches nothing
-scripts/install.sh --apply    # link; anything in the way is moved to a backup
+sudo pacman -S --needed - < packages/desktop.txt
+yay -S --needed - < packages/aur.txt
+scripts/install.sh --apply              # user configs; leave out --apply to preview
+scripts/desktop-settings.sh --apply     # GTK theme, icons, cursor, fonts (dconf)
+sudo scripts/install-system.sh --apply  # optional: login screen, boot splash, tuning
+xargs -L1 code --install-extension < packages/vscode-extensions.txt
 ```
 
-The script only places configuration. The exact `pacman` and AUR packages, fonts and themes are listed in [`AI_INSTRUCTIONS.md`](AI_INSTRUCTIONS.md). Then enable the services:
+Then enable the services and log in again:
 
 ```bash
-sudo systemctl enable bluetooth NetworkManager rtkit-daemon sddm
+sudo systemctl enable NetworkManager bluetooth rtkit-daemon sddm
 systemctl --user enable awww quickshell hypridle waybar swaync battery-notify media-notify
+chsh -s /bin/zsh
 ```
+
+The first start uses a saved blue palette. Run `scripts/fetch-wallpapers.sh` to download the Wallhaven wallpapers, then press `Super + Alt + T` to take the colours from the wallpaper, which is how this laptop runs.
 
 Touchpad edges are optional, because the service reads `/dev/input` and your user must be in the `input` group. That also lets any program you run read your keyboard and mouse, so skip it if that matters to you:
 
@@ -243,7 +252,14 @@ sudo usermod -aG input "$USER"      # log in again afterwards
 systemctl --user enable touchpad-edges
 ```
 
-**Made for one laptop** (ASUS TUF F15 FX506HM, 1920x1080@144, Intel + NVIDIA). `hypr/conf/monitors.lua` is a portable monitor default; change the home paths in `qt5ct.conf` and `qt6ct.conf` if your user is not `farrukh`. [`scripts/optimize-system-root.sh`](scripts/optimize-system-root.sh) is optional root tuning for the same hardware: read it before running it with `sudo`.
+**On the same laptop** (ASUS TUF F15 FX506HM) also install `packages/laptop-fx506hm.txt` with `yay`, run `sudo scripts/install-system.sh --apply --laptop` and enable `asusd`, `supergfxd` and `thermald`. [`scripts/optimize-system-root.sh`](scripts/optimize-system-root.sh) is further root tuning for that hardware: read it first. **On other hardware** leave those out; `hypr/conf/monitors.lua` is a portable monitor default. If your user is not `farrukh`, change the home paths in `qt5ct.conf` and `qt6ct.conf`.
+
+### Not in this repository
+
+- Passwords, tokens, SSH keys, browser profiles, the git identity and `~/.zshrc_secrets`: copy them yourself or sign in again.
+- The SDDM theme `winter`: it comes from [qylock](https://github.com/Darkkal44/qylock), which has no license to redistribute it.
+- The boot chime, wallpapers you added yourself, and suspend workarounds that are still being debugged.
+- Everyday applications unrelated to the desktop (games, office, messengers, databases).
 
 ---
 
@@ -254,10 +270,14 @@ fde/
 ├── README.md, LICENSE, THIRD_PARTY.md
 ├── AI_INSTRUCTIONS.md                 # Full Arch Linux package, symlink, and service manifesto
 ├── .github/workflows/check.yml        # CI: tests, shellcheck, Lua and Python syntax
+├── packages/                          # pacman, AUR, laptop and VS Code extension lists
+├── system/                            # /etc and boot splash files: common and laptop-only
 ├── tests/                             # Menus, clipboard, installer, configs, weather codes
 ├── .local/                            # rgb-panel, wallpaper helper, Dolphin menu, color scheme, icons
 ├── scripts/
 │   ├── install.sh                     # Link the configs into $HOME, with backups
+│   ├── install-system.sh              # Copy system/ to /, with backups
+│   ├── desktop-settings.sh            # GTK settings kept in dconf
 │   ├── fetch-wallpapers.sh            # Re-download the wallpapers
 │   └── optimize-system-root.sh        # Optional root hardware tuning (thermald, AX210, runtime PM)
 ├── assets/
@@ -275,6 +295,7 @@ fde/
 │   ├── kitty/                         # Terminal emulator configuration
 │   ├── cava/                          # Waybar & OSD audio visualizer config
 │   ├── mpv/                           # Video player
+│   ├── nvim/                          # Neovim (LazyVim)
 │   ├── fastfetch/                     # System telemetry layout
 │   ├── btop/                          # Frosted system monitor config
 │   ├── waypaper/                      # Waypaper companion config
