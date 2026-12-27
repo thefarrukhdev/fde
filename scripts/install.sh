@@ -47,6 +47,8 @@ single_files=(
     .local/bin/rgb-panel
     .local/bin/fde-set-wallpaper
     .local/share/kio/servicemenus/fde-wallpaper.desktop
+    .local/share/applications/kitty.desktop
+    .local/share/icons/hicolor/scalable/apps/fde-terminal.svg
 )
 # Applications rewrite these, so they are copied once and then left alone.
 seed_files=(

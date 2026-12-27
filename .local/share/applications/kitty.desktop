@@ -1,0 +1,17 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=kitty
+GenericName=Terminal emulator
+Comment=Terminal with the Farrukh DE icon
+Keywords=terminal;shell;console;
+TryExec=kitty
+Exec=kitty
+Icon=fde-terminal
+Categories=System;TerminalEmulator;
+StartupNotify=true
+X-TerminalArgExec=--
+X-TerminalArgTitle=--title
+X-TerminalArgAppId=--class
+X-TerminalArgDir=--working-directory
+X-TerminalArgHold=--hold

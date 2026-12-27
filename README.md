@@ -255,7 +255,7 @@ fde/
 ├── AI_INSTRUCTIONS.md                 # Full Arch Linux package, symlink, and service manifesto
 ├── .github/workflows/check.yml        # CI: tests, shellcheck, Lua and Python syntax
 ├── tests/                             # Menus, clipboard, installer, configs, weather codes
-├── .local/                            # rgb-panel, wallpaper helper, Dolphin menu, color scheme
+├── .local/                            # rgb-panel, wallpaper helper, Dolphin menu, color scheme, icons
 ├── scripts/
 │   ├── install.sh                     # Link the configs into $HOME, with backups
 │   ├── fetch-wallpapers.sh            # Re-download the wallpapers
