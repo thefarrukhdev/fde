@@ -96,6 +96,7 @@ Drawn by a fragment shader inside the bar strip only; clicks pass through to Way
 | `Super + Alt + Y` | Starry night with shooting stars |
 | `Super + Alt + U` | Aurora |
 | `Super + Alt + A` | Automatic: follows the weather outside |
+| — | New Year: one minute of fireworks at midnight on 1 January (`qs ipc call weather fireworks` to see it) |
 
 Press the same shortcut again to turn it off; the choice survives reboots. Effects stop on battery and after 3 idle minutes. Measured on an i7-11800H: 2–4 % of one core while running.
 
@@ -138,7 +139,7 @@ On battery the screen dims after 2 minutes and turns off after 5. At 30 % a noti
 | Layer | Config Path | Role |
 | :--- | :--- | :--- |
 | **Compositor** | [`.config/hypr/hyprland.lua`](.config/hypr/hyprland.lua) | Modular Lua entrypoint loading `monitors.lua`, `env.lua`, `input.lua`, `settings.lua`, `rules.lua`, `keybinds.lua`, `autostart.lua`, and `plugins.lua` with sandboxed `colors.lua` loading. |
-| **Desktop Shell** | [`.config/quickshell/shell.qml`](.config/quickshell/shell.qml) | Resident QML widgets (`VolumeOsd`, `PowerMenu`, `CalendarWeather`, `CustomizationSettings`, `ScreenFrame`, `WaybarWeather`, `TouchpadMap`, `ClipboardPanel`) built on shared [`Theme.qml`](.config/quickshell/Theme.qml) tokens and [`Jelly.qml`](.config/quickshell/Jelly.qml) spring curves. |
+| **Desktop Shell** | [`.config/quickshell/shell.qml`](.config/quickshell/shell.qml) | Resident QML widgets (`VolumeOsd`, `PowerMenu`, `CalendarWeather`, `CustomizationSettings`, `ScreenFrame`, `WaybarWeather`, `TouchpadMap`, `ClipboardPanel`, `ShortcutsPanel`) built on shared [`Theme.qml`](.config/quickshell/Theme.qml) tokens and [`Jelly.qml`](.config/quickshell/Jelly.qml) spring curves. |
 | **Status Bar** | [`.config/waybar/`](.config/waybar/config) | Three-island pill bar: **Left** (Arch logo, workspaces, running apps, MPRIS), **Center** (clock), **Right** (tray, a drawer with system readings, Bluetooth, network, audio, battery, power). `Super + Alt + M` switches to a vertical left rail. |
 | **Notifications & Launchers** | [`.config/swaync/`](.config/swaync/), [`.config/rofi/`](.config/rofi/), [`.config/wlogout/`](.config/wlogout/) | Frosted-glass Control Center, application/window/clipboard menus, and fallback logout screen with overshoot CSS motion. |
 | **Terminal & Telemetry** | [`.config/kitty/`](.config/kitty/), [`.config/fastfetch/`](.config/fastfetch/config.jsonc), [`.config/btop/`](.config/btop/), [`.config/cava/`](.config/cava/) | Kitty terminal with Zsh + Starship ANSI prompt, Midnight Slate `fastfetch`, frosted `btop`, and PipeWire `cava`. |
@@ -172,9 +173,10 @@ Switching modes updates Hyprland borders/colors, Waybar, SwayNC, Rofi, Kitty, Qu
 
 | Shortcut | Action |
 | :--- | :--- |
+| `Super + /` | Help panel: every shortcut, searchable, click to run |
 | `Super + Return` | Open Kitty terminal |
 | `Super + B` | Launch Google Chrome |
-| `Super + E` / `Super + Shift + E` | Nautilus file manager / VS Code |
+| `Super + E` / `Super + Shift + E` | Dolphin file manager / VS Code |
 | `Super + Space` | Rofi app launcher (`drun`) |
 | `Super + Shift + Tab` | Rofi window switcher |
 | `Super + V` / `Super + C` | [Clipboard panel](#clipboard-history-super--v) / Color picker (`hyprpicker -a`) |
@@ -231,6 +233,8 @@ sudo pacman -S --needed - < packages/desktop.txt
 yay -S --needed - < packages/aur.txt
 scripts/install.sh --apply              # user configs; leave out --apply to preview
 scripts/desktop-settings.sh --apply     # GTK theme, icons, cursor, fonts (dconf)
+scripts/folder-color.py --apply         # indigo folders in Dolphin and Ark, no root needed
+scripts/menu-cascade.sh --apply         # menu items in Dolphin rise in one after another
 sudo scripts/install-system.sh --apply  # optional: login screen, boot splash, tuning
 xargs -L1 code --install-extension < packages/vscode-extensions.txt
 ```
@@ -257,7 +261,7 @@ systemctl --user enable touchpad-edges
 **If your user is not `farrukh`**, some configs need your home path (the Wi-Fi menu and Qt colours would break without it). Run this once in `~/fde`:
 
 ```bash
-git grep -lz /home/farrukh -- .config .gtkrc-2.0 | xargs -0 sed -i "s|/home/farrukh|$HOME|g"
+git grep -lz /home/farrukh -- .config .local .gtkrc-2.0 | xargs -0 sed -i "s|/home/farrukh|$HOME|g"
 ```
 
 ### Not in this repository
@@ -276,6 +280,7 @@ fde/
 ├── README.md, LICENSE, THIRD_PARTY.md
 ├── AI_INSTRUCTIONS.md                 # Full Arch Linux package, symlink, and service manifesto
 ├── .github/workflows/check.yml        # CI: tests, shellcheck, Lua and Python syntax
+├── styles/cascade/                    # Qt style plugin behind the menu cascade
 ├── packages/                          # pacman, AUR, laptop and VS Code extension lists
 ├── system/                            # /etc and boot splash files: common and laptop-only
 ├── tests/                             # Menus, clipboard, installer, configs, weather codes
@@ -284,6 +289,8 @@ fde/
 │   ├── install.sh                     # Link the configs into $HOME, with backups
 │   ├── install-system.sh              # Copy system/ to /, with backups
 │   ├── desktop-settings.sh            # GTK settings kept in dconf
+│   ├── folder-color.py                # Folder colour for Dolphin, without root
+│   ├── menu-cascade.sh                # Builds and selects the menu animation style
 │   ├── fetch-wallpapers.sh            # Re-download the wallpapers
 │   └── optimize-system-root.sh        # Optional root hardware tuning (thermald, AX210, runtime PM)
 ├── assets/
