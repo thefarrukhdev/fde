@@ -1,7 +1,7 @@
 #version 440
 
 // Procedural weather for the Waybar strip (used by WaybarWeather.qml):
-// snow, rain with lightning, starry night and aurora. Particles live in fixed
+// snow, rain with lightning, starry night, aurora and New Year fireworks. Particles live in fixed
 // columns, so each pixel costs a single lookup.
 // Rebuild after editing:
 //   /usr/lib/qt6/bin/qsb --qt6 -o weather.frag.qsb weather.frag
@@ -14,7 +14,7 @@ layout(std140, binding = 0) uniform buf {
     mat4 qt_Matrix;
     float qt_Opacity;
     float time;           // seconds
-    float kind;           // 0 = snow, 1 = rain, 2 = stars, 3 = aurora
+    float kind;           // 0 = snow, 1 = rain, 2 = stars, 3 = aurora, 4 = fireworks
     float lightningOn;    // 1 = rain comes with lightning
     float meteorPeriod;   // seconds between shooting stars
     float meteorSeconds;  // how long one stays visible
@@ -185,6 +185,40 @@ vec4 aurora(vec2 p) {
     return front + behind * (1.0 - front.a);
 }
 
+// Fireworks: one launcher per column, each on its own clock. A shell bursts into
+// SPARKS points that spread with an ease-out, sag a little and fade.
+const float BURST_COLUMN = 110.0;   // lower = more fireworks
+const float BURST_PERIOD = 1.5;     // s
+const float SPARKS = 16.0;
+const float TAU = 6.2831853;
+
+vec4 burst(vec2 p, float column) {
+    float phase = time / BURST_PERIOD + hash(vec2(column, 5.0)).x;
+    float age = fract(phase);                        // 0 = bang, 1 = gone
+    vec4 r = hash(vec2(column, floor(phase)));
+    vec2 centre = vec2((column + 0.2 + 0.6 * r.x) * BURST_COLUMN,
+                       resolution.y * (0.3 + 0.35 * r.y));
+    float spread = (16.0 + 26.0 * r.z) * (1.0 - pow(1.0 - age, 3.0));
+    vec2 d = p - centre - vec2(0.0, 7.0 * age * age);
+    float step = TAU / SPARKS;
+    float angle = floor(atan(d.y, d.x) / step + 0.5) * step;
+    vec2 ray = vec2(cos(angle), sin(angle));
+    float glow = smoothstep(2.3, 0.4, length(d - ray * spread));
+    float trail = smoothstep(1.4, 0.2, length(d - ray * spread * 0.72)) * 0.55;
+    float flash = smoothstep(9.0, 0.0, length(d)) * max(0.0, 1.0 - age * 6.0);
+    float alpha = clamp((glow + trail) * (1.0 - age * age) + flash * 0.7, 0.0, 1.0);
+    vec3 tint = 0.62 + 0.38 * cos(TAU * (r.w + vec3(0.0, 0.33, 0.67)));
+    return vec4(tint * alpha, alpha);
+}
+
+vec4 fireworks(vec2 p) {
+    float column = floor(p.x / BURST_COLUMN);
+    vec4 color = burst(p, column);
+    color += burst(p, column - 1.0) * (1.0 - color.a);
+    color += burst(p, column + 1.0) * (1.0 - color.a);
+    return color;
+}
+
 void main() {
     vec2 p = qt_TexCoord0 * resolution;
     vec4 color;
@@ -197,8 +231,10 @@ void main() {
     } else if (kind < 2.5) {
         vec4 shooting = meteor(p);
         color = shooting + starfield(p) * (1.0 - shooting.a);
-    } else {
+    } else if (kind < 3.5) {
         color = aurora(p);
+    } else {
+        color = fireworks(p);
     }
     fragColor = color * qt_Opacity;
 }

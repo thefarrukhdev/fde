@@ -11,6 +11,7 @@ import QtQuick
 //         qs ipc call weather stars  (SUPER+ALT+Y)
 //         qs ipc call weather aurora (SUPER+ALT+U)
 //         qs ipc call weather auto   (SUPER+ALT+A), follows the weather outside
+//         qs ipc call weather fireworks: one minute of fireworks; runs by itself at New Year
 // Weather is drawn by shaders/weather.frag on the GPU, the CPU only advances the
 // clock; it is unloaded on battery and while the user is away.
 // A one-shot wave sweeps the bar when the charger is plugged in, and on
@@ -23,13 +24,14 @@ Scope {
     readonly property int starFrameMs: 100     // 10 fps: twinkling is slow...
     readonly property int meteorFrameMs: 33    // ...except while a shooting star crosses
     readonly property int auroraFrameMs: 66    // 15 fps
+    readonly property int fireworkFrameMs: 33  // 30 fps, for one minute a year
     readonly property real meteorPeriod: 9     // s; must divide the hourly clock wrap
     readonly property real meteorSeconds: 0.9
     readonly property int idleSeconds: 180
 
     // Effect name -> `kind` uniform of weather.frag.
-    readonly property var kinds: ({ snow: 0, rain: 1, stars: 2, aurora: 3 })
-    readonly property var modes: [...Object.keys(kinds), "auto"]
+    readonly property var kinds: ({ snow: 0, rain: 1, stars: 2, aurora: 3, fireworks: 4 })
+    readonly property var modes: ["snow", "rain", "stars", "aurora", "auto"]
     readonly property var waves: ({
         charging: { color: "#4ade80", sweeps: 1 },
         low: { color: "#facc15", sweeps: 2 }
@@ -39,12 +41,15 @@ Scope {
     property string wave: ""                   // "" or a key of root.waves
     property bool announce: false              // report the next forecast after "auto"
     property bool armed: false                 // ignore UPower's initial values
+    property bool festive: false               // fireworks over whatever else is on
+    property int celebratedYear: 0
 
-    readonly property string effect: mode === "auto" ? local.effect : mode
+    readonly property string effect: festive ? "fireworks" : mode === "auto" ? local.effect : mode
     // Chosen by hand, rain has lightning; outside, only a real thunderstorm does.
     readonly property bool lightning: mode !== "auto" || local.thunder
     readonly property bool present: !UPower.onBattery && !away.isIdle
-    readonly property bool showWeather: effect !== "" && present
+    // Fireworks ignore battery and idle: nobody touches the keyboard at midnight.
+    readonly property bool showWeather: festive || (effect !== "" && present)
     readonly property bool needed: showWeather || wave !== ""
 
     // Monitor name -> geometry of the visible horizontal Waybar on it.
@@ -58,6 +63,8 @@ Scope {
             return time % meteorPeriod < meteorSeconds ? meteorFrameMs : starFrameMs;
         case "aurora":
             return auroraFrameMs;
+        case "fireworks":
+            return fireworkFrameMs;
         default:
             return rainFrameMs;
         }
@@ -87,6 +94,23 @@ Scope {
                "Waybar'da " + (names[local.effect] ?? "hozircha effekt yo'q"));
     }
 
+    function celebrate(): void {
+        festive = true;
+        festiveTimer.restart();
+    }
+
+    // The first minutes of 1 January, so a late wake or shell restart still counts.
+    function checkNewYear(): void {
+        const now = clock.date;
+        const year = now.getFullYear();
+        if (now.getMonth() !== 0 || now.getDate() !== 1 || now.getHours() !== 0
+                || now.getMinutes() >= 5 || celebratedYear === year)
+            return;
+        celebratedYear = year;
+        celebrate();
+        notify("Yangi yil muborak! 🎆", year + "-yil omad va zo'r loyihalar olib kelsin");
+    }
+
     function pulse(name: string): void {
         if (!(name in waves))
             return;
@@ -97,6 +121,7 @@ Scope {
 
     // The chosen mode survives shell restarts and reboots.
     Component.onCompleted: {
+        checkNewYear();
         try {
             const saved = JSON.parse(store.text()).mode;
             if (modes.includes(saved))
@@ -104,6 +129,18 @@ Scope {
         } catch (e) {
             // first run: nothing saved yet
         }
+    }
+
+    SystemClock {
+        id: clock
+        precision: SystemClock.Minutes
+        onDateChanged: root.checkNewYear()
+    }
+
+    Timer {
+        id: festiveTimer
+        interval: 60000
+        onTriggered: root.festive = false
     }
 
     FileView {
@@ -161,6 +198,7 @@ Scope {
         function stars(): void { root.select("stars") }
         function aurora(): void { root.select("aurora") }
         function auto(): void { root.select("auto") }
+        function fireworks(): void { root.celebrate() }
         function pulse(name: string): void { root.pulse(name) }
         function status(): string {
             const outside = root.mode !== "auto" ? ""
