@@ -18,6 +18,12 @@ jobs:
         with:
           python-version: "3.14"
 
+      # Before the tests: the shortcut list is checked by running keybinds.lua.
+      - name: Install Lua
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq lua5.4
+
       - name: Unit tests (menus, configs, installer)
         run: python -m unittest discover -s tests -v
 
@@ -33,7 +39,4 @@ jobs:
             | xargs shellcheck --severity=error
 
       - name: Lua syntax
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq lua5.4
-          git ls-files '*.lua' | xargs -n1 luac5.4 -p
+        run: git ls-files '*.lua' | xargs -n1 luac5.4 -p

@@ -6,7 +6,8 @@ ShellRoot {
     PowerMenu {}
     CalendarWeatherPopup {}
     ScreenFrame {}
-    WaybarWeather {}
+    WaybarWeather { id: weather }
     TouchpadMap {}
     ClipboardPanel {}
+    ShortcutsPanel { weatherMode: weather.mode }
 }
