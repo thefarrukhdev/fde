@@ -3,7 +3,7 @@ Type=Application
 Name=Dolphin
 GenericName=File Manager
 Comment=Dolphin with the KDE platform theme, so it follows the Qt colours
-Exec=env QT_QPA_PLATFORMTHEME=kde dolphin %u
+Exec=env QT_QPA_PLATFORMTHEME=kde QT_PLUGIN_PATH=/home/farrukh/.local/lib/qt6/plugins dolphin %u
 Icon=org.kde.dolphin
 Categories=Qt;KDE;System;FileTools;FileManager;
 MimeType=inode/directory;

@@ -13,7 +13,7 @@ hl.bind(mainMod .. "+SHIFT+W", hl.dsp.exec_cmd("waypaper --random"))
 hl.bind(mainMod .. "+ALT+W", hl.dsp.exec_cmd("pkill -x waypaper || waypaper"))
 hl.bind(mainMod .. " + RETURN", hl.dsp.exec_cmd("kitty"))
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("google-chrome-stable"))
-hl.bind(mainMod .. " + E", hl.dsp.exec_cmd("env QT_QPA_PLATFORMTHEME=kde dolphin"))
+hl.bind(mainMod .. " + E", hl.dsp.exec_cmd("env QT_QPA_PLATFORMTHEME=kde QT_PLUGIN_PATH=$HOME/.local/lib/qt6/plugins dolphin"))
 hl.bind(mainMod .. "+SHIFT+E", hl.dsp.exec_cmd("code"))
 
 -- Launcher Toggle (Press once to open, press again to close)
