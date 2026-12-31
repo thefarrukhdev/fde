@@ -34,6 +34,10 @@ output_path = "~/.config/gtk-4.0/colors.css"
 input_path = "~/.config/matugen/templates/rofi-colors.rasi.tpl"
 output_path = "~/.config/rofi/colors.rasi"
 
+[templates.konsole]
+input_path = "~/.config/matugen/templates/konsole.colorscheme.tpl"
+output_path = "~/.local/share/konsole/FDE.colorscheme"
+
 [templates.kitty_conf]
 input_path = "~/.config/matugen/templates/kitty-colors.conf.tpl"
 output_path = "~/.config/kitty/colors-matugen.conf"

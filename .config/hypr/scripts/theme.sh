@@ -98,6 +98,7 @@ apply_preset() {
     install -m 644 "$src/gtk-colors.css"         "$cfg/gtk-4.0/colors.css"
     install -m 644 "$src/rofi-colors.rasi"       "$cfg/rofi/colors.rasi"
     install -m 644 "$src/kitty-colors.conf"      "$cfg/kitty/colors-matugen.conf"
+    install -Dm644 "$src/konsole.colorscheme"    "${XDG_DATA_HOME:-$HOME/.local/share}/konsole/FDE.colorscheme"
     install -m 644 "$src/qt-colors.conf"         "$cfg/qt5ct/colors/MidnightSlate.conf"
     install -m 644 "$src/qt-colors.conf"         "$cfg/qt6ct/colors/MidnightSlate.conf"
     install -m 644 "$src/btop.theme"             "$cfg/btop/themes/matugen.theme"

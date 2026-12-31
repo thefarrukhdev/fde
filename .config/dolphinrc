@@ -20,7 +20,6 @@ ShowSpaceInfo=true
 ShowStatusBar=FullWidth
 ShowToolTips=true
 SplitView=false
-Version=202
 
 [IconsMode]
 IconSize=64
@@ -41,3 +40,6 @@ MaximumRemoteSize=0
 
 [Search]
 Location=Everywhere
+
+[VersionControl]
+enabledPlugins=Git

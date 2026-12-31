@@ -1,6 +1,7 @@
 adw-gtk-theme
 adwaita-fonts
 alsa-utils
+ark
 awww
 bat
 blueman
@@ -11,6 +12,7 @@ btop
 cava
 cliphist
 dolphin
+dolphin-plugins
 eza
 fastfetch
 fd
@@ -37,6 +39,7 @@ kde-cli-tools
 kdegraphics-thumbnailers
 kio-extras
 kitty
+konsole
 kvantum
 libnotify
 libpulse

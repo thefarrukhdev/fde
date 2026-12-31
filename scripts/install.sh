@@ -49,6 +49,7 @@ single_files=(
     .local/bin/fde-set-wallpaper
     .local/share/kio/servicemenus/fde-wallpaper.desktop
     .local/share/applications/kitty.desktop
+    .local/share/konsole/FDE.profile
     .local/share/applications/org.kde.dolphin.desktop
     .local/share/icons/hicolor/scalable/apps/fde-terminal.svg
 )
@@ -58,6 +59,8 @@ seed_files=(
     .config/dolphinrc
     .config/mimeapps.list
     .local/share/color-schemes/MidnightSlate.colors
+    .config/konsolerc
+    .local/share/konsole/FDE.colorscheme
 )
 
 # $1 = path relative to both the repository and $HOME
