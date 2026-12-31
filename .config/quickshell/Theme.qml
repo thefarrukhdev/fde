@@ -19,6 +19,10 @@ QtObject {
     readonly property int animPop: 165
     readonly property int animMed: 200
     readonly property int animSlow: 280
+    // Google Stitch's menu cascade (Material 3): rows rise into place one after another.
+    readonly property int animCascade: 200
+    readonly property int animStagger: 20
+    readonly property var curveCascade: [0, 0, 0, 1, 1, 1]
     readonly property real popOvershoot: 1.5
     readonly property real softOvershoot: 1.25
     readonly property real panelOvershoot: 1.35

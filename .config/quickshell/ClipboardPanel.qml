@@ -25,6 +25,9 @@ Scope {
     property var detail: null         // full text of the selected entry
     property bool wipeArmed: false
     property var pointerAt: null      // last mouse position, to tell movement from mapping
+    // True only while the panel is opening: rows created later (scroll, search, pin) just appear.
+    property bool cascading: false
+    readonly property int cascadeRows: 12      // later rows share the last delay
 
     readonly property var filters: [
         { id: "all",    label: "Hammasi" },
@@ -68,12 +71,15 @@ Scope {
         wipeArmed = false
         pointerAt = null
         loaded = false
+        cascading = true
         showing = true
         reload()
     }
 
     function close() {
         showing = false
+        cascading = false
+        cascadeTimer.stop()
         items = []          // nothing from the clipboard stays in memory
         detail = null
         error = ""
@@ -132,6 +138,12 @@ Scope {
     }
 
     Timer {
+        id: cascadeTimer
+        interval: (Theme.animCascade + Theme.animStagger * root.cascadeRows) * Theme.motionScale
+        onTriggered: root.cascading = false
+    }
+
+    Timer {
         id: wipeTimer
         interval: 3000
         onTriggered: root.wipeArmed = false
@@ -170,6 +182,8 @@ Scope {
                     root.error = "clipboard.py javobi o'qilmadi"
                 }
                 root.loaded = true
+                if (root.cascading)
+                    cascadeTimer.restart()
             }
         }
     }
@@ -418,6 +432,33 @@ Scope {
                         radius: win.px(8)
                         color: row.selected ? Theme.alpha(Theme.accentSolid, 0.14) : "transparent"
                         border { width: 1; color: row.selected ? Theme.alpha(Theme.accentSolid, 0.55) : "transparent" }
+
+                        transform: Translate { id: lift }
+                        Component.onCompleted: {
+                            if (!root.cascading)
+                                return
+                            row.opacity = 0
+                            lift.y = win.px(8)
+                            enter.start()
+                        }
+                        SequentialAnimation {
+                            id: enter
+                            PauseAnimation {
+                                duration: Theme.animStagger * Math.min(row.index, root.cascadeRows) * Theme.motionScale
+                            }
+                            ParallelAnimation {
+                                NumberAnimation {
+                                    target: row; property: "opacity"; to: 1
+                                    duration: Theme.animCascade * Theme.motionScale
+                                    easing { type: Easing.BezierSpline; bezierCurve: Theme.curveCascade }
+                                }
+                                NumberAnimation {
+                                    target: lift; property: "y"; to: 0
+                                    duration: Theme.animCascade * Theme.motionScale
+                                    easing { type: Easing.BezierSpline; bezierCurve: Theme.curveCascade }
+                                }
+                            }
+                        }
 
                         Rectangle {
                             id: tile
